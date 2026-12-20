@@ -1,6 +1,6 @@
 import { thermalWave, presets, paletteCss, type PresetName, type Variant } from '../src';
 import { SITE } from './config';
-import { heatButtons, toast, copyText } from './motion';
+import { heatButtons, arrowTiles, toast, copyText } from './motion';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -322,6 +322,7 @@ addEventListener('keydown', e => {
 let rt = 0;
 addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { layoutStage(); fx.set({ fit: fit() }); }, 120); });
 
+arrowTiles();
 heatButtons();
 syncHistory();
 apply();

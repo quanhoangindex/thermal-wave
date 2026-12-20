@@ -50,6 +50,8 @@ export interface ThermalWaveOptions {
   reveal?: boolean;
   /** Honour prefers-reduced-motion: a still frame, no reveal. On by default. */
   respectReducedMotion?: boolean;
+  /** Stop drawing, for example while the canvas is covered. The last frame stays. */
+  paused?: boolean;
 }
 
 export interface ThermalWave {
@@ -73,7 +75,7 @@ type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' |
 const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat'> = {
   text: '', fontFamily: 'system-ui, sans-serif', fontWeight: 900, uppercase: true, letterSpacing: -0.02,
   preset: 'stage', softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5,
-  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true,
+  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
 };
 
 function resolve(prev: Resolved | null, o: ThermalWaveOptions): Resolved {
@@ -212,7 +214,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!visible || document.hidden || gl.isContextLost()) return;
+    if (!visible || opts.paused || document.hidden || gl.isContextLost()) return;
     clock += dt * (reduced() ? 0 : opts.speed);
     draw(now);
   };
