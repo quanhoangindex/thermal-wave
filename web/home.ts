@@ -16,9 +16,11 @@ let heroText = 'THERMAL\nWAVE';
 // the title sits in the content columns, right of the rail, like a display headline
 const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } : { x: 0.665, y: 0.42, width: 0.6, height: 0.6 });
 const cupFit = () => (mobile() ? { x: 0.5, y: 0.26, width: 0.6, height: 0.34 } : { x: 0.75, y: 0.5, width: 0.36, height: 0.56 });
+const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
 const MODES: Record<string, () => ThermalWaveOptions> = {
-  title: () => ({ text: heroText, image: null, variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, fit: heroFit() }),
-  cup: () => ({ image: CUP, variant: 'filled', textHeat: 0.95, halo: 0.7, backgroundHeat: 0.7, fit: cupFit() }),
+  field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5 }),
+  title: () => ({ text: heroText, image: null, palette: 'stage', warp: 1.3, variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, fit: heroFit() }),
+  cup: () => ({ image: CUP, palette: 'stage', warp: 1.3, variant: 'filled', textHeat: 0.95, halo: 0.7, backgroundHeat: 0.7, fit: cupFit() }),
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
 
@@ -44,17 +46,14 @@ const visibleHeight = (sec: HTMLElement) => {
 // and stops drawing when none is.
 const bgCanvas = $<HTMLCanvasElement>('bg');
 const heatSecs = sections.filter(sec => sec.dataset.show);
-let mode = '';
+let mode = '', home: HTMLElement | null = null;
 const nav = $('nav');
 const onScroll = () => {
   let best: HTMLElement | null = null, bestH = 0;
   for (const sec of heatSecs) { const h = visibleHeight(sec); if (h > bestH) { bestH = h; best = sec; } }
   bg.set({ paused: !best });
-  if (best && best.dataset.show !== mode) {
-    mode = best.dataset.show!;
-    best.prepend(bgCanvas);
-    bg.set(MODES[mode]());
-  }
+  if (best && best !== home) { home = best; best.prepend(bgCanvas); }
+  if (best && best.dataset.show !== mode) { mode = best.dataset.show!; bg.set(MODES[mode]()); }
   // the nav takes the colours of the top-most section under it
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
@@ -74,13 +73,19 @@ function wideScroll() {
   const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;             // ease in-out
   const w = tileEl.offsetWidth, h = tileEl.offsetHeight;
-  const maxS = Math.min((innerHeight * 0.78) / h, (innerWidth * 0.9) / w);
-  const sc = 1 + (maxS - 1) * Math.min(1, e * 1.15);
-  const push = ((sc - 1) * w) / 2 + e * innerWidth * 0.06;
+  const cover = Math.max(innerHeight / h, innerWidth / w) * 1.08;          // big enough to fill the screen
+  const sc = 1 + (cover - 1) * e;
+  const push = ((Math.min(sc, 3) - 1) * w) / 2 + e * innerWidth * 0.35;
+  // steer the tile to the centre of the screen as it grows, so it can cover every edge
+  const stick = tileEl.offsetParent as HTMLElement | null;
+  const dx = stick ? (stick.clientWidth / 2 - (tileEl.offsetLeft + w / 2)) * e : 0;
+  const dy = stick ? (stick.clientHeight / 2 - (tileEl.offsetTop + h / 2)) * e : 0;
+  tileEl.style.setProperty('--tx', `${dx.toFixed(1)}px`);
+  tileEl.style.setProperty('--ty', `${dy.toFixed(1)}px`);
   tileEl.style.setProperty('--s', sc.toFixed(3));
+  tileEl.style.borderRadius = `${4 * (1 - e)}px`;
   wl.style.transform = `translateX(${-push}px)`;
   wr.style.transform = `translateX(${push}px)`;
-  wide.style.setProperty('--o', String(Math.max(0, 1 - p * 3)));
 }
 
 // hero: type your own word into the field
@@ -91,38 +96,27 @@ $('try').addEventListener('input', e => {
   tt = window.setTimeout(() => { heroText = v || 'THERMAL\nWAVE'; if (mode === 'title') bg.set({ text: heroText }); }, 180);
 });
 
-// ---------- cards: presets heat an icon each, use cases heat real-world layouts. All share one size and a thermal HUD.
-const ICONS: Record<string, string> = {
-  flame: '<path d="M50 6c7 19 28 29 28 54a28 28 0 0 1-56 0c0-15 9-24 15-32 2 11 6 15 13 17-5-15 0-29 0-39z"/>',
-  headphones: '<path d="M14 62a36 36 0 0 1 72 0v22a9 9 0 0 1-9 9h-9V63h11v-1a29 29 0 0 0-58 0v1h11v30h-9a9 9 0 0 1-9-9z"/>',
-  sun: '<circle cx="50" cy="50" r="19"/><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l8 8M72 72l8 8M80 20l-8 8M28 72l-8 8"/></g>',
-  snow: '<g stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M86 29 14 71M40 14l10 10 10-10M40 86l10-10 10 10"/></g>',
-  bolt: '<path d="M58 4 20 56h24l-8 40 40-56H52z"/>',
-  cloud: '<path d="M28 80a19 19 0 0 1-3-38 26 26 0 0 1 50-6 20 20 0 0 1 2 44z"/>',
-  mark: '<circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="9"/><path d="M24 54c9-10 17-10 26 0s17 10 26 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M30 38c7-7 13-7 20 0s13 7 20 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
-};
-const svgUrl = (k: string) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff">${ICONS[k]}</svg>`);
+// ---------- cards: presets heat their names, use cases heat real-world layouts. All share one size and a thermal HUD.
 const posterOf = (c: string[]) => `radial-gradient(55% 60% at 32% 40%,${c[4]},transparent 70%),radial-gradient(50% 55% at 70% 65%,${c[3]},transparent 70%),radial-gradient(70% 70% at 50% 50%,${c[2]},transparent 80%),${c[1]}`;
 const temp = () => (31 + Math.random() * 12).toFixed(1);
 const hud = (c: string[], tag: string, scale = true) => `<div class="hud" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b class="x"></b>
   <span class="r1">Max ${temp()}°C</span><span class="r2">${tag}</span>
   ${scale ? `<span class="scale"><i style="background:linear-gradient(90deg,${c.join(',')})"></i><span><em>18°</em><em>44°</em></span></span>` : ''}</div>`;
-interface CardSpec { live: ThermalWaveOptions; icon?: string; ghost?: string; dress?: string }
+interface CardSpec { live: ThermalWaveOptions; ghost?: string; dress?: string }
 const art = (s: CardSpec, tag: string, scaleBar = true) => {
   const c = presets[(s.live.preset ?? 'stage') as PresetName].palette;
-  const ghost = s.icon ? `<span class="ghost-img" style="--m:url('${svgUrl(s.icon)}');color:${c[5]}"></span>`
-    : `<span class="ghost" style="color:${c[5]};font-family:${s.live.fontFamily};font-weight:${s.live.fontWeight}">${(s.ghost ?? '').replace(/\n/g, '<br>')}</span>`;
+  const ghost = `<span class="ghost" style="color:${c[5]};font-family:${s.live.fontFamily};font-weight:${s.live.fontWeight}">${(s.ghost ?? '').replace(/\n/g, '<br>')}</span>`;
   return `<div class="art" data-live='${JSON.stringify(s.live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div>${ghost}${s.dress ?? ''}${hud(c, tag, scaleBar)}</div>`;
 };
 
-const PRESET_CARDS: Record<PresetName, [string, string]> = {
-  stage: ['flame', 'Cold outlines, warm field'], infrared: ['headphones', 'White hot on violet'], iron: ['sun', 'The classic thermal ramp'],
-  ice: ['snow', 'Glacier blue'], acid: ['bolt', 'Toxic green outlines'], ash: ['cloud', 'Smoke, cold subject'],
+const PRESET_CARDS: Record<PresetName, string> = {
+  stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
+  ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title',
 };
 $('cards').innerHTML = (Object.keys(PRESET_CARDS) as PresetName[]).map((p, i) => {
-  const [icon, blurb] = PRESET_CARDS[p];
+  const blurb = PRESET_CARDS[p];
   return `<button class="card" type="button" data-p="${p}" aria-label="${p} preset, ${blurb}. Opens in the playground.">
-    ${art({ icon, live: { preset: p, image: svgUrl(icon), fit: { y: 0.5, width: 0.56, height: 0.56 } } }, p)}
+    ${art({ ghost: p.toUpperCase(), live: { preset: p, text: p.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.8, height: 0.3 } } }, p)}
     <span class="cap"><span class="label">TW/0${i + 1}</span><span class="label">${blurb}</span></span>
     <span class="name">${p[0].toUpperCase() + p.slice(1)}</span></button>`;
 }).join('');
@@ -137,12 +131,13 @@ const USES: [string, string, CardSpec][] = [
   ['Stages', 'Stage screens and VJ loops', { ghost: 'LIVE', live: { text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.5, width: 0.7, height: 0.4 } } }],
   ['Loaders', 'Loading and empty states', { ghost: 'WARMING\nUP', live: { text: 'WARMING\nUP', preset: 'ice', fontFamily: 'Syne', fontWeight: 800, speed: 0.9, fit: { y: 0.46, width: 0.74, height: 0.36 } }, dress: '<div class="loadbar"><i></i></div>' }],
   ['Covers', 'Album and single covers', { ghost: 'SIDE A', live: { text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, dress: '<div class="ov"><span>LP 2026</span><span>12 tracks</span></div>' }],
-  ['Logos', 'Logo reveals and stings', { icon: 'mark', live: { image: svgUrl('mark'), preset: 'ash', variant: 'filled', textHeat: 0.04, fit: { y: 0.5, width: 0.56, height: 0.56 } } }],
+  ['Drops', 'Product drops and countdowns', { ghost: 'NEW\nDROP', live: { text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.48, width: 0.74, height: 0.38 } }, dress: '<div class="ov"><span>Fri 18:00</span><span>Online only</span></div>' }],
 ];
 $('uses-cards').innerHTML = USES.map(([name, blurb, spec], i) => `<figure class="card">${art(spec, `Cam 0${i + 1}`, false)}
   <figcaption class="cap"><span class="label">(0${i + 1})</span><span class="label">${blurb}</span></figcaption><span class="name">${name}</span></figure>`).join('');
 document.querySelectorAll<HTMLElement>('.tile-host').forEach(a => {
-  a.insertAdjacentHTML('afterbegin', `<div class="poster" style="background:${posterOf(presets.stage.palette)}"></div>`);
+  // at rest the tile shows a still of the field: dark violet with red and orange heat
+  a.insertAdjacentHTML('afterbegin', `<div class="poster" style="background:radial-gradient(45% 40% at 32% 32%,${MIX[3]},transparent 70%),radial-gradient(50% 45% at 70% 72%,${MIX[2]},transparent 72%),${MIX[1]}"></div>`);
 });
 
 // ---------- one live canvas for every card. It rests in the MAKE IT … HOT tile and moves to whichever card
@@ -156,9 +151,11 @@ const attach = (host: HTMLElement) => {
   liveHost = host;
   host.append(liveCanvas);
   const o = JSON.parse(host.dataset.live!) as ThermalWaveOptions;
-  const base: ThermalWaveOptions = { text: '', image: null, speed: 0.35, variant: undefined, textHeat: undefined };
-  if (!live) live = thermalWave(liveCanvas, { resolution: 0.7, cursorHeat: 0.8, ...o });
-  else { live.set({ ...base, ...o, preset: o.preset ?? 'stage', seed: Math.random() * 100 }); live.replay(); }
+  // every move resets the whole look, so nothing leaks from the previous card
+  const pre = (o.preset ?? 'stage') as PresetName, look = presets[pre];
+  const full: ThermalWaveOptions = { text: '', image: null, speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, preset: pre };
+  if (!live) live = thermalWave(liveCanvas, { resolution: 0.7, cursorHeat: 0.8, ...full });
+  else { live.set({ ...full, seed: Math.random() * 100 }); live.replay(); }
   requestAnimationFrame(() => host.classList.add('live'));
 };
 // the live card's thermometer reads, like a camera
@@ -176,7 +173,7 @@ const shown = (el: HTMLElement) => {           // in view and not covered by a l
 };
 const settle = () => {
   if (hovering) return;
-  if (shown(tile)) return attach(tile);
+  if (visibleHeight(wide) > 0) return attach(tile);   // the tile keeps the canvas while any of it shows
   if (!canHover) { const c = hosts.find(shown); if (c) attach(c); }
 };
 addEventListener('scroll', () => requestAnimationFrame(settle), { passive: true });

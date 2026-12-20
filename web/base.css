@@ -52,44 +52,56 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 .display { font: 800 clamp(56px, 9.4vw, 148px)/.84 var(--sans); letter-spacing: -.05em; margin: 0 }
 
 /* ---- buttons: compact, nearly square, label plus an arrow tile.
-   On hover the tile spreads across the whole button and the arrow stretches into one long arrow. No gradients. */
+   On hover a soft, blurred heat flow drifts through the button, like the field behind it; the tile keeps its size. */
 .btn {
   --b: var(--ink); --f: var(--paper);
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; gap: 12px;
   min-height: 40px; padding: 4px 14px 4px 12px; border-radius: 3px; border: 0;
   background: var(--b); color: var(--f); font: 600 16px/1 var(--sans); letter-spacing: -.01em;
-  text-decoration: none; cursor: pointer; white-space: nowrap; transition: transform .25s var(--ease), background .25s;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: transform .25s var(--ease), color .45s var(--ease), box-shadow .45s var(--ease);
 }
 [data-theme=ink] .btn, [data-theme=heat] .btn, .btn.light { --b: var(--paper); --f: var(--ink) }
 .btn.dark { --b: var(--ink); --f: var(--paper) }
 .btn.hot { --b: var(--hot); --f: var(--ink) }
 .btn.ghost { --b: transparent; --f: currentColor; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent) }
 .btn:not(:has(.tile)) { justify-content: center }
-.btn:not(:has(.tile)):hover { background: color-mix(in srgb, var(--f) 12%, var(--b)) }
-.btn.ghost:not(:has(.tile)):hover { background: color-mix(in srgb, currentColor 10%, transparent) }
 .btn[data-arrow] { padding-right: 50px }
 .btn .txt { position: relative }
+/* the flow: warm blobs, blurred, slowly turning; it fades in on hover */
+.btn::before {
+  content: ''; position: absolute; z-index: -1; inset: -60% -20%;
+  background:
+    radial-gradient(30% 55% at 28% 50%, #ffd2ad 0, transparent 70%),
+    radial-gradient(34% 60% at 66% 42%, #ff6a1f 0, transparent 72%),
+    radial-gradient(40% 70% at 52% 78%, #e3341b 0, transparent 70%),
+    radial-gradient(30% 50% at 85% 70%, #ffb37a 0, transparent 70%),
+    #ff8a3d;
+  filter: blur(9px); opacity: 0; transform: scale(.9);
+  transition: opacity .55s var(--ease), transform .8s var(--ease);
+  animation: flow 5.5s linear infinite; animation-play-state: paused;
+}
+.btn:hover::before, .btn:focus-visible::before { opacity: 1; transform: scale(1); animation-play-state: running }
+.btn:hover, .btn:focus-visible { color: var(--ink); box-shadow: 0 6px 26px -8px rgba(255, 106, 31, .55) }
+@keyframes flow {
+  0% { translate: -8% 0; rotate: 0deg }
+  50% { translate: 8% -6%; rotate: 180deg }
+  100% { translate: -8% 0; rotate: 360deg }
+}
 .btn .tile {
   position: absolute; z-index: 1; right: 4px; top: 4px; bottom: 4px; width: 32px; border-radius: 2px;
-  background: color-mix(in srgb, var(--f) 14%, transparent);
-  transition: width .6s var(--ease), background .35s var(--ease), color .35s;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--f) 14%, transparent); transition: background .45s var(--ease);
 }
-.btn .tile .head { position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; margin-top: -7px; transition: transform .5s var(--ease) }
-.btn .tile .shaft { position: absolute; right: 14px; top: 50%; width: 0; height: 1.6px; margin-top: -.8px; background: currentColor; transition: width .6s var(--ease) }
-.btn:hover .tile, .btn:focus-visible .tile { width: calc(100% - 8px); background: var(--f); color: var(--b) }
-.btn.ghost:hover .tile, .btn.ghost:focus-visible .tile { background: currentColor }
-.btn.ghost:hover .tile .head, .btn.ghost:hover .tile .shaft, .btn.ghost:focus-visible .tile .head, .btn.ghost:focus-visible .tile .shaft { color: var(--ink); background-color: transparent }
-.btn.ghost:hover .tile .shaft, .btn.ghost:focus-visible .tile .shaft { background: var(--ink) }
-.btn:hover .tile .head, .btn:focus-visible .tile .head { transform: rotate(45deg) }
-.btn:hover .tile .shaft, .btn:focus-visible .tile .shaft { width: calc(100% - 30px) }
+.btn .tile .shaft { display: none }
+.btn .tile .head { width: 14px; height: 14px; transition: transform .5s var(--ease) }
+.btn:hover .tile, .btn:focus-visible .tile { background: rgba(11, 10, 9, .14) }
+.btn:hover .tile .head, .btn:focus-visible .tile .head { transform: translate(2px, -2px) }
 .btn:active { transform: scale(.97) }
 .btn.sm { min-height: 34px; font-size: 15px; padding: 3px 12px 3px 10px }
 .btn.sm[data-arrow] { padding-right: 42px }
 .btn.sm .tile { right: 3px; top: 3px; bottom: 3px; width: 28px }
-.btn.sm .tile .head { right: 7px }
-.btn.sm .tile .shaft { right: 12px }
-.btn.sm:hover .tile, .btn.sm:focus-visible .tile { width: calc(100% - 6px) }
 .btn:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px }
 
 /* ---- motion: headings melt in; rise for blocks; statements fill word by word with scroll */
@@ -106,6 +118,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 [data-fill] .w.on { color: inherit }
 
 @media (prefers-reduced-motion: reduce) {
+  .btn::before { animation: none !important }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
   [data-melt] .w, [data-rise] { opacity: 1; transform: none }
   [data-fill] .w { color: inherit }

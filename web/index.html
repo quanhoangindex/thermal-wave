@@ -39,7 +39,6 @@
         <span class="label">Heat up your own word</span>
         <input id="try" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Type here">
       </label>
-      <p class="label paren hero-tag">Thermal type for the web, 5 KB</p>
     </div>
   </section>
 
@@ -56,25 +55,24 @@
     <div class="wide-stick">
       <h2 class="wide-line" aria-label="Make it hot">
         <span class="wl" aria-hidden="true">Make it</span>
-        <span class="tile-host art" data-live='{"text":"","preset":"stage"}' data-default></span>
+        <span class="tile-host art" data-live='{"text":"","palette":["#0b0620","#3a0f4f","#a3123f","#ff4a1c","#ff9a4d","#ffe0b8"],"backgroundHeat":0.47,"warp":1.5}' data-default></span>
         <span class="wr" aria-hidden="true">hot</span>
       </h2>
-      <p class="wide-sub">One shader, one draw call, any palette. Hover a card further down and this same canvas moves there.</p>
     </div>
   </section>
 
   <!-- 4. presets -->
-  <section class="block grid" data-theme="paper" id="presets">
+  <section class="block grid heatbg" data-theme="heat" data-show="field" id="presets">
     <div class="rail sticky">
       <h2 class="title" data-melt>Presets</h2>
-      <p class="muted rail-copy" data-rise>Six temperatures, six subjects. Icons and pictures heat up just like type. Hover one, click to open it in the playground.</p>
+      <p class="muted rail-copy" data-rise>Six temperatures to start from. Hover one to heat it, click to open it in the playground.</p>
       <p class="label paren">06</p>
     </div>
     <div class="main cards" id="cards"></div>
   </section>
 
   <!-- 5. use cases -->
-  <section class="block grid" data-theme="paper" id="uses">
+  <section class="block grid heatbg" data-theme="heat" data-show="field" id="uses">
     <div class="rail sticky">
       <h2 class="title" data-melt>Use cases</h2>
       <p class="muted rail-copy" data-rise>Made for the things people stare at: heroes, posters, stage screens, covers and the moments in between.</p>

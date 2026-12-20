@@ -7,6 +7,11 @@ main > section { position: sticky; top: var(--stick, 0px); z-index: 0 }
 main > section + section { border-radius: 16px 16px 0 0; box-shadow: 0 -28px 70px rgba(0, 0, 0, .3) }
 main > section[data-theme=heat] { clip-path: inset(0) }
 main > section + section[data-theme=heat] { clip-path: inset(0 round 16px 16px 0 0) }
+/* Presets and Use cases continue the full-screen heat the tile grew into: no seam, no corner, no shadow */
+main > section.heatbg, main > section + section.heatbg[data-theme=heat] { clip-path: inset(0); border-radius: 0; box-shadow: none }
+.heatbg .rail-copy, .heatbg .title { text-shadow: 0 1px 18px rgba(0, 0, 0, .45) }
+.heatbg .card .name, .heatbg .card .label { text-shadow: 0 1px 10px rgba(0, 0, 0, .5) }
+.heatbg .card .art { box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .55) }
 .foot { position: relative; z-index: 0 }
 
 /* ---- nav: logo in the rail, links on the content line, actions right; it takes the colours of the section under it */
@@ -34,8 +39,7 @@ main > section + section[data-theme=heat] { clip-path: inset(0 round 16px 16px 0
 .try .label { color: rgba(236, 235, 230, .8) }
 .try input { font: 900 20px/1 var(--heat); letter-spacing: -.01em; text-transform: uppercase; color: var(--on-ink); background: rgba(11, 10, 9, .4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(236, 235, 230, .28); border-radius: 3px; padding: 12px 14px; min-height: 48px }
 .try input::placeholder { color: rgba(236, 235, 230, .45) }
-.hero-tag { margin-top: auto; color: rgba(236, 235, 230, .82) }
-@media (max-width: 900px) { .hero { padding-top: 46svh } .hero-rail { min-height: 0 } .hero-tag { margin-top: 12px } }
+@media (max-width: 900px) { .hero { padding-top: 46svh } .hero-rail { min-height: 0 } }
 
 /* ---- blocks: rail and content with generous vertical rhythm */
 .block { padding-block: clamp(80px, 13vh, 150px); row-gap: 28px }
@@ -47,8 +51,7 @@ main > section + section[data-theme=heat] { clip-path: inset(0 round 16px 16px 0
 .wide-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: 40px; padding: 0 var(--gutter) }
 .wide-line { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 24px); margin: 0; font: 900 clamp(28px, 8vw, 128px)/.9 var(--heat); text-transform: uppercase; letter-spacing: -.02em; white-space: nowrap }
 .wl, .wr { display: inline-block; will-change: transform }
-.tile-host { display: inline-block; flex: none; width: clamp(76px, 14vw, 220px); aspect-ratio: 4 / 5; transform: scale(var(--s, 1)); will-change: transform; z-index: 1 }
-.wide-sub { max-width: 28em; margin: 0; text-align: center; color: var(--mute); opacity: var(--o, 1); transform: translateY(calc((1 - var(--o, 1)) * 16px)) }
+.tile-host { display: inline-block; flex: none; width: clamp(76px, 14vw, 220px); aspect-ratio: 4 / 5; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--s, 1)); will-change: transform; z-index: 1 }
 
 /* cards: presets and use cases share one size (4:5) and one structure */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px var(--gutter) }
@@ -64,8 +67,7 @@ button.card:hover .art, button.card:focus-visible .art { transform: translateY(-
 .art { position: relative; overflow: hidden; border-radius: 4px; background: #1a1416; isolation: isolate }
 .art .poster { position: absolute; inset: 0; filter: blur(18px) saturate(1.1); transform: scale(1.15) }
 .art .ghost { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font: 900 clamp(26px, 2.8vw, 44px)/.95 var(--heat); letter-spacing: -.02em; filter: blur(3px); opacity: .85; pointer-events: none; transition: opacity .5s }
-.art .ghost-img { position: absolute; inset: 0; margin: auto; width: 56%; aspect-ratio: 1; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; filter: blur(4px); opacity: .8; transition: opacity .5s }
-.art.live .ghost, .art.live .ghost-img { opacity: 0 }
+.art.live .ghost { opacity: 0 }
 .art > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s var(--ease) }
 .art.live > canvas { opacity: 1 }
 
