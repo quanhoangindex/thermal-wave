@@ -107,20 +107,93 @@ const art = (live: ThermalWaveOptions, g = 14, extra = '', cls = '') => {
   return `<div class="art ${cls}" style="--g:${g}" data-live='${JSON.stringify(live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${c[5]};font-family:${live.fontFamily};font-weight:${live.fontWeight}">${ghost}</span>${extra}</div>`;
 };
 
-const PRESET_CARDS: Record<PresetName, string> = {
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// one pass, so a highlight never lands inside another one
+const paint = (src: string) => esc(src).replace(
+  /(\/\/.*$)|('[^'\n]*'|"[^"\n]*")|\b(import|from|const|export|function|return)\b/gm,
+  (m, c, s) => `<span class="${c ? 'c' : s ? 's' : 'k'}">${m}</span>`);
+
+// ---------- presets: a "pack" panel. One big live stage with an inspector, six tiles to pick from,
+// the palette ramps, and the code for the current pick.
+const NAMES = Object.keys(presets) as PresetName[];
+const BLURB: Record<PresetName, string> = {
   stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
   ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title',
 };
-$('cards').innerHTML = (Object.keys(PRESET_CARDS) as PresetName[]).map(p => {
-  const blurb = PRESET_CARDS[p];
-  return `<button class="card" type="button" data-p="${p}" aria-label="${p} preset, ${blurb}. Opens in the playground.">
-    ${art({ preset: p, text: p.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.8, height: 0.3 } }, 13)}
-    <span class="meta"><span class="name">${p[0].toUpperCase() + p.slice(1)}</span><span class="muted">${blurb}</span></span></button>`;
-}).join('');
-$('cards').addEventListener('click', e => {
-  const card = (e.target as HTMLElement).closest<HTMLElement>('.card');
-  if (card) location.href = `./playground.html#preset=${card.dataset.p}`;
-});
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const RESET = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>';
+const CLOSE = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>';
+$('cards').innerHTML = `
+<div class="pk">
+  <header class="pk-head"><div><b>Six temperatures, one shader</b><span>Hover to preview, click to pick, then tune it in the playground</span></div><span class="label">06 presets · 1 draw call</span></header>
+  <div class="pk-top">
+    <div class="pk-stage">
+      <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
+        <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span></div>
+      <div class="pk-insp" aria-live="polite">
+        <div class="pi-head"><b id="piName">stage</b><span class="pi-icons"><i title="Reset">${RESET}</i><i title="Close">${CLOSE}</i></span></div>
+        <div class="pi-fields">
+          <label><span>Text heat</span><em id="piText">.47</em></label><label><span>Halo</span><em id="piHalo">1.0</em></label><label><span>Field</span><em id="piBg">.74</em></label>
+        </div>
+        <div class="pi-row"><span>Type</span><span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span></div>
+        <div class="pi-row"><span>Palette</span><span class="pi-sw" id="piSw"></span></div>
+        <a class="btn sm" data-arrow id="piOpen" href="./playground.html#preset=stage"><span class="txt">Open in playground</span></a>
+      </div>
+    </div>
+    <div class="pk-tiles" role="listbox" aria-label="Presets">
+      ${NAMES.map((n, i) => `<button class="pk-tile" type="button" role="option" data-p="${n}" aria-label="${n}, ${BLURB[n]}">
+        <span class="label">${num(i)}_${n}</span>
+        <span class="pk-thumb"><span class="pk-swatch" style="background:${posterOf(presets[n].palette)}"></span><span class="pk-word" style="color:${presets[n].palette[5]}">${n.toUpperCase()}</span></span>
+      </button>`).join('')}
+    </div>
+  </div>
+  <div class="pk-bottom">
+    <div class="pk-card">
+      <div class="pk-card-head"><b>Palette ramps</b><span>Every preset maps one temperature to six stops</span></div>
+      <div class="pk-ramps">${NAMES.map(n => `<button type="button" class="pk-ramp" data-p="${n}"><span class="label">${n}</span><i style="background:linear-gradient(90deg,${presets[n].palette.join(',')})"></i><span class="label">${presets[n].palette[5]}</span></button>`).join('')}
+        <div class="pk-axis label"><span>18°C</span><span>Cold</span><span>Hot</span><span>44°C</span></div></div>
+    </div>
+    <div class="pk-card">
+      <div class="pk-card-head"><b>Copy as code</b><span>The pick, ready for plain JS, React or a web component</span></div>
+      <div class="pk-win"><div class="pk-win-bar"><span class="dots"><i></i><i></i><i></i></span><span class="label">hero.ts</span><button class="btn sm ghost" type="button" id="pkCopy"><span class="txt">Copy</span></button></div>
+        <pre id="pkCode"></pre></div>
+    </div>
+  </div>
+</div>`;
+
+// the stage has its own live canvas; it only draws while it is on screen
+const pkCanvas = document.createElement('canvas');
+pkCanvas.setAttribute('aria-hidden', 'true');
+$('pkLive').append(pkCanvas);
+const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.3, width: 0.66, height: 0.28 } });
+const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook('stage') });
+let picked: PresetName = 'stage', shownPk: PresetName | null = null;
+const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',\n  fontFamily: 'Unbounded',\n});`;
+const f2 = (v: number) => (v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/^0/, ''));
+const showPreset = (n: PresetName) => {
+  if (n === shownPk) return;
+  shownPk = n;
+  const P = presets[n], i = NAMES.indexOf(n);
+  pk.set({ ...stageLook(n), seed: Math.random() * 100 }); pk.replay();
+  $('pkChip').textContent = `Live · ${n}`; $('pkId').textContent = `TW/${num(i)}`;
+  $('piName').textContent = n; $('piText').textContent = f2(P.textHeat); $('piHalo').textContent = f2(P.halo); $('piBg').textContent = f2(P.backgroundHeat);
+  document.querySelectorAll<HTMLElement>('.pi-seg i').forEach(el => el.classList.toggle('on', el.dataset.v === P.variant));
+  $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
+  $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}`;
+  $('pkCode').innerHTML = paint(codeFor(n));
+  document.querySelectorAll<HTMLElement>('.pk-tile, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
+};
+const pickers = [...document.querySelectorAll<HTMLElement>('.pk-tile, .pk-ramp')];
+for (const el of pickers) {
+  const n = el.dataset.p as PresetName;
+  el.addEventListener('pointerenter', () => showPreset(n));
+  el.addEventListener('focus', () => showPreset(n));
+  el.addEventListener('click', () => { picked = n; showPreset(n); });
+}
+document.querySelector('.pk-top')!.addEventListener('pointerleave', () => showPreset(picked));
+document.querySelector('.pk-ramps')!.addEventListener('pointerleave', () => showPreset(picked));
+$('pkCopy').addEventListener('click', e => copyText(codeFor(shownPk ?? picked), e.currentTarget as HTMLElement));
+document.querySelector('.pk-frame')!.addEventListener('click', () => { location.href = `./playground.html#preset=${shownPk ?? picked}`; });
 
 // ---------- use cases: the effect inside real screens. Browsers, phones and a stage display, in a bento.
 const status = `<div class="ph-status"><span>9:41</span><i class="island"></i><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>`;
@@ -191,7 +264,7 @@ const rest = () => {
   setTimeout(() => { if (!liveHost) live?.set({ paused: true }); }, 650);
 };
 
-const hosts = [...document.querySelectorAll<HTMLElement>('#cards .art, #uses-cards .art')];
+const hosts = [...document.querySelectorAll<HTMLElement>('#uses-cards .art')];
 const canHover = matchMedia('(hover: hover)').matches;
 const shown = (el: HTMLElement) => {           // its middle is in view and not covered by a later section
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -200,7 +273,7 @@ const shown = (el: HTMLElement) => {           // its middle is in view and not 
   return !!hit && (el.contains(hit) || el === hit);
 };
 if (canHover) for (const h of hosts) {
-  const wrap = h.closest<HTMLElement>('.card, .uc')!;
+  const wrap = h.closest<HTMLElement>('.uc')!;
   const enter = () => attach(h);
   const leave = () => { if (liveHost === h) rest(); };
   wrap.addEventListener('pointerenter', enter); wrap.addEventListener('pointerleave', leave);
@@ -234,11 +307,6 @@ export function Hero() {
 <thermal-wave text="HEAT" preset="infrared"
   font-family="Unbounded" style="height: 60vh"></thermal-wave>`,
 };
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// one pass, so a highlight never lands inside another one
-const paint = (src: string) => esc(src).replace(
-  /(\/\/.*$)|('[^'\n]*'|"[^"\n]*")|\b(import|from|const|export|function|return)\b/gm,
-  (m, c, s) => `<span class="${c ? 'c' : s ? 's' : 'k'}">${m}</span>`);
 let tab = 'Plain JS';
 const tabs = $('tabs');
 const showTab = (name: string) => {
@@ -258,3 +326,5 @@ arrowTiles();
 reveals();
 scrollFill();
 onScroll();
+
+showPreset('stage');

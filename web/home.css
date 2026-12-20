@@ -57,16 +57,66 @@ main > section#install-sec { position: relative; top: auto; z-index: 1; border-r
 .win-slot { flex: none; width: clamp(76px, 14vw, 220px); aspect-ratio: 4 / 5 }
 #presets { padding-top: clamp(40px, 8vh, 90px) }
 
-/* preset cards: just the heat and a caption */
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px var(--gutter) }
-.card { display: grid; align-content: start; gap: 14px; margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer }
-.card .art { aspect-ratio: 4 / 5; border-radius: 6px; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .6); transition: transform .6s var(--ease) }
-.card:hover .art, .card:focus-visible .art { transform: translateY(-6px) }
-.card .meta { display: grid; gap: 4px; text-shadow: 0 1px 10px rgba(0, 0, 0, .5) }
-.card .name { font: 700 22px/1 var(--sans); letter-spacing: -.02em }
-.card .muted { font-size: 15px }
-@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-@media (max-width: 560px) { .cards { grid-template-columns: 1fr } }
+/* ---- presets pack: a frosted panel with a live stage, an inspector, tiles, ramps and code.
+   Fine grid paper, mono file-style labels and small tool chrome give it the feel of a real app. */
+.pk { display: grid; gap: 14px; padding: clamp(18px, 2.2vw, 28px); border-radius: 18px; background: rgba(14, 10, 14, .42); border: 1px solid rgba(255, 240, 225, .12); -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .7) }
+.pk-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 4px 4px 10px }
+.pk-head div { display: grid; gap: 4px } .pk-head b { font: 700 clamp(20px, 1.8vw, 26px)/1.1 var(--sans); letter-spacing: -.02em }
+.pk-head div span { color: var(--mute); font-size: 16px }
+.pk-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px }
+.pk-stage { position: relative; min-height: 440px; border-radius: 12px; overflow: hidden }
+.pk-frame { position: absolute; inset: 0; cursor: pointer; border-radius: 12px; overflow: hidden; background: #120c10 }
+.pk-live, .pk-live canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.pk-chip { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; border-radius: 99px; background: rgba(0, 0, 0, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 12px/1 var(--mono); text-transform: uppercase; color: #fff }
+.pk-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: rec 1.2s steps(2) infinite }
+.pk-chip em { font-style: normal }
+.pk-id { position: absolute; top: 18px; right: 16px; color: rgba(255, 255, 255, .75) }
+
+/* the inspector: a light tool card floating over the stage */
+.pk-insp { position: absolute; left: 14px; bottom: 14px; width: min(300px, calc(100% - 28px)); display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: #f3f1ec; color: #141113; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 13px }
+.pi-head { display: flex; justify-content: space-between; align-items: center } .pi-head b { font: 700 16px/1 var(--sans); letter-spacing: -.01em }
+.pi-icons { display: flex; gap: 6px } .pi-icons i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .06) } .pi-icons svg { width: 12px; height: 12px }
+.pi-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.pi-fields label { display: grid; gap: 5px } .pi-fields span, .pi-row > span:first-child { font-size: 11px; color: #7b766f }
+.pi-fields em { font: 400 13px/1 var(--mono); font-style: normal; padding: 8px 9px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .09) }
+.pi-row { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.pi-seg { display: flex; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06) }
+.pi-seg i { font-style: normal; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 6px; color: #7b766f; transition: background .3s, color .3s }
+.pi-seg i.on { background: #fff; color: #141113; box-shadow: 0 1px 2px rgba(0, 0, 0, .12) }
+.pi-sw { display: flex; gap: 4px } .pi-sw i { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12) }
+.pk-insp .btn { justify-self: start; --b: var(--ink); --f: var(--paper) }
+
+/* six tiles on grid paper */
+.pk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px }
+.pk-tile { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 240, 225, .1); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .3s, background-color .3s, transform .5s var(--ease) }
+.pk-tile { background-color: rgba(255, 255, 255, .035); background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 10px 10px }
+.pk-tile .label { color: rgba(236, 235, 230, .7); text-transform: none }
+.pk-thumb { position: relative; display: grid; place-items: center; border-radius: 8px; overflow: hidden; min-height: 90px }
+.pk-swatch { position: absolute; inset: 0; filter: blur(12px) saturate(1.1); transform: scale(1.2) }
+.pk-word { position: relative; font: 900 clamp(13px, 1.25vw, 19px)/1 var(--heat); letter-spacing: -.01em; filter: blur(1.4px) }
+.pk-tile:hover, .pk-tile:focus-visible { border-color: rgba(255, 240, 225, .3); transform: translateY(-2px) }
+.pk-tile.on { border-color: rgba(255, 240, 225, .7); background-color: rgba(255, 255, 255, .08) }
+.pk-tile.on .label::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--hot); vertical-align: 1px }
+
+/* bottom: ramps and code, like two app panes */
+.pk-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.pk-card { display: grid; align-content: start; gap: 16px; padding: 18px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 240, 225, .08) }
+.pk-card-head { display: grid; gap: 3px } .pk-card-head b { font: 700 17px/1.1 var(--sans) } .pk-card-head span { color: var(--mute); font-size: 14px }
+.pk-ramps { display: grid; gap: 7px }
+.pk-ramp { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; gap: 10px; padding: 4px 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; text-align: left; transition: background .3s }
+.pk-ramp i { height: 10px; border-radius: 3px; transition: height .3s var(--ease) }
+.pk-ramp .label { text-transform: none } .pk-ramp .label:last-child { text-align: right }
+.pk-ramp:hover, .pk-ramp.on { background: rgba(255, 255, 255, .06) } .pk-ramp.on i { height: 14px }
+.pk-axis { display: grid; grid-template-columns: 64px 1fr 1fr 64px; gap: 10px; padding: 6px 0 0; border-top: 1px dashed rgba(255, 240, 225, .18) }
+.pk-axis span:nth-child(3) { text-align: right } .pk-axis span:last-child { text-align: right }
+.pk-win { border-radius: 10px; overflow: hidden; background: #0d0b0d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07) }
+.pk-win-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; background: #1a1719 }
+.pk-win-bar .dots { gap: 6px } .pk-win-bar .dots i { width: 9px; height: 9px }
+.pk-win pre { margin: 0; padding: 16px; font-size: 13px; line-height: 1.7; color: #e9ddd3; overflow-x: auto }
+.pk-win pre .k { color: #ff9450 } .pk-win pre .s { color: #ffd2a8 } .pk-win pre .c { color: #857d76 }
+
+@media (max-width: 1100px) { .pk-top, .pk-bottom { grid-template-columns: 1fr } .pk-stage { min-height: 420px } }
+@media (max-width: 560px) { .pk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none } .pk-head { flex-direction: column; align-items: start } }
 
 /* the heatable surface: a still at rest, the live canvas on hover */
 .art { position: relative; overflow: hidden; background: #1a1416; isolation: isolate; container-type: size }
@@ -210,3 +260,8 @@ main > section#install-sec { position: relative; top: auto; z-index: 1; border-r
 
 #toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--on-ink); border-radius: 3px; padding: 12px 16px; font-size: 15px; transition: opacity .3s, transform .3s var(--ease) }
 #toast.on { opacity: 1; transform: translate(-50%, 0) }
+@media (max-width: 700px) {
+  .pk-stage { min-height: 0; display: grid; gap: 10px; overflow: visible }
+  .pk-frame { position: relative; aspect-ratio: 4 / 3 }
+  .pk-insp { position: static; width: auto }
+}
