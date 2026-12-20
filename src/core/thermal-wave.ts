@@ -38,8 +38,10 @@ export interface ThermalWaveOptions {
   grain?: number;
   /** How much the pointer warms the field, 0 to 1. */
   cursorHeat?: number;
-  /** Where the title sits, as fractions of the canvas: centre x, max width, max height. */
-  fit?: { x?: number; width?: number; height?: number };
+  /** A logo or picture to heat instead of text: an image URL (same origin or CORS-enabled) or an <img>. Null to go back to text. */
+  image?: string | HTMLImageElement | null;
+  /** Where the title sits, as fractions of the canvas: centre x and y, max width and height. */
+  fit?: { x?: number; y?: number; width?: number; height?: number };
   /** Render scale of the field. The effect is soft by design, so 0.6 looks the same as 1 for a fraction of the work. */
   resolution?: number;
   /** Changes the shape of the field. */
@@ -57,18 +59,21 @@ export interface ThermalWave {
   replay(): void;
   /** Stop, remove listeners and free the GPU. */
   destroy(): void;
+  /** A PNG of the current frame, as a data URL. Pass a width for a sharper export. */
+  snapshot(width?: number): string;
   /** The options currently in effect. */
   readonly options: Readonly<Resolved>;
 }
 
-type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit'>> & {
-  preset: PresetName; palette: string[]; fit: { x: number; width: number; height: number };
+type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' | 'image'>> & {
+  preset: PresetName; palette: string[]; fit: { x: number; y: number; width: number; height: number };
+  image: string | HTMLImageElement | null;
 };
 
 const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat'> = {
   text: '', fontFamily: 'system-ui, sans-serif', fontWeight: 900, uppercase: true, letterSpacing: -0.02,
   preset: 'stage', softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5,
-  fit: { x: 0.5, width: 0.84, height: 0.62 }, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true,
+  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true,
 };
 
 function resolve(prev: Resolved | null, o: ThermalWaveOptions): Resolved {
@@ -79,6 +84,7 @@ function resolve(prev: Resolved | null, o: ThermalWaveOptions): Resolved {
   const next: Resolved = { ...base, ...(presetChanged ? { ...p, palette: p.palette } : {}) };
   for (const k of Object.keys(o) as (keyof ThermalWaveOptions)[]) {
     if (o[k] === undefined || k === 'preset' || k === 'palette' || k === 'fit') continue;
+    if (k === 'image') { next.image = o.image ?? null; continue; }
     (next as Record<string, unknown>)[k] = o[k];
   }
   next.preset = presetName;
@@ -105,7 +111,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false, alpha: false });
   if (!gl) {
     // No WebGL: the palette gradient stays as a still poster, and the API still works.
-    return { set(o) { opts = resolve(opts, o); poster(); }, replay() {}, destroy() {}, get options() { return opts; } };
+    return { set(o) { opts = resolve(opts, o); poster(); }, replay() {}, destroy() {}, snapshot() { return ''; }, get options() { return opts; } };
   }
 
   // ---- GPU resources (rebuilt after a lost context)
@@ -147,14 +153,24 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paletteRamp(opts.palette));
     poster();
   };
+  let imgSrc: string | HTMLImageElement | null = null, img: HTMLImageElement | null = null;
+  const loadImage = async () => {
+    if (opts.image === imgSrc) return;
+    imgSrc = opts.image;
+    if (!imgSrc) { img = null; return; }
+    const el = typeof imgSrc === 'string' ? Object.assign(new Image(), { crossOrigin: 'anonymous', src: imgSrc }) : imgSrc;
+    try { await el.decode(); img = el; } catch { img = null; }
+  };
   const spec = (): TitleSpec => ({
     text: opts.text, fontFamily: opts.fontFamily, fontWeight: opts.fontWeight, uppercase: opts.uppercase,
-    letterSpacing: opts.letterSpacing, softness: opts.softness, fit: opts.fit,
+    letterSpacing: opts.letterSpacing, softness: opts.softness, fit: opts.fit, image: opts.image ? img : null,
   });
   let titleJob = 0;
   const uploadTitle = async (replayAfter = false) => {
-    const job = ++titleJob, s = spec();
-    await loadFont(s);
+    const job = ++titleJob;
+    await loadImage();
+    const s = spec();
+    if (!s.image) await loadFont(s);
     if (job !== titleJob || destroyed) return;
     const t = renderTitle(s, canvas.width / Math.max(1, canvas.height));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texText);
@@ -197,8 +213,11 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!visible || document.hidden || gl.isContextLost()) return;
+    clock += dt * (reduced() ? 0 : opts.speed);
+    draw(now);
+  };
+  const draw = (now: number) => {
     const still = reduced();
-    clock += dt * (still ? 0 : opts.speed);
     mouse = [mouse[0] + (target[0] - mouse[0]) * 0.08, mouse[1] + (target[1] - mouse[1]) * 0.08];
     warm += ((now - lastMove < 1800 ? 1 : 0) - warm) * 0.04;
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
@@ -226,7 +245,15 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
       if (prev.palette.join() !== opts.palette.join()) uploadPalette();
       if (prev.resolution !== opts.resolution) { canvas.width = 0; resize(); }
       const textChanged = prev.text !== opts.text;
-      if (TITLE_KEYS.some(k => prev[k] !== opts[k]) || JSON.stringify(prev.fit) !== JSON.stringify(opts.fit)) uploadTitle(textChanged);
+      if (TITLE_KEYS.some(k => prev[k] !== opts[k]) || prev.image !== opts.image || JSON.stringify(prev.fit) !== JSON.stringify(opts.fit)) uploadTitle(textChanged || prev.image !== opts.image);
+    },
+    snapshot(width) {
+      const pw = canvas.width, ph = canvas.height;
+      if (width && width !== pw) { canvas.width = width; canvas.height = Math.round((width * ph) / pw); gl.viewport(0, 0, canvas.width, canvas.height); }
+      draw(performance.now());
+      const url = canvas.toDataURL('image/png');   // read in the same task as the draw, so the buffer is still there
+      if (canvas.width !== pw) { canvas.width = pw; canvas.height = ph; gl.viewport(0, 0, pw, ph); }
+      return url;
     },
     replay() { revealStart = performance.now(); },
     destroy() {

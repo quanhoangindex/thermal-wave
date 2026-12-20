@@ -2,7 +2,7 @@ import { thermalWave, type ThermalWave, type ThermalWaveOptions } from './core/t
 import type { PresetName, Variant } from './core/presets';
 
 const NUM = { softness: 'softness', melt: 'melt', 'text-heat': 'textHeat', halo: 'halo', warp: 'warp', scale: 'scale', speed: 'speed', 'background-heat': 'backgroundHeat', grain: 'grain', 'cursor-heat': 'cursorHeat', 'letter-spacing': 'letterSpacing', resolution: 'resolution', seed: 'seed' } as const;
-const STR = { text: 'text', 'font-family': 'fontFamily', 'font-weight': 'fontWeight', variant: 'variant', preset: 'preset' } as const;
+const STR = { text: 'text', 'font-family': 'fontFamily', 'font-weight': 'fontWeight', variant: 'variant', preset: 'preset', image: 'image' } as const;
 const BOOL = { uppercase: 'uppercase', reveal: 'reveal' } as const;
 
 const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement;
