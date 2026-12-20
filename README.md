@@ -1,0 +1,108 @@
+# thermal-wave
+
+Thermal type and heat fields for the web. Type a title and it melts into a soft, warped heat map, like a thermal camera or a stage visual.
+
+- **Tiny:** about 4.5 KB gzipped, with no dependencies. Plain WebGL, no three.js.
+- **Works anywhere:** plain JS, React (server rendering included) and a `<thermal-wave>` web component for everything else.
+- **Cheap to run:** it renders the field at about 60% resolution (it is soft by design, so you can't tell), and pauses when off screen or in a hidden tab.
+- **Polite:** respects reduced motion with a still frame, and shows a palette gradient as a poster before WebGL starts or where it can't.
+
+## Install
+
+Not on npm yet. Install from GitHub:
+
+```sh
+npm i github:quanhoangindex/thermal-wave
+```
+
+## Use it
+
+### Plain JS
+
+```js
+import { thermalWave } from 'thermal-wave';
+
+const fx = thermalWave(document.querySelector('canvas'), {
+  text: 'HEAT',
+  preset: 'stage',
+  fontFamily: 'Unbounded',
+  fontWeight: 900,
+});
+
+fx.set({ text: 'FEVER' }); // change anything live
+fx.replay();               // play the melt-in again
+fx.destroy();              // stop and free the GPU
+```
+
+The canvas keeps its own CSS size and the effect follows it.
+
+### React
+
+```jsx
+import { ThermalWave } from 'thermal-wave/react';
+
+<ThermalWave text="HEAT" preset="stage" fontFamily="Unbounded" style={{ height: '100vh' }} />
+```
+
+Prop changes update the running effect; they never recreate the WebGL context. It is a client component (`"use client"`), so it works in the Next.js App Router. On the server it renders the palette gradient as a poster.
+
+### Web component (any stack)
+
+```html
+<script type="module">import 'thermal-wave/element';</script>
+
+<thermal-wave text="HEAT" preset="infrared" font-family="Unbounded" style="height:60vh"></thermal-wave>
+```
+
+Attributes use kebab-case (`text-heat`, `background-heat`, `cursor-heat`). `palette` takes a preset name or comma-separated colors. For anything else, set `el.options = { ... }`.
+
+## Fonts
+
+Use any font. Load it the usual way (for example from Google Fonts) and pass its family; the effect waits for it before drawing the title. Heavy display faces hold up best under the blur: Unbounded, Syne, Anton, Climate Crisis, Rubik Mono One.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `text` | `''` | The title. `\n` for more lines. Empty for a bare heat field. |
+| `fontFamily`, `fontWeight` | `system-ui`, `900` | Any CSS font. |
+| `uppercase` | `true` | Set the title in capitals. |
+| `letterSpacing` | `-0.02` | In em. |
+| `preset` | `'stage'` | Sets palette, variant, textHeat, halo and backgroundHeat. |
+| `palette` | preset's | A preset name or your own stops, cold to hot, any CSS colors. |
+| `variant` | preset's | `'outline'`: glowing edges, cold centres. `'filled'`: whole letters heat up. |
+| `softness` | `0.6` | How far the letter edges soften (0.1 to 1.6). |
+| `melt` | `0.9` | How much the title wobbles with the flow (0 to 2). |
+| `textHeat` | preset's | Where the title sits on the palette: 0 cold, 1 hot. |
+| `halo` | preset's | The cold shadow around (outline: inside) the letters. |
+| `warp` | `1.3` | 0 soft clouds, 3 tight marbling. |
+| `scale` | `1.5` | Size of the heat blobs; higher is smaller. |
+| `speed` | `0.35` | 0 stops the motion. |
+| `backgroundHeat` | preset's | The field's average temperature, 0 to 1. |
+| `grain` | `0.045` | Film grain. |
+| `cursorHeat` | `0.5` | How much the pointer warms the field. |
+| `fit` | `{ x: .5, width: .84, height: .62 }` | Where the title sits, as fractions of the canvas. |
+| `resolution` | `0.62` | Render scale of the field. |
+| `seed` | random | Changes the shape of the field. |
+| `reveal` | `true` | Play the melt-in when the title changes. |
+| `respectReducedMotion` | `true` | A still frame for people who turn motion off. |
+
+## Presets
+
+`stage` (orange stage visual, outlined), `infrared`, `iron`, `ice`, `acid`, `ash`. They are exported as `presets` if you want to build on one.
+
+## How it works
+
+One full-screen fragment shader. Noise is displaced by noise, displaced by noise ([domain warping](https://iquilezles.org/articles/warp/)), which gives the slow, folding heat field. The title is drawn once to a small canvas and blurred twice: a tight core for the letter edges and a wide glow for the cold halo. The title melts along the same flow as the field, then every pixel becomes one temperature that is looked up in a 256-step palette ramp, with dithering so the soft gradients never band.
+
+## Develop
+
+```sh
+npm install
+npm run dev        # the playground, on the real source
+npm run check      # types, build, and the size budget
+```
+
+## License
+
+MIT
