@@ -1,6 +1,6 @@
 import { thermalWave, presets, type PresetName, type ThermalWaveOptions } from '../src';
 import { SITE } from './config';
-import { reveals, scrollFill, arrowTiles, heatButtons, toast, copyText } from './motion';
+import { reveals, scrollFill, arrowTiles, toast, copyText } from './motion';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const mobile = () => innerWidth < 900;
@@ -22,29 +22,66 @@ const MODES: Record<string, () => ThermalWaveOptions> = {
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
 
-let mode = 'title';
-const showing = new Set<HTMLElement>();
-{
-  const io = new IntersectionObserver(es => {
-    for (const e of es) e.isIntersecting ? showing.add(e.target as HTMLElement) : showing.delete(e.target as HTMLElement);
-    bg.set({ paused: showing.size === 0 });
-    const vis = [...showing].sort((a, b) => Math.abs(a.getBoundingClientRect().top) - Math.abs(b.getBoundingClientRect().top))[0];
-    const next = vis?.dataset.show;
-    if (next && next !== mode) { mode = next; bg.set(MODES[mode]()); }
-  });
-  document.querySelectorAll<HTMLElement>('[data-show]').forEach(s => io.observe(s));
-}
-let rt = 0;
-addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => bg.set(MODES[mode]()), 200); });
+// ---------- stacking: every section slides over the one before. A section taller than the screen
+// scrolls through first, then holds; --stick is how far above the top it holds.
+const sections = [...document.querySelectorAll<HTMLElement>('main > section')];
+const stack = () => sections.forEach(sec => sec.style.setProperty('--stick', `${Math.min(0, innerHeight - sec.offsetHeight)}px`));
+new ResizeObserver(stack).observe(document.querySelector('main')!);
+stack();
 
-// ---------- the nav takes the colours of the section beneath it
-const nav = $('nav'), themed = [...document.querySelectorAll<HTMLElement>('main > section, footer')];
-const navTheme = () => {
-  const s = themed.find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
-  nav.dataset.on = s?.dataset.theme ?? 'heat';
+// What is actually visible of a section: its box, minus whatever the sections after it already cover.
+const visibleHeight = (sec: HTMLElement) => {
+  const r = sec.getBoundingClientRect();
+  let bottom = Math.min(r.bottom, innerHeight);
+  for (let n = sec.nextElementSibling as HTMLElement | null; n; n = n.nextElementSibling as HTMLElement | null) {
+    const t = n.getBoundingClientRect().top;
+    if (t < bottom) bottom = Math.max(r.top, t);
+  }
+  return Math.max(0, bottom - Math.max(0, r.top));
 };
-addEventListener('scroll', navTheme, { passive: true });
-navTheme();
+
+// ---------- the heat field moves into whichever heat section is showing (that section clips it),
+// and stops drawing when none is.
+const bgCanvas = $<HTMLCanvasElement>('bg');
+const heatSecs = sections.filter(sec => sec.dataset.show);
+let mode = '';
+const nav = $('nav');
+const onScroll = () => {
+  let best: HTMLElement | null = null, bestH = 0;
+  for (const sec of heatSecs) { const h = visibleHeight(sec); if (h > bestH) { bestH = h; best = sec; } }
+  bg.set({ paused: !best });
+  if (best && best.dataset.show !== mode) {
+    mode = best.dataset.show!;
+    best.prepend(bgCanvas);
+    bg.set(MODES[mode]());
+  }
+  // the nav takes the colours of the top-most section under it
+  const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
+    .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
+  nav.dataset.on = under?.dataset.theme ?? 'heat';
+  wideScroll();
+};
+let queued = false;
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; onScroll(); }); } }, { passive: true });
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { stack(); if (mode) bg.set(MODES[mode]()); onScroll(); }, 200); });
+
+// ---------- MAKE IT [tile] HOT: scroll parts the words and grows the tile until it nearly fills the screen
+const wide = $('wide'), wl = wide.querySelector<HTMLElement>('.wl')!, wr = wide.querySelector<HTMLElement>('.wr')!;
+const tileEl = wide.querySelector<HTMLElement>('.tile-host')!;
+function wideScroll() {
+  const r = wide.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;             // ease in-out
+  const w = tileEl.offsetWidth, h = tileEl.offsetHeight;
+  const maxS = Math.min((innerHeight * 0.78) / h, (innerWidth * 0.9) / w);
+  const sc = 1 + (maxS - 1) * Math.min(1, e * 1.15);
+  const push = ((sc - 1) * w) / 2 + e * innerWidth * 0.06;
+  tileEl.style.setProperty('--s', sc.toFixed(3));
+  wl.style.transform = `translateX(${-push}px)`;
+  wr.style.transform = `translateX(${push}px)`;
+  wide.style.setProperty('--o', String(Math.max(0, 1 - p * 3)));
+}
 
 // hero: type your own word into the field
 let tt = 0;
@@ -54,32 +91,62 @@ $('try').addEventListener('input', e => {
   tt = window.setTimeout(() => { heroText = v || 'THERMAL\nWAVE'; if (mode === 'title') bg.set({ text: heroText }); }, 180);
 });
 
-// ---------- presets
-const BLURBS: Record<PresetName, string> = {
-  stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
-  ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title',
+// ---------- cards: presets heat an icon each, use cases heat real-world layouts. All share one size and a thermal HUD.
+const ICONS: Record<string, string> = {
+  flame: '<path d="M50 6c7 19 28 29 28 54a28 28 0 0 1-56 0c0-15 9-24 15-32 2 11 6 15 13 17-5-15 0-29 0-39z"/>',
+  headphones: '<path d="M14 62a36 36 0 0 1 72 0v22a9 9 0 0 1-9 9h-9V63h11v-1a29 29 0 0 0-58 0v1h11v30h-9a9 9 0 0 1-9-9z"/>',
+  sun: '<circle cx="50" cy="50" r="19"/><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l8 8M72 72l8 8M80 20l-8 8M28 72l-8 8"/></g>',
+  snow: '<g stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"><path d="M50 8v84M14 29l72 42M86 29 14 71M40 14l10 10 10-10M40 86l10-10 10 10"/></g>',
+  bolt: '<path d="M58 4 20 56h24l-8 40 40-56H52z"/>',
+  cloud: '<path d="M28 80a19 19 0 0 1-3-38 26 26 0 0 1 50-6 20 20 0 0 1 2 44z"/>',
+  mark: '<circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="9"/><path d="M24 54c9-10 17-10 26 0s17 10 26 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M30 38c7-7 13-7 20 0s13 7 20 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
 };
+const svgUrl = (k: string) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff">${ICONS[k]}</svg>`);
 const posterOf = (c: string[]) => `radial-gradient(55% 60% at 32% 40%,${c[4]},transparent 70%),radial-gradient(50% 55% at 70% 65%,${c[3]},transparent 70%),radial-gradient(70% 70% at 50% 50%,${c[2]},transparent 80%),${c[1]}`;
-$('cards').innerHTML = (Object.keys(presets) as PresetName[]).map((p, i) => {
-  const c = presets[p].palette;
-  return `<button class="card" type="button" data-p="${p}" aria-label="${p} preset, ${BLURBS[p]}. Opens in the playground.">
-    <div class="art" data-live='${JSON.stringify({ preset: p, text: p.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.8, height: 0.3 } })}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${c[p === 'ash' ? 1 : 5]}">${p.toUpperCase()}</span></div>
-    <span class="cap"><span class="label">TW/0${i + 1}</span><span class="label">${BLURBS[p]}</span></span>
+const temp = () => (31 + Math.random() * 12).toFixed(1);
+const hud = (c: string[], tag: string, scale = true) => `<div class="hud" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b class="x"></b>
+  <span class="r1">Max ${temp()}°C</span><span class="r2">${tag}</span>
+  ${scale ? `<span class="scale"><i style="background:linear-gradient(90deg,${c.join(',')})"></i><span><em>18°</em><em>44°</em></span></span>` : ''}</div>`;
+interface CardSpec { live: ThermalWaveOptions; icon?: string; ghost?: string; dress?: string }
+const art = (s: CardSpec, tag: string, scaleBar = true) => {
+  const c = presets[(s.live.preset ?? 'stage') as PresetName].palette;
+  const ghost = s.icon ? `<span class="ghost-img" style="--m:url('${svgUrl(s.icon)}');color:${c[5]}"></span>`
+    : `<span class="ghost" style="color:${c[5]};font-family:${s.live.fontFamily};font-weight:${s.live.fontWeight}">${(s.ghost ?? '').replace(/\n/g, '<br>')}</span>`;
+  return `<div class="art" data-live='${JSON.stringify(s.live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div>${ghost}${s.dress ?? ''}${hud(c, tag, scaleBar)}</div>`;
+};
+
+const PRESET_CARDS: Record<PresetName, [string, string]> = {
+  stage: ['flame', 'Cold outlines, warm field'], infrared: ['headphones', 'White hot on violet'], iron: ['sun', 'The classic thermal ramp'],
+  ice: ['snow', 'Glacier blue'], acid: ['bolt', 'Toxic green outlines'], ash: ['cloud', 'Smoke, cold subject'],
+};
+$('cards').innerHTML = (Object.keys(PRESET_CARDS) as PresetName[]).map((p, i) => {
+  const [icon, blurb] = PRESET_CARDS[p];
+  return `<button class="card" type="button" data-p="${p}" aria-label="${p} preset, ${blurb}. Opens in the playground.">
+    ${art({ icon, live: { preset: p, image: svgUrl(icon), fit: { y: 0.5, width: 0.56, height: 0.56 } } }, p)}
+    <span class="cap"><span class="label">TW/0${i + 1}</span><span class="label">${blurb}</span></span>
     <span class="name">${p[0].toUpperCase() + p.slice(1)}</span></button>`;
 }).join('');
 $('cards').addEventListener('click', e => {
   const card = (e.target as HTMLElement).closest<HTMLElement>('.card');
   if (card) location.href = `./playground.html#preset=${card.dataset.p}`;
 });
-// posters for the other live surfaces, so they read before they come alive
-document.querySelectorAll<HTMLElement>('.use .art, .tile-host').forEach(a => {
-  const o = JSON.parse(a.dataset.live!), c = presets[o.preset as PresetName].palette;
-  const ghost = o.text ? `<span class="ghost" style="color:${c[5]};font-family:${o.fontFamily};font-weight:${o.fontWeight}">${String(o.text).replace(/\n/g, '<br>')}</span>` : '';
-  a.insertAdjacentHTML('afterbegin', `<div class="poster" style="background:${posterOf(c)}"></div>${ghost}`);
+
+const USES: [string, string, CardSpec][] = [
+  ['Posters', 'Event posters and stories', { ghost: 'RAVE\n03.07', live: { text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.44, width: 0.74, height: 0.46 } }, dress: '<div class="ov"><span>Warehouse 9</span><span>Doors 23:00</span></div>' }],
+  ['Heroes', 'Landing page heroes', { ghost: 'LAUNCH\nDAY', live: { text: 'LAUNCH\nDAY', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.54, width: 0.74, height: 0.34 } }, dress: '<div class="chrome"><i></i><i></i><i></i></div><div class="fake-nav"><b>northwind</b><em>Get started</em></div>' }],
+  ['Stages', 'Stage screens and VJ loops', { ghost: 'LIVE', live: { text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.5, width: 0.7, height: 0.4 } } }],
+  ['Loaders', 'Loading and empty states', { ghost: 'WARMING\nUP', live: { text: 'WARMING\nUP', preset: 'ice', fontFamily: 'Syne', fontWeight: 800, speed: 0.9, fit: { y: 0.46, width: 0.74, height: 0.36 } }, dress: '<div class="loadbar"><i></i></div>' }],
+  ['Covers', 'Album and single covers', { ghost: 'SIDE A', live: { text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, dress: '<div class="ov"><span>LP 2026</span><span>12 tracks</span></div>' }],
+  ['Logos', 'Logo reveals and stings', { icon: 'mark', live: { image: svgUrl('mark'), preset: 'ash', variant: 'filled', textHeat: 0.04, fit: { y: 0.5, width: 0.56, height: 0.56 } } }],
+];
+$('uses-cards').innerHTML = USES.map(([name, blurb, spec], i) => `<figure class="card">${art(spec, `Cam 0${i + 1}`, false)}
+  <figcaption class="cap"><span class="label">(0${i + 1})</span><span class="label">${blurb}</span></figcaption><span class="name">${name}</span></figure>`).join('');
+document.querySelectorAll<HTMLElement>('.tile-host').forEach(a => {
+  a.insertAdjacentHTML('afterbegin', `<div class="poster" style="background:${posterOf(presets.stage.palette)}"></div>`);
 });
 
-// ---------- one live canvas for every card. It sits in the wide headline's tile by default and
-// moves to whichever card you hover (or, on touch, the card in view). The page never runs more than two WebGL canvases.
+// ---------- one live canvas for every card. It rests in the MAKE IT … HOT tile and moves to whichever card
+// you hover (on touch: the card in view). The page never runs more than two WebGL canvases.
 const liveCanvas = document.createElement('canvas');
 liveCanvas.setAttribute('aria-hidden', 'true');
 let live: ReturnType<typeof thermalWave> | null = null, liveHost: HTMLElement | null = null;
@@ -89,33 +156,36 @@ const attach = (host: HTMLElement) => {
   liveHost = host;
   host.append(liveCanvas);
   const o = JSON.parse(host.dataset.live!) as ThermalWaveOptions;
+  const base: ThermalWaveOptions = { text: '', image: null, speed: 0.35, variant: undefined, textHeat: undefined };
   if (!live) live = thermalWave(liveCanvas, { resolution: 0.7, cursorHeat: 0.8, ...o });
-  else { live.set({ text: '', image: null, speed: 0.35, ...o, seed: Math.random() * 100 }); live.replay(); }
+  else { live.set({ ...base, ...o, preset: o.preset ?? 'stage', seed: Math.random() * 100 }); live.replay(); }
   requestAnimationFrame(() => host.classList.add('live'));
 };
-const tile = document.querySelector<HTMLElement>('[data-default]')!;
-const hosts = [...document.querySelectorAll<HTMLElement>('[data-live]')].filter(h => h !== tile);
-const ratios = new Map<Element, number>();
-let hovering = false;
+// the live card's thermometer reads, like a camera
+setInterval(() => { const r = liveHost?.querySelector('.r1'); if (r) r.textContent = `Max ${temp()}°C`; }, 700);
+
+const tile = tileEl;
+const hosts = [...document.querySelectorAll<HTMLElement>('.card .art')];
 const canHover = matchMedia('(hover: hover)').matches;
+let hovering = false;
+const shown = (el: HTMLElement) => {           // in view and not covered by a later section
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false;
+  const hit = document.elementFromPoint(x, y);
+  return !!hit && (el.contains(hit) || el === hit);
+};
 const settle = () => {
   if (hovering) return;
-  if ((ratios.get(tile) ?? 0) > 0.3) return attach(tile);
-  if (!canHover) {
-    const [el, r] = [...ratios].sort((a, b) => b[1] - a[1])[0] ?? [];
-    if (r && r > 0.55) attach(el as HTMLElement);
-  }
+  if (shown(tile)) return attach(tile);
+  if (!canHover) { const c = hosts.find(shown); if (c) attach(c); }
 };
-{
-  const io = new IntersectionObserver(es => { for (const e of es) ratios.set(e.target, e.intersectionRatio); settle(); }, { threshold: [0, 0.3, 0.55, 0.8, 1] });
-  [tile, ...hosts].forEach(h => io.observe(h));
-}
+addEventListener('scroll', () => requestAnimationFrame(settle), { passive: true });
 if (canHover) for (const h of hosts) {
   const enter = () => { hovering = true; attach(h); };
   const leave = () => { hovering = false; settle(); };
   h.addEventListener('pointerenter', enter); h.addEventListener('pointerleave', leave);
-  const wrap = h.closest('.card, .use');
-  wrap?.addEventListener('focusin', enter); wrap?.addEventListener('focusout', leave);
+  const wrap = h.closest('.card')!;
+  wrap.addEventListener('focusin', enter); wrap.addEventListener('focusout', leave);
 }
 
 // ---------- install
@@ -163,6 +233,7 @@ $('install2').addEventListener('click', () => copyText(SITE.install).then(() => 
 $('install').addEventListener('click', e => copyText(SITE.install, e.currentTarget as HTMLElement));
 
 arrowTiles();
-heatButtons();
 reveals();
 scrollFill();
+onScroll();
+settle();

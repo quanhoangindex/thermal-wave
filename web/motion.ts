@@ -1,12 +1,12 @@
 // The site's motion system: melt-in headings, rising blocks, scroll-filled statements,
 // heat-tile buttons and toasts.
 
-const ARROW = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
+const ARROW = '<svg class="head" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
 
 /** Gives every `.btn[data-arrow]` its arrow tile. */
 export function arrowTiles(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('.btn[data-arrow]').forEach(b => {
-    if (!b.querySelector('.tile')) b.insertAdjacentHTML('beforeend', `<span class="tile" aria-hidden="true">${ARROW}</span>`);
+    if (!b.querySelector('.tile')) b.insertAdjacentHTML('beforeend', `<span class="tile" aria-hidden="true"><span class="shaft"></span>${ARROW}</span>`);
   });
 }
 
@@ -50,16 +50,8 @@ export function scrollFill(root: ParentNode = document) {
   update();
 }
 
-/** Button tiles heat from where the pointer is. */
-export function heatButtons(root: ParentNode = document) {
-  root.addEventListener('pointermove', e => {
-    const t = ((e.target as HTMLElement).closest?.('.btn') as HTMLElement | null)?.querySelector<HTMLElement>('.tile');
-    if (!t) return;
-    const r = t.getBoundingClientRect(), pe = e as PointerEvent;
-    t.style.setProperty('--x', `${((pe.clientX - r.left) / r.width) * 100}%`);
-    t.style.setProperty('--y', `${((pe.clientY - r.top) / r.height) * 100}%`);
-  });
-}
+/** Kept for compatibility: buttons no longer track the pointer. */
+export function heatButtons(_root: ParentNode = document) {}
 
 let toastT = 0;
 export function toast(msg: string) {

@@ -51,21 +51,23 @@
     </div>
   </section>
 
-  <!-- 3. wide headline with a live heat tile set between the words -->
-  <section class="wide" data-theme="ink">
-    <h2 class="wide-line" aria-label="Make it hot">
-      <span data-rise>Make it</span>
-      <span class="tile-host art" data-live='{"text":"","preset":"stage"}' data-default></span>
-      <span data-rise>hot</span>
-    </h2>
-    <p class="wide-sub" data-rise>One shader, one draw call, any palette. Hover a card further down and this same canvas moves there.</p>
+  <!-- 3. scroll-driven line: the words part and the live heat tile grows between them -->
+  <section class="wide" data-theme="ink" id="wide">
+    <div class="wide-stick">
+      <h2 class="wide-line" aria-label="Make it hot">
+        <span class="wl" aria-hidden="true">Make it</span>
+        <span class="tile-host art" data-live='{"text":"","preset":"stage"}' data-default></span>
+        <span class="wr" aria-hidden="true">hot</span>
+      </h2>
+      <p class="wide-sub">One shader, one draw call, any palette. Hover a card further down and this same canvas moves there.</p>
+    </div>
   </section>
 
   <!-- 4. presets -->
   <section class="block grid" data-theme="paper" id="presets">
     <div class="rail sticky">
       <h2 class="title" data-melt>Presets</h2>
-      <p class="muted rail-copy" data-rise>Six temperatures to start from. Hover one to heat it, click to open it in the playground.</p>
+      <p class="muted rail-copy" data-rise>Six temperatures, six subjects. Icons and pictures heat up just like type. Hover one, click to open it in the playground.</p>
       <p class="label paren">06</p>
     </div>
     <div class="main cards" id="cards"></div>
@@ -75,31 +77,10 @@
   <section class="block grid" data-theme="paper" id="uses">
     <div class="rail sticky">
       <h2 class="title" data-melt>Use cases</h2>
-      <p class="muted rail-copy" data-rise>Made for the things people stare at: heroes, posters, stage screens and the moments in between.</p>
+      <p class="muted rail-copy" data-rise>Made for the things people stare at: heroes, posters, stage screens, covers and the moments in between.</p>
+      <p class="label paren">06</p>
     </div>
-    <div class="main uses">
-      <figure class="use poster">
-        <div class="art" data-live='{"text":"RAVE\n03.07","preset":"infrared","fontFamily":"Anton","fontWeight":400,"fit":{"y":0.42,"width":0.8,"height":0.5}}'>
-          <div class="ov"><span>Warehouse 9</span><span>Doors 23:00</span></div>
-        </div>
-        <figcaption><span class="label">(01)</span><span class="label">Event posters and stories</span></figcaption>
-      </figure>
-      <figure class="use browser">
-        <div class="art" data-live='{"text":"LAUNCH DAY","preset":"iron","fontFamily":"Syne","fontWeight":800,"fit":{"y":0.52,"width":0.7,"height":0.34}}'>
-          <div class="chrome"><i></i><i></i><i></i></div>
-          <div class="fake-nav"><b>northwind</b><span>Product</span><span>Pricing</span><em>Get started</em></div>
-        </div>
-        <figcaption><span class="label">(02)</span><span class="label">Landing page heroes</span></figcaption>
-      </figure>
-      <figure class="use stage">
-        <div class="art" data-live='{"text":"LIVE","preset":"stage","fontFamily":"\"Rubik Mono One\"","fontWeight":400,"fit":{"y":0.48,"width":0.5,"height":0.6}}'></div>
-        <figcaption><span class="label">(03)</span><span class="label">Stage screens and VJ loops</span></figcaption>
-      </figure>
-      <figure class="use loader">
-        <div class="art" data-live='{"text":"WARMING\nUP","preset":"ice","fontFamily":"Syne","fontWeight":800,"speed":0.9,"fit":{"y":0.5,"width":0.74,"height":0.42}}'></div>
-        <figcaption><span class="label">(04)</span><span class="label">Loading and empty states</span></figcaption>
-      </figure>
-    </div>
+    <div class="main cards" id="uses-cards"></div>
   </section>
 
   <!-- 6. install -->
@@ -125,7 +106,19 @@
     </div>
   </section>
 
-  <!-- 7. faq -->
+  <!-- 7. closing: the field comes back and draws a cup -->
+  <section class="coffee grid" data-theme="heat" data-show="cup" id="coffee">
+    <div class="rail coffee-copy">
+      <p class="label paren">Support</p>
+      <h2 class="display coffee-title" data-melt>Keep it hot</h2>
+      <p class="lead" data-rise>thermal-wave is free and MIT licensed. If it saved you an afternoon, a coffee keeps the next preset coming.</p>
+      <div class="ctas" data-rise>
+        <a class="btn" data-arrow id="coffeeBtn" target="_blank" rel="noopener"><span class="txt">Buy me a coffee</span></a>
+        <a class="btn ghost" data-arrow id="ghStar" target="_blank" rel="noopener"><span class="txt">Star on GitHub</span></a>
+      </div>
+    </div>
+  </section>
+  <!-- 8. faq -->
   <section class="block grid" data-theme="paper" id="faq">
     <div class="rail sticky">
       <h2 class="title" data-melt>FAQ</h2>
@@ -140,18 +133,6 @@
     </div>
   </section>
 
-  <!-- 8. closing: the field comes back and draws a cup -->
-  <section class="coffee grid" data-theme="heat" data-show="cup" id="coffee">
-    <div class="rail coffee-copy">
-      <p class="label paren">Support</p>
-      <h2 class="display coffee-title" data-melt>Keep it hot</h2>
-      <p class="lead" data-rise>thermal-wave is free and MIT licensed. If it saved you an afternoon, a coffee keeps the next preset coming.</p>
-      <div class="ctas" data-rise>
-        <a class="btn" data-arrow id="coffeeBtn" target="_blank" rel="noopener"><span class="txt">Buy me a coffee</span></a>
-        <a class="btn ghost" data-arrow id="ghStar" target="_blank" rel="noopener"><span class="txt">Star on GitHub</span></a>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="foot grid" data-theme="ink">
