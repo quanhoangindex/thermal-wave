@@ -71,13 +71,16 @@
       <div class="main cards" id="cards"></div>
     </section>
 
-    <section class="block grid" id="uses">
-      <div class="rail sticky">
-        <h2 class="title" data-melt>Use cases</h2>
-        <p class="muted rail-copy" data-rise>Made for the things people stare at. Here it is inside real screens: a launch page, a story, a player, a drop, a loader and a stage. Hover a screen to heat it.</p>
-      </div>
-      <div class="main bento" id="uses-cards"></div>
-    </section>
+  </section>
+
+  <!-- use cases slide up over presets, on their own copy of the heat field -->
+  <section class="block grid heatzone uses" data-theme="heat" id="uses">
+    <canvas id="bg2" aria-hidden="true"></canvas>
+    <div class="rail sticky">
+      <h2 class="title" data-melt>Use cases</h2>
+      <p class="muted rail-copy" data-rise>Made for the things people stare at. Here it is inside real screens: a launch page, a story, a player, a drop, a loader and a stage. Hover a screen to heat it.</p>
+    </div>
+    <div class="main bento" id="uses-cards"></div>
   </section>
 
   <!-- 6. install -->

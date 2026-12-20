@@ -23,6 +23,8 @@ const MODES: Record<string, () => ThermalWaveOptions> = {
   cup: () => ({ image: CUP, palette: 'stage', warp: 1.3, variant: 'filled', textHeat: 0.95, halo: 0.7, backgroundHeat: 0.7, fit: cupFit() }),
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
+// Use cases slides over Presets, so for the moment both show it carries its own field. It only draws while in view.
+const bg2 = thermalWave($<HTMLCanvasElement>('bg2'), { preset: 'stage', cursorHeat: 0.6, reveal: false, paused: true, ...MODES.field() });
 
 // ---------- stacking: every section slides over the one before. A section taller than the screen
 // scrolls through first, then holds; --stick is how far above the top it holds.
@@ -45,6 +47,7 @@ const visibleHeight = (sec: HTMLElement) => {
 // ---------- the heat field moves into whichever heat section is showing (that section clips it),
 // and stops drawing when none is.
 const bgCanvas = $<HTMLCanvasElement>('bg');
+const usesSec = $('uses');
 const heatSecs = sections.filter(sec => sec.dataset.show);
 let mode = '', home: HTMLElement | null = null;
 const nav = $('nav');
@@ -52,6 +55,7 @@ const onScroll = () => {
   let best: HTMLElement | null = null, bestH = 0;
   for (const sec of heatSecs) { const h = visibleHeight(sec); if (h > bestH) { bestH = h; best = sec; } }
   bg.set({ paused: !best });
+  bg2.set({ paused: visibleHeight(usesSec) === 0 });
   if (best && best !== home) { home = best; best.prepend(bgCanvas); }
   if (best && best.dataset.show !== mode) { mode = best.dataset.show!; bg.set(MODES[mode]()); }
   // the nav takes the colours of the top-most section under it
@@ -155,7 +159,7 @@ const USES: { name: string; blurb: string; wide?: boolean; device: string }[] = 
       <span class="on-air"><i></i>On air</span><div class="lineup"><span><b>21:00</b> Set one</span><span class="now"><b>22:30</b> Set two</span><span><b>00:00</b> Closing</span></div>`, 'fill')}</div>` },
 ];
 $('uses-cards').innerHTML = USES.map((u, i) => `<figure class="uc${u.wide ? ' span2' : ''}">
-  <figcaption><span class="label">0${i + 1}</span><b>${u.name}</b><span class="muted">${u.blurb}</span></figcaption>
+  <figcaption><span class="label">0${i + 1}</span><b>${u.name}</b></figcaption>
   <div class="dev">${u.device}</div></figure>`).join('');
 // the drop counts down
 let left = 2 * 3600 + 14 * 60 + 33;
