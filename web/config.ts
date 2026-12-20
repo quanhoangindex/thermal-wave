@@ -1,7 +1,7 @@
 // Site settings in one place.
 export const SITE = {
   github: 'https://github.com/quanhoangindex/thermal-wave',
-  // Set this to your Buy Me a Coffee page once you've signed up (buymeacoffee.com/<your-name>).
-  coffee: 'https://buymeacoffee.com/quanhoangindex',
+  // Buy Me a Coffee page: the homepage coffee section, the footer and the playground's export nudge use it.
+  coffee: 'https://buymeacoffee.com/quanhoang',
   install: 'npm i github:quanhoangindex/thermal-wave',
 };

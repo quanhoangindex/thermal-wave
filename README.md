@@ -112,7 +112,7 @@ The site deploys to GitHub Pages on every push to `main` (`.github/workflows/pag
 
 ## Support
 
-thermal-wave is free and MIT licensed. If it saved you an afternoon, [buy me a coffee](https://buymeacoffee.com/quanhoangindex).
+thermal-wave is free and MIT licensed. If it saved you an afternoon, [buy me a coffee](https://buymeacoffee.com/quanhoang).
 
 ## License
 
