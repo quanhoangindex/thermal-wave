@@ -1,0 +1,70 @@
+{
+  "name": "thermal-wave",
+  "version": "0.1.0",
+  "description": "Thermal type and heat fields for the web. A tiny WebGL effect for titles and backgrounds, with React and web component wrappers.",
+  "keywords": [
+    "webgl",
+    "shader",
+    "heatmap",
+    "thermal",
+    "gradient",
+    "text effect",
+    "react",
+    "web component"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quanhoangindex/thermal-wave.git"
+  },
+  "homepage": "https://github.com/quanhoangindex/thermal-wave#readme",
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite playground",
+    "build": "tsup && node scripts/use-client.mjs",
+    "build:playground": "vite build playground --base ./ --outDir ../site --emptyOutDir",
+    "typecheck": "tsc --noEmit",
+    "size": "node scripts/size.mjs",
+    "check": "npm run typecheck && npm run build && npm run size",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "react": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "react-dom": "^18.3.1"
+  }
+}

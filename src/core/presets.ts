@@ -1,0 +1,25 @@
+export type Variant = 'filled' | 'outline';
+
+export interface Preset {
+  palette: string[];
+  variant: Variant;
+  textHeat: number;
+  halo: number;
+  backgroundHeat: number;
+}
+
+/** Ready-made looks. Each sets the palette and how the title reads against the field. */
+export const presets = {
+  /** Orange stage visual: cold outlined letters in a warm field. */
+  stage: { palette: ['#1c1b20', '#3b3337', '#e3341b', '#ff6a1f', '#ff9450', '#ffc8a2'], variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74 },
+  /** Thermal camera: white-hot letters in a violet night. */
+  infrared: { palette: ['#020104', '#2b0a5c', '#8a1c7c', '#e8452c', '#ffb21f', '#fff6d8'], variant: 'filled', textHeat: 0.98, halo: 0.35, backgroundHeat: 0.3 },
+  /** The classic ironbow ramp. */
+  iron: { palette: ['#06061c', '#3c1361', '#b3135e', '#f2541b', '#fdbf2d', '#ffffe8'], variant: 'filled', textHeat: 0.96, halo: 0.25, backgroundHeat: 0.36 },
+  ice: { palette: ['#02040f', '#0b2456', '#1f6fb2', '#4fb6e3', '#a6ecfa', '#f2fdff'], variant: 'filled', textHeat: 0.97, halo: 0.5, backgroundHeat: 0.38 },
+  acid: { palette: ['#040704', '#10301a', '#2e8f35', '#8fdc3c', '#e1f74a', '#fbffe4'], variant: 'outline', textHeat: 0.95, halo: 0.4, backgroundHeat: 0.42 },
+  /** Grey smoke with a cold, dark title. */
+  ash: { palette: ['#0b0b0c', '#2a2a2d', '#5c5b60', '#a3a1a6', '#dcdadf', '#fafafa'], variant: 'filled', textHeat: 0.05, halo: 0, backgroundHeat: 0.62 },
+} satisfies Record<string, Preset>;
+
+export type PresetName = keyof typeof presets;

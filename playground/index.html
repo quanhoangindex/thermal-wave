@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>thermal-wave</title>
+<meta name="description" content="The thermal-wave playground: a thermal heat-map text effect: type a title and it melts into a soft, warped heat field mapped through a color ramp, like a thermal camera or a stage visual. Pick display typefaces, palettes such as stage orange, infrared, iron and ice, tune softness, melt and warp, then copy the code. A WebGL shader toy and component demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Climate+Crisis&family=Familjen+Grotesk:wght@400;500;600&family=Rubik+Mono+One&family=Syne:wght@800&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a0a;--ink:#f4ede8;--dim:#a79a92;--line:rgba(255,255,255,.1);--hot:#ff6a1f;--glass:rgba(16,12,11,.62)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(90% 80% at 50% 45%,#ff6a1f 0,#e3341b 38%,#2a2427 78%);color:var(--ink);font:15px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.brand{position:fixed;left:clamp(16px,3vw,28px);top:clamp(14px,2.4vw,22px);z-index:3;display:flex;align-items:baseline;gap:12px;transition:opacity .4s}
+.brand b{font:900 22px/1 Unbounded,sans-serif;letter-spacing:-.01em}
+.brand span{color:rgba(255,255,255,.72);font-size:14px}
+body.bare .brand,body.bare .panel,body.bare .tog{opacity:0;pointer-events:none}
+</style>
+<canvas id="c" role="img" aria-label="Heat effect preview"></canvas>
+<h1 class="sr" id="sr">HEAT</h1>
+<div class="brand"><b>thermal-wave</b><span>thermal type and heat fields for the web</span></div>
+
+<style>
+.panel{position:fixed;right:16px;top:16px;bottom:16px;z-index:4;width:340px;display:flex;flex-direction:column;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);border:1px solid var(--line);border-radius:22px;transition:opacity .4s,transform .4s}
+.scroll-y{overflow-y:auto;padding:18px 18px 8px;flex:1}
+.sec{padding:14px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h2{font:600 13px/1 'Familjen Grotesk',sans-serif;color:var(--dim);margin:0 0 12px}
+.txt{width:100%;font:900 22px/1.1 Unbounded,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:none}
+.txt:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fonts button{min-height:52px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);cursor:pointer;text-align:left;font-size:17px;line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fonts button[aria-pressed=true]{border-color:var(--hot);background:rgba(255,106,31,.14)}
+.pals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pals button{display:grid;gap:6px;padding:0;border:0;background:none;color:var(--dim);font:500 13px 'Familjen Grotesk',sans-serif;cursor:pointer;text-align:left}
+.pals i{display:block;height:30px;border-radius:9px;border:1px solid var(--line)}
+.pals button[aria-pressed=true]{color:var(--ink)}
+.pals button[aria-pressed=true] i{outline:2px solid var(--hot);outline-offset:2px}
+.stops{display:flex;gap:6px;margin-top:12px}
+.stops input{flex:1;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.stops input::-webkit-color-swatch-wrapper{padding:0}.stops input::-webkit-color-swatch{border:0;border-radius:7px}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 14px 'Familjen Grotesk',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#160f0c;border-color:var(--ink)}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:10px}
+.sl label{font-size:14px}
+.sl output{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--hot);height:28px;margin:0}
+.foot{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px;border-top:1px solid var(--line)}
+.btn{flex:1 1 auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:500 14px 'Familjen Grotesk',sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#1d0d05}
+.btn.hot:hover{background:#ff8442}
+pre{margin:0;max-height:200px;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8d9cf;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px}
+.note{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.tog{display:none}
+@media(max-width:760px){
+  .panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62svh;transform:translateY(calc(100% + 16px))}
+  body.open-panel .panel{transform:none}
+  .tog{display:block;position:fixed;right:12px;bottom:12px;z-index:5}
+  body.open-panel .tog{opacity:0;pointer-events:none}
+  .brand span{display:none}
+}
+</style>
+<aside class="panel" id="panel" aria-label="Effect controls">
+  <div class="scroll-y">
+    <div class="sec">
+      <h2>Your title</h2>
+      <textarea class="txt" id="text" rows="2" maxlength="40" spellcheck="false" aria-label="Title text">HEAT</textarea>
+    </div>
+    <div class="sec">
+      <h2>Typeface</h2>
+      <div class="fonts" id="fonts"></div>
+    </div>
+    <div class="sec">
+      <h2>Palette</h2>
+      <div class="pals" id="pals"></div>
+      <div class="stops" id="stops"></div>
+    </div>
+    <div class="sec">
+      <h2>Text</h2>
+      <div class="seg" id="style"><button type="button" data-v="0">Filled</button><button type="button" data-v="1">Outline</button></div>
+      <div id="slText"></div>
+    </div>
+    <div class="sec">
+      <h2>Heat field</h2>
+      <div id="slField"></div>
+    </div>
+    <div class="sec">
+      <h2>Finish</h2>
+      <div id="slFinish"></div>
+    </div>
+    <div class="sec">
+      <h2>Use it</h2>
+      <pre id="code"></pre>
+      <p class="note">Not on npm yet. Install from GitHub for now.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn hot" id="copy" type="button">Copy code</button>
+    <button class="btn" id="replay" type="button">Replay</button>
+    <button class="btn" id="bare" type="button">Hide UI</button>
+    <button class="btn" id="fs" type="button">Full screen</button>
+  </div>
+</aside>
+<button class="btn tog" id="tog" type="button">Controls</button>
+
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
