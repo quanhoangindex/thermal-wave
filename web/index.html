@@ -50,35 +50,34 @@
     </div>
   </section>
 
-  <!-- 3. scroll-driven line: the words part and the live heat tile grows between them -->
-  <section class="wide" data-theme="ink" id="wide">
-    <div class="wide-stick">
-      <h2 class="wide-line" aria-label="Make it hot">
-        <span class="wl" aria-hidden="true">Make it</span>
-        <span class="tile-host art" data-live='{"text":"","palette":["#0b0620","#3a0f4f","#a3123f","#ff4a1c","#ff9a4d","#ffe0b8"],"backgroundHeat":0.47,"warp":1.5}' data-default></span>
-        <span class="wr" aria-hidden="true">hot</span>
-      </h2>
+  <!-- 3–5. one heat zone. A window onto the field opens between MAKE IT and HOT, pushes the words off,
+       and becomes the full-screen background that Presets and Use cases scroll over. -->
+  <section class="heatzone" data-theme="heat" data-show="field" id="zone">
+    <div class="wide" id="wide">
+      <div class="wide-stick">
+        <h2 class="wide-line" aria-label="Make it hot">
+          <span class="wl" aria-hidden="true">Make it</span>
+          <span class="win-slot" aria-hidden="true"></span>
+          <span class="wr" aria-hidden="true">hot</span>
+        </h2>
+      </div>
     </div>
-  </section>
 
-  <!-- 4. presets -->
-  <section class="block grid heatbg" data-theme="heat" data-show="field" id="presets">
-    <div class="rail sticky">
-      <h2 class="title" data-melt>Presets</h2>
-      <p class="muted rail-copy" data-rise>Six temperatures to start from. Hover one to heat it, click to open it in the playground.</p>
-      <p class="label paren">06</p>
-    </div>
-    <div class="main cards" id="cards"></div>
-  </section>
+    <section class="block grid" id="presets">
+      <div class="rail sticky">
+        <h2 class="title" data-melt>Presets</h2>
+        <p class="muted rail-copy" data-rise>Six temperatures to start from. Hover one to heat it, click to open it in the playground.</p>
+      </div>
+      <div class="main cards" id="cards"></div>
+    </section>
 
-  <!-- 5. use cases -->
-  <section class="block grid heatbg" data-theme="heat" data-show="field" id="uses">
-    <div class="rail sticky">
-      <h2 class="title" data-melt>Use cases</h2>
-      <p class="muted rail-copy" data-rise>Made for the things people stare at: heroes, posters, stage screens, covers and the moments in between.</p>
-      <p class="label paren">06</p>
-    </div>
-    <div class="main cards" id="uses-cards"></div>
+    <section class="block grid" id="uses">
+      <div class="rail sticky">
+        <h2 class="title" data-melt>Use cases</h2>
+        <p class="muted rail-copy" data-rise>Made for the things people stare at. Here it is inside real screens: a launch page, a story, a player, a drop, a loader and a stage. Hover a screen to heat it.</p>
+      </div>
+      <div class="main bento" id="uses-cards"></div>
+    </section>
   </section>
 
   <!-- 6. install -->
