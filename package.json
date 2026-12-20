@@ -43,13 +43,13 @@
     "dist"
   ],
   "scripts": {
-    "dev": "vite playground",
+    "dev": "vite",
     "build": "tsup && node scripts/use-client.mjs",
-    "build:playground": "vite build playground --base ./ --outDir ../site --emptyOutDir",
     "typecheck": "tsc --noEmit",
     "size": "node scripts/size.mjs",
     "check": "npm run typecheck && npm run build && npm run size",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "build:site": "vite build"
   },
   "peerDependencies": {
     "react": ">=17"
@@ -60,11 +60,12 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^18.3.12",
     "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "tsup": "^8.3.5",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
-    "react-dom": "^18.3.1"
+    "vite": "^5.4.11"
   }
 }

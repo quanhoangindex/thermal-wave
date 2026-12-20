@@ -1,8 +1,10 @@
 # thermal-wave
 
-Thermal type and heat fields for the web. Type a title and it melts into a soft, warped heat map, like a thermal camera or a stage visual.
+Thermal type and heat fields for the web. Type a title or drop in a logo, and it melts into a soft, warped heat map, like a thermal camera or a stage visual.
 
-- **Tiny:** about 4.5 KB gzipped, with no dependencies. Plain WebGL, no three.js.
+**[Website and playground](https://quanhoangindex.github.io/thermal-wave/)**
+
+- **Tiny:** about 5 KB gzipped, with no dependencies. Plain WebGL, no three.js.
 - **Works anywhere:** plain JS, React (server rendering included) and a `<thermal-wave>` web component for everything else.
 - **Cheap to run:** it renders the field at about 60% resolution (it is soft by design, so you can't tell), and pauses when off screen or in a hidden tab.
 - **Polite:** respects reduced motion with a still frame, and shows a palette gradient as a poster before WebGL starts or where it can't.
@@ -31,6 +33,7 @@ const fx = thermalWave(document.querySelector('canvas'), {
 
 fx.set({ text: 'FEVER' }); // change anything live
 fx.replay();               // play the melt-in again
+fx.snapshot(1920);         // a PNG of the current frame, as a data URL
 fx.destroy();              // stop and free the GPU
 ```
 
@@ -65,6 +68,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | Option | Default | What it does |
 | --- | --- | --- |
 | `text` | `''` | The title. `\n` for more lines. Empty for a bare heat field. |
+| `image` | `null` | A logo or picture instead of text: an image URL (same origin or CORS-enabled) or an `<img>`. Transparent images use their alpha, opaque ones their brightness. |
 | `fontFamily`, `fontWeight` | `system-ui`, `900` | Any CSS font. |
 | `uppercase` | `true` | Set the title in capitals. |
 | `letterSpacing` | `-0.02` | In em. |
@@ -81,7 +85,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `backgroundHeat` | preset's | The field's average temperature, 0 to 1. |
 | `grain` | `0.045` | Film grain. |
 | `cursorHeat` | `0.5` | How much the pointer warms the field. |
-| `fit` | `{ x: .5, width: .84, height: .62 }` | Where the title sits, as fractions of the canvas. |
+| `fit` | `{ x: .5, y: .5, width: .84, height: .62 }` | Where the title sits: centre x and y, max width and height, as fractions of the canvas. |
 | `resolution` | `0.62` | Render scale of the field. |
 | `seed` | random | Changes the shape of the field. |
 | `reveal` | `true` | Play the melt-in when the title changes. |
@@ -99,9 +103,16 @@ One full-screen fragment shader. Noise is displaced by noise, displaced by noise
 
 ```sh
 npm install
-npm run dev        # the playground, on the real source
-npm run check      # types, build, and the size budget
+npm run dev          # the website: homepage and playground, on the real source
+npm run check        # types, build, and the size budget
+npm run build:site   # the website into site/, as GitHub Pages serves it
 ```
+
+The site deploys to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`). Settings live in `web/config.ts`, including the Buy Me a Coffee link.
+
+## Support
+
+thermal-wave is free and MIT licensed. If it saved you an afternoon, [buy me a coffee](https://buymeacoffee.com/quanhoangindex).
 
 ## License
 
