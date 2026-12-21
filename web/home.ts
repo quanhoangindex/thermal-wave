@@ -100,7 +100,7 @@ const posterOf = (c: string[]) => `radial-gradient(55% 60% at 32% 40%,${c[4]},tr
 const art = (live: ThermalWaveOptions, g = 14, extra = '', cls = '') => {
   const c = presets[(live.preset ?? 'stage') as PresetName].palette;
   const ghost = (live.text ?? '').replace(/\n/g, '<br>');
-  return `<div class="art ${cls}" style="--g:${g}" data-live='${JSON.stringify(live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${c[5]};font-family:${live.fontFamily};font-weight:${live.fontWeight}">${ghost}</span>${extra}</div>`;
+  return `<div class="art ${cls}" style="--g:${g}" data-live='${JSON.stringify(live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${c[5]};font-family:${String(live.fontFamily).replace(/"/g, "&quot;")};font-weight:${live.fontWeight};transform:translateY(${(((live.fit?.y ?? 0.5) - 0.5) * 100).toFixed(1)}%)">${ghost}</span>${extra}</div>`;
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -222,33 +222,66 @@ const PLAY = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7
 const SKIP = (d: string) => `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${d}"/></svg>`;
 const HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
-const USES: { name: string; blurb: string; wide?: boolean; device: string }[] = [
-  { name: 'Heroes', blurb: 'Landing page heroes', wide: true, device: browser('northwind.studio', `
-    <div class="pg-nav"><b>northwind</b><span>Work</span><span>Studio</span><span>Journal</span><em>Get started</em></div>
-    ${art({ text: 'LAUNCH\nDAY', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.42, width: 0.62, height: 0.5 } }, 11, `
-      <div class="pg-hero"><span>Spring 2026 · Out Friday</span><div><em>Join the waitlist</em><u>See the film</u></div></div>`, 'pg-art')}
-    <div class="pg-row"><i></i><i></i><i></i></div>`) },
-  { name: 'Stories', blurb: 'Event posters and stories', device: phone(art({ text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.46, width: 0.78, height: 0.4 } }, 24, `
-      <div class="st-top"><span class="st-bars"><i class="on"></i><i></i><i></i></span><span class="st-who"><i></i>warehouse9 <em>2h</em></span></div>
-      <div class="st-foot"><span>Doors 23:00 · Warehouse 9</span><div><span class="st-reply">Send message</span>${HEART}</div></div>`, 'fill')) },
-  { name: 'Covers', blurb: 'Album art and players', device: phone(`
+// stock photos from Unsplash (free licence), loaded from their CDN at the size each slot needs
+const U = (id: string, w: number, h?: number) => `https://images.unsplash.com/${id}?w=${w}${h ? `&h=${h}` : ''}&q=70&auto=format&fit=crop`;
+const PH = {
+  puffer: 'photo-1769689388217-c3c8fec7099d', coat: 'photo-1684283377169-e3dcfec7790c', tan: 'photo-1608976198709-5e70a09b9ff0',
+  green: 'photo-1578432156830-0ca0d7913b7f', red: 'photo-1664515226058-03952a19bd76', suit: 'photo-1629511565591-a1d494ad6c58',
+  bw: 'photo-1532332248682-206cc786359f', crowdPink: 'photo-1540039155733-5bb30b53aa14', crowdGold: 'photo-1470229722913-7c0e2dbbafd3',
+  crowdBlue: 'photo-1758550445758-165aeab5b26e', djDuo: 'photo-1775594143947-496a175f3f97', djSolo: 'photo-1516873240891-4bf014598ab4',
+  girl: 'photo-1721637635502-b0abaaa75edb', pink: 'photo-1568182254775-430665a96589', curls: 'photo-1528893057273-35e9c353ee76',
+  deck: 'photo-1785102999834-41d7ab0bb6f4', amber: 'photo-1601148071764-8c3f50e9ab20', gold: 'photo-1616714109948-c74fe5029a4d',
+  f1: 'photo-1739909808300-2366c5954160', f2: 'photo-1693188585023-f6e490fd4aa2', f3: 'photo-1559557703-0d52138974a0', f4: 'photo-1662937894811-a0393072bd18',
+};
+const img = (id: string, w: number, h: number, cls = '', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
+const av = (id: string, cls = 'av') => img(id, 96, 96, cls);
+const VERIFIED = '<svg class="vf" viewBox="0 0 24 24"><path fill="#3aa0ff" d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5.9-3.1 3.2.4z"/><path fill="#fff" d="M10.6 15.4 7.4 12.2l1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>';
+const BAG = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/></svg>';
+
+const USES: { name: string; wide?: boolean; device: string }[] = [
+  { name: 'Heroes', wide: true, device: browser('northwind.studio', `
+    <div class="pg-nav"><b>northwind</b><span>Shop</span><span>Lookbook</span><span>Journal</span><span class="pg-cart">${BAG}<i>2</i></span><em>Join the list</em></div>
+    <div class="hr">
+      ${art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { x: 0.5, y: 0.42, width: 0.76, height: 0.5 } }, 13, `
+        <div class="pg-hero"><span>FW26 · Drop 01 · Out Friday</span><div><em>Shop the drop</em><u>Watch the film</u></div></div>`, 'pg-art')}
+      <figure class="hr-shot">${img(PH.puffer, 520, 700, 'cover', 'Model in a black puffer jacket')}<figcaption><b>Shell Puffer</b><span>€320</span></figcaption></figure>
+    </div>
+    <div class="pg-row">
+      ${[[PH.green, 'Field Jacket', '€240'], [PH.tan, 'Canvas Chore Coat', '€210'], [PH.red, 'Signal Shell', '€260'], [PH.suit, 'Night Suit', '€390']].map(([id, n, pr]) => `<figure>${img(id, 300, 360, 'cover', n)}<figcaption><b>${n}</b><span>${pr}</span></figcaption></figure>`).join('')}
+    </div>`) },
+  { name: 'Stories', device: phone(art({ text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.31, width: 0.74, height: 0.3 } }, 21, `
+      <div class="st-top"><span class="st-bars"><i class="on"></i><i></i><i></i></span><span class="st-who">${av(PH.djDuo)}<b>warehouse.nine</b>${VERIFIED}<em>2h</em></span></div>
+      <figure class="st-stick">${img(PH.crowdPink, 300, 220, 'cover', 'Crowd at the last party')}<figcaption>last time ↓</figcaption></figure>
+      <span class="st-tag">@lowtide.wav</span>
+      <div class="st-foot"><span class="st-lineup">Doors 23:00 · Warehouse 9</span><div><span class="st-reply">Send message</span>${HEART}<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div></div>`, 'fill')) },
+  { name: 'Covers', device: phone(`
+      <div class="pl-bgimg">${img(PH.djSolo, 400, 860, 'cover')}</div>
       <div class="pl-top"><span>Playing from album</span><b>Side A</b></div>
       ${art({ text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, 15, '', 'pl-cover')}
-      <div class="pl-meta"><b>Side A</b><span>Low Orbit</span></div>
+      <div class="pl-meta"><div><b>Side A</b><span>Low Orbit</span></div>${HEART}</div>
       <div class="pl-bar"><i></i></div><div class="pl-time"><span>1:12</span><span>3:48</span></div>
-      <div class="pl-ctl">${SKIP('M6 6h2v12H6zM9.5 12 18 18V6z')}<b>${PLAY}</b>${SKIP('M16 6h2v12h-2zM6 18l8.5-6L6 6z')}</div>`) },
-  { name: 'Drops', blurb: 'Product drops and countdowns', wide: true, device: browser('archive.store/drop-07', `
-    <div class="pg-nav"><b>ARCHIVE</b><span>Shop</span><span>Drops</span><span>About</span><em>Bag (0)</em></div>
+      <div class="pl-ctl">${SKIP('M6 6h2v12H6zM9.5 12 18 18V6z')}<b>${PLAY}</b>${SKIP('M16 6h2v12h-2zM6 18l8.5-6L6 6z')}</div>
+      <div class="pl-next"><span>Up next</span>${[[PH.amber, 'Night Bus', 'Low Orbit'], [PH.gold, 'Amber Room', 'Halcyon']].map(([id, t, a]) => `<div>${img(id, 96, 96, 'cover')}<p><b>${t}</b><span>${a}</span></p></div>`).join('')}</div>`) },
+  { name: 'Drops', wide: true, device: browser('archive.store/drop-07', `
+    <div class="pg-nav"><b>ARCHIVE</b><span>Shop</span><span>Drops</span><span>About</span><span class="pg-cart">${BAG}<i>0</i></span></div>
     <div class="dr">
-      ${art({ text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.74, height: 0.42 } }, 15, '', 'dr-art')}
-      <div class="dr-info"><span class="lbl">Drop 07</span><b>Heat Shell Jacket</b><span class="dr-price">€240</span>
+      <div class="dr-gal">
+        ${art({ text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.74, height: 0.42 } }, 15, '', 'dr-art')}
+        <div class="dr-thumbs">${[PH.coat, PH.bw, PH.puffer].map(id => img(id, 200, 240, 'cover')).join('')}<span>+4</span></div>
+      </div>
+      <div class="dr-info"><span class="lbl">Drop 07 · Limited to 300</span><b>Heat Shell Jacket</b><span class="dr-price">€240</span>
         <span class="dr-sizes"><i>S</i><i class="on">M</i><i>L</i><i>XL</i></span>
-        <span class="lbl">Opens in</span><span class="cd">02:14:33</span><em>Notify me</em></div>
+        <span class="lbl">Opens in</span><span class="cd">02:14:33</span><em>Notify me</em>
+        <span class="dr-social"><span class="avs">${av(PH.girl)}${av(PH.curls)}${av(PH.pink)}</span>1,284 waiting</span></div>
     </div>`) },
-  { name: 'Loaders', blurb: 'Splash and loading states', device: phone(art({ text: 'WARMING\nUP', preset: 'ice', fontFamily: 'Syne', fontWeight: 800, speed: 0.9, fit: { y: 0.44, width: 0.8, height: 0.26 } }, 15, `
-      <div class="ld-foot"><span class="ld-bar"><i></i></span><span>Loading your library</span></div>`, 'fill')) },
-  { name: 'Stages', blurb: 'Stage screens and VJ loops', wide: true, device: `<div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, `
-      <span class="on-air"><i></i>On air</span><div class="lineup"><span><b>21:00</b> Set one</span><span class="now"><b>22:30</b> Set two</span><span><b>00:00</b> Closing</span></div>`, 'fill')}</div>` },
+  { name: 'Loaders', device: phone(art({ text: 'WARMING\nUP', preset: 'ice', fontFamily: 'Syne', fontWeight: 800, speed: 0.9, fit: { y: 0.34, width: 0.8, height: 0.24 } }, 15, `
+      <div class="ld-app"><b>frost</b><span>films &amp; series</span></div>
+      <div class="ld-foot"><span class="ld-bar"><i></i></span><span>Loading your library</span>
+        <div class="ld-row">${[PH.f1, PH.f2, PH.f3, PH.f4].map(id => img(id, 200, 300, 'cover')).join('')}</div></div>`, 'fill')) },
+  { name: 'Stages', wide: true, device: `<div class="venue">${img(PH.crowdGold, 1200, 675, 'cover', 'Festival crowd in front of a stage')}
+      <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, `
+        <span class="on-air"><i></i>On air</span><div class="lineup"><span><b>21:00</b> Set one</span><span class="now"><b>22:30</b> Set two</span><span><b>00:00</b> Closing</span></div>`, 'fill')}</div>
+      ${img(PH.crowdGold, 1200, 675, 'cover crowd-front')}</div>` },
 ];
 $('uses-cards').innerHTML = USES.map((u, i) => `<figure class="uc${u.wide ? ' span2' : ''}">
   <figcaption><span class="label">0${i + 1}</span><b>${u.name}</b></figcaption>
