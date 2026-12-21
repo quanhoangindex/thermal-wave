@@ -23,8 +23,6 @@ const MODES: Record<string, () => ThermalWaveOptions> = {
   cup: () => ({ image: CUP, palette: 'stage', warp: 1.3, variant: 'filled', textHeat: 0.95, halo: 0.7, backgroundHeat: 0.7, fit: cupFit() }),
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
-// Use cases slides over Presets, so for the moment both show it carries its own field. It only draws while in view.
-const bg2 = thermalWave($<HTMLCanvasElement>('bg2'), { preset: 'stage', cursorHeat: 0.6, reveal: false, paused: true, ...MODES.field() });
 
 // ---------- stacking: every section slides over the one before. A section taller than the screen
 // scrolls through first, then holds; --stick is how far above the top it holds.
@@ -47,7 +45,6 @@ const visibleHeight = (sec: HTMLElement) => {
 // ---------- the heat field moves into whichever heat section is showing (that section clips it),
 // and stops drawing when none is.
 const bgCanvas = $<HTMLCanvasElement>('bg');
-const usesSec = $('uses');
 const heatSecs = sections.filter(sec => sec.dataset.show);
 let mode = '', home: HTMLElement | null = null;
 const nav = $('nav');
@@ -55,7 +52,6 @@ const onScroll = () => {
   let best: HTMLElement | null = null, bestH = 0;
   for (const sec of heatSecs) { const h = visibleHeight(sec); if (h > bestH) { bestH = h; best = sec; } }
   bg.set({ paused: !best });
-  bg2.set({ paused: visibleHeight(usesSec) === 0 });
   if (best && best !== home) { home = best; best.prepend(bgCanvas); }
   if (best && best.dataset.show !== mode) { mode = best.dataset.show!; bg.set(MODES[mode]()); }
   // the nav takes the colours of the top-most section under it
@@ -133,22 +129,33 @@ const BLURB: Record<PresetName, string> = {
 const num = (i: number) => String(i + 1).padStart(2, '0');
 $('cards').innerHTML = `
 <div class="pk">
-  <header class="pk-head"><div><b>Seven temperatures, seven waves</b><span>Pick a palette, then a pattern. Every mix runs on one shader</span></div><span class="label">07 presets · 07 patterns · 1 draw call</span></header>
-  <div class="pk-stage">
-    <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
-      <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span></div>
-    <div class="pk-bar" aria-live="polite">
-      <b id="piName">stage</b>
-      <span class="pb-v"><em>Text</em><i id="piText">.47</i></span><span class="pb-v"><em>Halo</em><i id="piHalo">1.0</i></span><span class="pb-v"><em>Field</em><i id="piBg">.74</i></span>
-      <span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span>
-      <span class="pi-sw" id="piSw"></span>
-      <a class="btn sm" data-arrow id="piOpen" href="./playground.html#preset=stage"><span class="txt">Tune it</span></a>
+  <div class="pk-main">
+    <div class="pk-stage">
+      <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
+        <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span>
+        <span class="pk-cap label" id="pkCap"></span></div>
     </div>
+    <aside class="pk-panel" aria-label="Preset controls">
+      <div class="pp-sec">
+        <div class="pp-h"><span class="label">Palette</span><span class="label">07</span></div>
+        <div class="pk-logos" role="listbox" aria-label="Presets">
+          ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><sup>${num(i)}</sup><span class="wm wm-${n}">${n}</span><i class="pk-ramp-mini" style="background:linear-gradient(90deg,${presets[n].palette.join(',')})"></i></button>`).join('')}
+        </div>
+      </div>
+      <div class="pp-sec">
+        <div class="pp-h"><span class="label">Pattern</span><span class="label" id="ppPat">flow</span></div>
+        <div class="pk-pats" role="listbox" aria-label="Patterns">${PATTERNS.map(p => `<button type="button" role="option" class="pk-pat" data-pat="${p}" title="${p}" aria-label="${p}"><svg viewBox="0 0 40 24" aria-hidden="true">${PAT_ICON[p]}</svg><span>${p}</span></button>`).join('')}</div>
+      </div>
+      <div class="pp-sec">
+        <div class="pp-h"><span class="label">Look</span><b id="piName">stage</b></div>
+        <div class="pp-vals"><span><em>Text heat</em><i id="piText">.47</i></span><span><em>Halo</em><i id="piHalo">1.0</i></span><span><em>Field</em><i id="piBg">.74</i></span></div>
+        <div class="pp-row"><span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span><span class="pi-sw" id="piSw"></span></div>
+      </div>
+      <div class="pp-actions">
+        <a class="btn" data-arrow id="piOpen" href="./playground.html#preset=stage"><span class="txt">Tune it in the playground</span></a>
+      </div>
+    </aside>
   </div>
-  <div class="pk-logos" role="listbox" aria-label="Presets">
-    ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><sup>${num(i)}</sup><span class="wm wm-${n}">${n}</span></button>`).join('')}
-  </div>
-  <div class="pk-pats" role="listbox" aria-label="Patterns"><span class="label">Pattern</span>${PATTERNS.map(p => `<button type="button" role="option" class="pk-pat" data-pat="${p}"><svg viewBox="0 0 40 24" aria-hidden="true">${PAT_ICON[p]}</svg>${p}</button>`).join('')}</div>
   <div class="pk-bottom">
     <div class="pk-card">
       <div class="pk-card-head"><b>Palette ramps</b><span>Every preset maps one temperature to six stops</span></div>
@@ -185,6 +192,7 @@ const showPreset = (n: PresetName, force = false) => {
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
   $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}&pattern=${patOf(n)}`;
   document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.classList.toggle('on', el.dataset.pat === patOf(n)));
+  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`;
   $('pkCode').innerHTML = paint(codeFor(n));
   document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };
