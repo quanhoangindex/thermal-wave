@@ -296,7 +296,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .faq p { margin: 0 0 22px; max-width: 38em; color: var(--mute) }
 .faq code { font-size: .9em }
 
-/* closing: the field draws a cup on the right */
+/* closing: the field draws the mark on the right */
 .coffee { min-height: 100svh; align-items: center; padding-block: 120px }
 .coffee-copy { display: grid; gap: 22px; grid-column: 1 / 7 }
 .coffee-title { font-size: clamp(64px, 9vw, 144px) }

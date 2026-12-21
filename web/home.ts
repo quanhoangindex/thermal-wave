@@ -11,7 +11,13 @@ for (const id of ['coffeeBtn', 'coffeeFoot']) $<HTMLAnchorElement>(id).href = SI
 $<HTMLAnchorElement>('licFoot').href = `${SITE.github}/blob/main/LICENSE`;
 
 // ---------- the heat field behind the page. Only heat sections let it show; it stops drawing behind solid ones.
-const CUP = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M74 62c-9-11 9-19 0-31"/><path d="M100 58c-9-11 9-19 0-31"/><path d="M126 62c-9-11 9-19 0-31"/></g><path fill="#fff" d="M44 80h112l-10 64a24 24 0 0 1-24 20H78a24 24 0 0 1-24-20z"/><path fill="none" stroke="#fff" stroke-width="11" d="M152 94h9a16 16 0 0 1 0 32h-13"/><rect x="30" y="172" width="140" height="10" rx="5" fill="#fff"/></svg>`);
+// the closing mark: a box icon, drawn in white so its alpha becomes the heat (soft fills read as warm, lines as hot)
+const CUP = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 18V15L12 20V23L22 18Z" fill="#fff" fill-opacity=".3" stroke="none"/><path d="M12 19V22.8229"/><path d="M2 14.5L11.3292 19.1646C11.7515 19.3757 12.2485 19.3757 12.6708 19.1646L22 14.5"/>
+<path d="M17 12L21.4472 14.2236C21.786 14.393 22 14.7393 22 15.118V17.382C22 17.7607 21.786 18.107 21.4472 18.2764L12.6708 22.6646C12.2485 22.8757 11.7515 22.8757 11.3292 22.6646L2.55279 18.2764C2.214 18.107 2 17.7607 2 17.382V15.118C2 14.7393 2.214 14.393 2.55279 14.2236L7 12"/>
+<path d="M12 9.5L7 12L9.5 14L12 9.5Z" fill="#fff" fill-opacity=".3" stroke="none"/><path d="M12 7L15 3.5L17 5L12 7Z" fill="#fff" fill-opacity=".3" stroke="none"/>
+<path d="M12 1.5V15.5"/><path d="M7 5L12 7.5L17 5"/><path d="M7 12L12 9.5L17 12"/>
+<path d="M12.6247 1.49976L16.6247 4.69976C16.8619 4.88953 17 5.17684 17 5.48062V11.5194C17 11.8232 16.8619 12.1105 16.6247 12.3002L12.6247 15.5002C12.2595 15.7924 11.7405 15.7924 11.3753 15.5002L7.37531 12.3002C7.13809 12.1105 7 11.8232 7 11.5194V5.48062C7 5.17684 7.13809 4.88953 7.37531 4.69976L11.3753 1.49976C11.7405 1.20758 12.2595 1.20758 12.6247 1.49976Z"/></g></svg>`);
 let heroText = 'THERMAL\nWAVE';
 // the title sits in the content columns, right of the rail, like a display headline
 const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } : { x: 0.665, y: 0.42, width: 0.6, height: 0.6 });
