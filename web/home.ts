@@ -121,31 +121,22 @@ const BLURB: Record<PresetName, string> = {
   ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
-const RESET = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>';
-const CLOSE = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>';
 $('cards').innerHTML = `
 <div class="pk">
   <header class="pk-head"><div><b>Six temperatures, one shader</b><span>Hover to preview, click to pick, then tune it in the playground</span></div><span class="label">06 presets · 1 draw call</span></header>
-  <div class="pk-top">
-    <div class="pk-stage">
-      <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
-        <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span></div>
-      <div class="pk-insp" aria-live="polite">
-        <div class="pi-head"><b id="piName">stage</b><span class="pi-icons"><i title="Reset">${RESET}</i><i title="Close">${CLOSE}</i></span></div>
-        <div class="pi-fields">
-          <label><span>Text heat</span><em id="piText">.47</em></label><label><span>Halo</span><em id="piHalo">1.0</em></label><label><span>Field</span><em id="piBg">.74</em></label>
-        </div>
-        <div class="pi-row"><span>Type</span><span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span></div>
-        <div class="pi-row"><span>Palette</span><span class="pi-sw" id="piSw"></span></div>
-        <a class="btn sm" data-arrow id="piOpen" href="./playground.html#preset=stage"><span class="txt">Open in playground</span></a>
-      </div>
+  <div class="pk-stage">
+    <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
+      <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span></div>
+    <div class="pk-bar" aria-live="polite">
+      <b id="piName">stage</b>
+      <span class="pb-v"><em>Text</em><i id="piText">.47</i></span><span class="pb-v"><em>Halo</em><i id="piHalo">1.0</i></span><span class="pb-v"><em>Field</em><i id="piBg">.74</i></span>
+      <span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span>
+      <span class="pi-sw" id="piSw"></span>
+      <a class="btn sm" data-arrow id="piOpen" href="./playground.html#preset=stage"><span class="txt">Tune it</span></a>
     </div>
-    <div class="pk-tiles" role="listbox" aria-label="Presets">
-      ${NAMES.map((n, i) => `<button class="pk-tile" type="button" role="option" data-p="${n}" aria-label="${n}, ${BLURB[n]}">
-        <span class="label">${num(i)}_${n}</span>
-        <span class="pk-thumb"><span class="pk-swatch" style="background:${posterOf(presets[n].palette)}"></span><span class="pk-word" style="color:${presets[n].palette[5]}">${n.toUpperCase()}</span></span>
-      </button>`).join('')}
-    </div>
+  </div>
+  <div class="pk-logos" role="listbox" aria-label="Presets">
+    ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><sup>${num(i)}</sup><span class="wm wm-${n}">${n}</span></button>`).join('')}
   </div>
   <div class="pk-bottom">
     <div class="pk-card">
@@ -165,7 +156,7 @@ $('cards').innerHTML = `
 const pkCanvas = document.createElement('canvas');
 pkCanvas.setAttribute('aria-hidden', 'true');
 $('pkLive').append(pkCanvas);
-const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.3, width: 0.66, height: 0.28 } });
+const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
 const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook('stage') });
 let picked: PresetName = 'stage', shownPk: PresetName | null = null;
 const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',\n  fontFamily: 'Unbounded',\n});`;
@@ -181,16 +172,16 @@ const showPreset = (n: PresetName) => {
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
   $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}`;
   $('pkCode').innerHTML = paint(codeFor(n));
-  document.querySelectorAll<HTMLElement>('.pk-tile, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
+  document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };
-const pickers = [...document.querySelectorAll<HTMLElement>('.pk-tile, .pk-ramp')];
+const pickers = [...document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp')];
 for (const el of pickers) {
   const n = el.dataset.p as PresetName;
   el.addEventListener('pointerenter', () => showPreset(n));
   el.addEventListener('focus', () => showPreset(n));
   el.addEventListener('click', () => { picked = n; showPreset(n); });
 }
-document.querySelector('.pk-top')!.addEventListener('pointerleave', () => showPreset(picked));
+document.querySelector('.pk-logos')!.addEventListener('pointerleave', () => showPreset(picked));
 document.querySelector('.pk-ramps')!.addEventListener('pointerleave', () => showPreset(picked));
 $('pkCopy').addEventListener('click', e => copyText(codeFor(shownPk ?? picked), e.currentTarget as HTMLElement));
 document.querySelector('.pk-frame')!.addEventListener('click', () => { location.href = `./playground.html#preset=${shownPk ?? picked}`; });

@@ -63,40 +63,41 @@ main > section#install-sec { position: relative; top: auto; z-index: 1; border-r
 .pk-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 4px 4px 10px }
 .pk-head div { display: grid; gap: 4px } .pk-head b { font: 700 clamp(20px, 1.8vw, 26px)/1.1 var(--sans); letter-spacing: -.02em }
 .pk-head div span { color: var(--mute); font-size: 16px }
-.pk-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px }
-.pk-stage { position: relative; min-height: 440px; border-radius: 12px; overflow: hidden }
-.pk-frame { position: absolute; inset: 0; cursor: pointer; border-radius: 12px; overflow: hidden; background: #120c10 }
+.pk-stage { position: relative; height: clamp(380px, 46vw, 620px); border-radius: 12px; overflow: hidden }
+.pk-frame { position: absolute; inset: 0; cursor: pointer; background: #120c10 }
 .pk-live, .pk-live canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .pk-chip { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; border-radius: 99px; background: rgba(0, 0, 0, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 12px/1 var(--mono); text-transform: uppercase; color: #fff }
 .pk-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: rec 1.2s steps(2) infinite }
 .pk-chip em { font-style: normal }
 .pk-id { position: absolute; top: 18px; right: 16px; color: rgba(255, 255, 255, .75) }
 
-/* the inspector: a light tool card floating over the stage */
-.pk-insp { position: absolute; left: 14px; bottom: 14px; width: min(300px, calc(100% - 28px)); display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: #f3f1ec; color: #141113; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .06); font-size: 13px }
-.pi-head { display: flex; justify-content: space-between; align-items: center } .pi-head b { font: 700 16px/1 var(--sans); letter-spacing: -.01em }
-.pi-icons { display: flex; gap: 6px } .pi-icons i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .06) } .pi-icons svg { width: 12px; height: 12px }
-.pi-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
-.pi-fields label { display: grid; gap: 5px } .pi-fields span, .pi-row > span:first-child { font-size: 11px; color: #7b766f }
-.pi-fields em { font: 400 13px/1 var(--mono); font-style: normal; padding: 8px 9px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .09) }
-.pi-row { display: flex; justify-content: space-between; align-items: center; gap: 10px }
-.pi-seg { display: flex; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06) }
-.pi-seg i { font-style: normal; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 6px; color: #7b766f; transition: background .3s, color .3s }
-.pi-seg i.on { background: #fff; color: #141113; box-shadow: 0 1px 2px rgba(0, 0, 0, .12) }
-.pi-sw { display: flex; gap: 4px } .pi-sw i { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12) }
-.pk-insp .btn { justify-self: start; --b: var(--ink); --f: var(--paper) }
+/* the settings: one slim glass bar along the bottom of the preview */
+.pk-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 14px; border-radius: 12px; background: rgba(12, 9, 11, .5); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); border: 1px solid rgba(255, 255, 255, .1); color: #fff; font-size: 13px }
+.pk-bar b { font: 700 15px/1 var(--sans); min-width: 4.6em }
+.pb-v { display: flex; align-items: baseline; gap: 6px } .pb-v em { font-style: normal; color: rgba(255, 255, 255, .55); font-size: 12px }
+.pb-v i { font: 400 13px/1 var(--mono); font-style: normal }
+.pi-seg { display: flex; padding: 2px; border-radius: 8px; background: rgba(255, 255, 255, .08); margin-left: auto }
+.pi-seg i { font-style: normal; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 6px; color: rgba(255, 255, 255, .55); transition: background .3s, color .3s }
+.pi-seg i.on { background: rgba(255, 255, 255, .16); color: #fff }
+.pi-sw { display: flex } .pi-sw i { width: 14px; height: 14px; border-radius: 50%; margin-left: -3px; box-shadow: 0 0 0 1.5px rgba(12, 9, 11, .9) }
+.pi-sw i:first-child { margin-left: 0 }
 
-/* six tiles on grid paper */
-.pk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px }
-.pk-tile { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 240, 225, .1); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .3s, background-color .3s, transform .5s var(--ease) }
-.pk-tile { background-color: rgba(255, 255, 255, .035); background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 10px 10px }
-.pk-tile .label { color: rgba(236, 235, 230, .7); text-transform: none }
-.pk-thumb { position: relative; display: grid; place-items: center; border-radius: 8px; overflow: hidden; min-height: 90px }
-.pk-swatch { position: absolute; inset: 0; filter: blur(12px) saturate(1.1); transform: scale(1.2) }
-.pk-word { position: relative; font: 900 clamp(13px, 1.25vw, 19px)/1 var(--heat); letter-spacing: -.01em; filter: blur(1.4px) }
-.pk-tile:hover, .pk-tile:focus-visible { border-color: rgba(255, 240, 225, .3); transform: translateY(-2px) }
-.pk-tile.on { border-color: rgba(255, 240, 225, .7); background-color: rgba(255, 255, 255, .08) }
-.pk-tile.on .label::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--hot); vertical-align: 1px }
+/* presets as a wordmark wall: each name set like a logo, in its own type */
+.pk-logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid rgba(255, 240, 225, .1); border-bottom: 1px solid rgba(255, 240, 225, .1) }
+.pk-logo { position: relative; display: grid; place-items: center; height: 84px; padding: 0 8px; border: 0; border-left: 1px solid rgba(255, 240, 225, .1); background: none; color: rgba(236, 235, 230, .5); cursor: pointer; transition: color .35s, background .35s }
+.pk-logo:first-child { border-left: 0 }
+.pk-logo sup { position: absolute; top: 9px; left: 10px; font: 400 10px/1 var(--mono); opacity: .7 }
+.pk-logo:hover, .pk-logo:focus-visible { color: #fff; background: rgba(255, 255, 255, .03) }
+.pk-logo.on { color: #fff }
+.pk-logo.on .wm { text-shadow: 0 0 22px var(--hot), 0 0 2px var(--hot) }
+.pk-logo.on sup::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: var(--hot); vertical-align: 1px }
+.wm { white-space: nowrap; transition: text-shadow .4s }
+.wm-stage { font: 900 22px/1 var(--heat); text-transform: uppercase; letter-spacing: -.02em }
+.wm-infrared { font: 800 23px/1 Syne, var(--sans); letter-spacing: -.03em }
+.wm-iron { font: 400 27px/1 Anton, var(--sans); text-transform: uppercase; letter-spacing: .06em }
+.wm-ice { font: 800 italic 28px/1 var(--sans); letter-spacing: -.05em }
+.wm-acid { font: 400 20px/1 "Rubik Mono One", var(--mono); text-transform: uppercase }
+.wm-ash { font: 500 22px/1 var(--mono); letter-spacing: .24em }
 
 /* bottom: ramps and code, like two app panes */
 .pk-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
@@ -115,8 +116,8 @@ main > section#install-sec { position: relative; top: auto; z-index: 1; border-r
 .pk-win pre { margin: 0; padding: 16px; font-size: 13px; line-height: 1.7; color: #e9ddd3; overflow-x: auto }
 .pk-win pre .k { color: #ff9450 } .pk-win pre .s { color: #ffd2a8 } .pk-win pre .c { color: #857d76 }
 
-@media (max-width: 1100px) { .pk-top, .pk-bottom { grid-template-columns: 1fr } .pk-stage { min-height: 420px } }
-@media (max-width: 560px) { .pk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none } .pk-head { flex-direction: column; align-items: start } }
+@media (max-width: 1100px) { .pk-bottom { grid-template-columns: 1fr } .pk-logos { grid-template-columns: repeat(3, minmax(0, 1fr)) } .pk-logo:nth-child(4) { border-left: 0 } .pk-logo:nth-child(n+4) { border-top: 1px solid rgba(255, 240, 225, .1) } .pb-v:nth-of-type(3) { display: none } }
+@media (max-width: 560px) { .pk-head { flex-direction: column; align-items: start } }
 
 /* the heatable surface: a still at rest, the live canvas on hover */
 .art { position: relative; overflow: hidden; background: #1a1416; isolation: isolate; container-type: size }
@@ -261,7 +262,10 @@ main > section#install-sec { position: relative; top: auto; z-index: 1; border-r
 #toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--on-ink); border-radius: 3px; padding: 12px 16px; font-size: 15px; transition: opacity .3s, transform .3s var(--ease) }
 #toast.on { opacity: 1; transform: translate(-50%, 0) }
 @media (max-width: 700px) {
-  .pk-stage { min-height: 0; display: grid; gap: 10px; overflow: visible }
-  .pk-frame { position: relative; aspect-ratio: 4 / 3 }
-  .pk-insp { position: static; width: auto }
+  .pk-stage { height: auto; display: grid; gap: 8px; overflow: visible }
+  .pk-frame { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden }
+  .pk-bar { position: static; flex-wrap: wrap; gap: 10px 12px }
+  .pk-bar .pb-v { display: none } .pk-bar b { flex: 1 }
+  .pk-bar .btn { order: 1 } .pk-bar .pi-seg { order: 2; margin-left: 0 } .pk-bar .pi-sw { order: 3 }
+  .pk-logo { height: 68px } .wm { transform: scale(.82) }
 }
