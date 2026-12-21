@@ -155,6 +155,8 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(440px, 36vw, 580px); gap: var(--gutter) }
 .uc { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 18px; border-radius: 10px; background: rgba(11, 10, 9, .34); border: 1px solid rgba(255, 240, 225, .12); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); color: var(--on-ink) }
 .uc.span2 { grid-column: span 2 }
+.uc.span3 { grid-column: 1 / -1 }
+.uc.span3 .venue { aspect-ratio: auto; height: 100% }
 .uc > figcaption { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
 .uc > figcaption b { font: 700 20px/1 var(--sans); letter-spacing: -.02em }
 .uc .dev { min-height: 0; display: grid; place-items: center; transition: transform .7s var(--ease) }
@@ -198,6 +200,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .st-top { position: absolute; inset: 13cqw 4cqw auto; display: grid; gap: 3.5cqw; pointer-events: none }
 .st-bars { display: flex; gap: 1.2cqw } .st-bars i { flex: 1; height: .9cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .35); overflow: hidden }
 .st-bars i.on::after { content: ''; display: block; height: 100%; background: #fff; animation: load 5s linear infinite }
+@keyframes load { 0% { width: 6% } 100% { width: 100% } }
 .st-who { display: flex; align-items: center; gap: 1.8cqw; font-weight: 700; text-shadow: 0 1px 6px rgba(0, 0, 0, .4) }
 .st-who .av { width: 9cqw; height: 9cqw; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .5cqw #e8336a, 0 0 0 1cqw #fff; margin-right: 1cqw }
 .vf { width: 4.4cqw; height: 4.4cqw }
@@ -243,16 +246,6 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .dr-sizes i.on { background: #fff; color: #111; border-color: #fff }
 .cd { font: 400 max(16px, 3.6cqw)/1 var(--mono); font-variant-numeric: tabular-nums; margin-bottom: 2cqw }
 
-/* loader */
-.ld-app { position: absolute; top: 15cqw; left: 0; right: 0; display: grid; justify-items: center; gap: .6cqw; pointer-events: none }
-.ld-app b { font: 800 8cqw/1 Syne, var(--sans); letter-spacing: -.04em } .ld-app span { font-size: 3.6cqw; opacity: .7 }
-.ld-foot { position: absolute; inset: auto 6% 6cqw; display: grid; gap: 3.5cqw; justify-items: center; font-size: 4.2cqw; pointer-events: none }
-.ld-foot > .ld-bar { width: 76% }
-.ld-row { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; margin-top: 3cqw; opacity: .55; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent) }
-.ld-row img { aspect-ratio: 2 / 3; height: auto !important; border-radius: 2cqw; filter: saturate(.6) }
-.ld-bar { width: 100%; height: .9cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .25); overflow: hidden }
-.ld-bar i { display: block; height: 100%; background: #fff; animation: load 3.2s var(--ease) infinite }
-@keyframes load { 0% { width: 6% } 100% { width: 100% } }
 
 /* stage display */
 .stagescreen { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; padding: .8%; border-radius: 6px; background: #050506; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 30px 70px -28px rgba(0, 0, 0, .8); container-type: inline-size; justify-self: center }
@@ -268,7 +261,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .lineup b { font-weight: 500; color: #fff; margin-right: .6cqw } .lineup .now { color: #fff }
 
 @media (max-width: 1100px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-@media (max-width: 700px) { .bento { grid-template-columns: 1fr; grid-auto-rows: 560px } .uc.span2 { grid-column: auto; } .uc.span2:has(.venue) { height: auto } }
+@media (max-width: 700px) { .bento { grid-template-columns: 1fr; grid-auto-rows: 560px } .uc.span2 { grid-column: auto; } .uc.span3 { grid-column: auto } .uc:has(.venue) { height: auto } .uc.span3 .venue { aspect-ratio: 16 / 10 } }
 
 /* install */
 .pill { max-width: 100%; overflow-x: auto; white-space: nowrap; font: 400 13px/1 var(--mono); color: inherit; background: var(--ink-2); border: 1px solid rgba(236, 235, 230, .14); border-radius: 3px; padding: 13px 14px; margin-bottom: 18px; cursor: pointer; text-align: left }
@@ -296,7 +289,8 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .faq p { margin: 0 0 22px; max-width: 38em; color: var(--mute) }
 .faq code { font-size: .9em }
 
-/* closing: the field draws the mark on the right */
+/* closing: the field burns up from the bottom */
+#coffee .coffee-copy, #coffee h2, #coffee p { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 24px rgba(0, 0, 0, .55) }
 .coffee { min-height: 100svh; align-items: center; padding-block: 120px }
 .coffee-copy { display: grid; gap: 22px; grid-column: 1 / 7 }
 .coffee-title { font-size: clamp(64px, 9vw, 144px) }
@@ -321,3 +315,4 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
   .pk-stage { min-height: 0; aspect-ratio: 4 / 3.4 }
   .pk-panel { display: flex }
 }
+#coffee .btn.ghost { background: rgba(10, 6, 5, .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) }

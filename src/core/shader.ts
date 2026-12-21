@@ -50,9 +50,18 @@ void main(){
       env=mix(.5,1.,smoothstep(2.4,.3,min(r1,r2)));
       ph=-1.;
       lobe=pow(clamp(.25*(cos(r1*20.-t*3.)+cos(r2*20.-t*3.))+.5,0.,1.),1.6);
-    }else{                                     // contour: the flow drawn as topographic isobands
+    }else if(uPattern<6.5){                    // contour: the flow drawn as topographic isobands
       env=smoothstep(.2,.7,f)*.85+.15;
       ph=f*34.-t*1.4;
+    }else{                                     // flames: fire licking up from the bottom edge, with embers
+      vec2 g=vec2(uv.x*asp.x,uv.y)*k*2.2;
+      float body=(1.-uv.y)*1.3-.36+(fbm(vec2(g.x*1.6,g.y-t*2.6)+q*.8*uWarp)-.5)*1.5+(fbm(vec2(g.x*3.2+4.,g.y*1.4-t*3.8))-.5)*.6;
+      vec2 e=vec2(uv.x*asp.x*13.,uv.y*9.-t*2.2);
+      e.x+=sin(e.y*.9+t*1.7)*.35;               // sparks sway as they rise
+      vec2 id=floor(e),sp=(vec2(h(id+3.1),h(id+7.7))-.5)*.6;
+      float hs=h(id+uSeed);
+      ph=-1.;
+      lobe=pow(clamp(body,0.,1.),1.25)*.9+step(.86,hs)*smoothstep(.13,0.,length(fract(e)-.5-sp))*smoothstep(1.,.25,uv.y)*(.6+.4*sin(t*9.+hs*40.))*1.3;
     }
     if(ph!=-1.)lobe=pow(.5+.5*cos(ph),1.35);
     bg=.035+(f-.5)*.08+lobe*env*clamp(uBg*1.6,0.,1.15);

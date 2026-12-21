@@ -79,7 +79,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `melt` | `0.9` | How much the title wobbles with the flow (0 to 2). |
 | `textHeat` | preset's | Where the title sits on the palette: 0 cold, 1 hot. |
 | `halo` | preset's | The cold shadow around (outline: inside) the letters. |
-| `pattern` | preset's | The shape of the heat. `'flow'` drifting haze, `'ripple'` arcs fanning out from a source, `'rings'` full circles, `'bands'` layers rolling up, `'swirl'` a spiral, `'interference'` two sources crossing, `'contour'` the flow as topographic bands. Waves still wobble with the flow. |
+| `pattern` | preset's | The shape of the heat. `'flow'` drifting haze, `'ripple'` arcs fanning out from a source, `'rings'` full circles, `'bands'` layers rolling up, `'swirl'` a spiral, `'interference'` two sources crossing, `'contour'` the flow as topographic bands, `'flames'` fire rising from the bottom edge with sparks. Waves still wobble with the flow. |
 | `origin` | per pattern | Where waves start, `{ x, y }` as fractions of the canvas from the top left; past 0..1 is off canvas. `null` uses the pattern's own. |
 | `warp` | `1.3` | 0 soft clouds, 3 tight marbling. |
 | `scale` | `1.5` | Size of the heat blobs; higher is smaller. |

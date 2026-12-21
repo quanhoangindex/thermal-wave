@@ -2,10 +2,10 @@ export type Variant = 'filled' | 'outline';
 /**
  * The shape of the heat. 'flow' is the drifting haze. The others are waves, still wobbled by the flow:
  * 'ripple' arcs fanning out from a source (sonar), 'rings' full circles, 'bands' stacked layers rolling up,
- * 'swirl' a spiral vortex, 'interference' two sources crossing, 'contour' the flow drawn as topographic bands.
+ * 'swirl' a spiral vortex, 'interference' two sources crossing, 'contour' the flow drawn as topographic bands, 'flames' fire rising from the bottom edge with sparks.
  */
-export type Pattern = 'flow' | 'ripple' | 'rings' | 'bands' | 'swirl' | 'interference' | 'contour';
-export const PATTERNS: Pattern[] = ['flow', 'ripple', 'rings', 'bands', 'swirl', 'interference', 'contour'];
+export type Pattern = 'flow' | 'ripple' | 'rings' | 'bands' | 'swirl' | 'interference' | 'contour' | 'flames';
+export const PATTERNS: Pattern[] = ['flow', 'ripple', 'rings', 'bands', 'swirl', 'interference', 'contour', 'flames'];
 
 export interface Preset {
   palette: string[];

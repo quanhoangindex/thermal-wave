@@ -26,7 +26,7 @@ export interface ThermalWaveOptions {
   textHeat?: number;
   /** The cold shadow around (outline: inside) the letters. 0 to 1.5. */
   halo?: number;
-  /** The shape of the heat: 'flow', 'ripple', 'rings', 'bands', 'swirl', 'interference' or 'contour'. */
+  /** The shape of the heat: 'flow', 'ripple', 'rings', 'bands', 'swirl', 'interference', 'contour' or 'flames'. */
   pattern?: Pattern;
   /** Where waves start, as fractions of the canvas (x from the left, y from the top); past 0..1 is off canvas.
    *  Null uses the pattern's own: at or just below the bottom edge for ripple and interference, the centre for the rest. */

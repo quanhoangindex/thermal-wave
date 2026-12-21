@@ -11,22 +11,15 @@ for (const id of ['coffeeBtn', 'coffeeFoot']) $<HTMLAnchorElement>(id).href = SI
 $<HTMLAnchorElement>('licFoot').href = `${SITE.github}/blob/main/LICENSE`;
 
 // ---------- the heat field behind the page. Only heat sections let it show; it stops drawing behind solid ones.
-// the closing mark: a box icon, drawn in white so its alpha becomes the heat (soft fills read as warm, lines as hot)
-const CUP = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-<path d="M22 18V15L12 20V23L22 18Z" fill="#fff" fill-opacity=".3" stroke="none"/><path d="M12 19V22.8229"/><path d="M2 14.5L11.3292 19.1646C11.7515 19.3757 12.2485 19.3757 12.6708 19.1646L22 14.5"/>
-<path d="M17 12L21.4472 14.2236C21.786 14.393 22 14.7393 22 15.118V17.382C22 17.7607 21.786 18.107 21.4472 18.2764L12.6708 22.6646C12.2485 22.8757 11.7515 22.8757 11.3292 22.6646L2.55279 18.2764C2.214 18.107 2 17.7607 2 17.382V15.118C2 14.7393 2.214 14.393 2.55279 14.2236L7 12"/>
-<path d="M12 9.5L7 12L9.5 14L12 9.5Z" fill="#fff" fill-opacity=".3" stroke="none"/><path d="M12 7L15 3.5L17 5L12 7Z" fill="#fff" fill-opacity=".3" stroke="none"/>
-<path d="M12 1.5V15.5"/><path d="M7 5L12 7.5L17 5"/><path d="M7 12L12 9.5L17 12"/>
-<path d="M12.6247 1.49976L16.6247 4.69976C16.8619 4.88953 17 5.17684 17 5.48062V11.5194C17 11.8232 16.8619 12.1105 16.6247 12.3002L12.6247 15.5002C12.2595 15.7924 11.7405 15.7924 11.3753 15.5002L7.37531 12.3002C7.13809 12.1105 7 11.8232 7 11.5194V5.48062C7 5.17684 7.13809 4.88953 7.37531 4.69976L11.3753 1.49976C11.7405 1.20758 12.2595 1.20758 12.6247 1.49976Z"/></g></svg>`);
 let heroText = 'THERMAL\nWAVE';
 // the title sits in the content columns, right of the rail, like a display headline
 const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } : { x: 0.665, y: 0.42, width: 0.6, height: 0.6 });
-const cupFit = () => (mobile() ? { x: 0.5, y: 0.26, width: 0.6, height: 0.34 } : { x: 0.75, y: 0.5, width: 0.36, height: 0.56 });
 const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
 const MODES: Record<string, () => ThermalWaveOptions> = {
-  field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5 }),
-  title: () => ({ text: heroText, image: null, palette: 'stage', warp: 1.3, variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, fit: heroFit() }),
-  cup: () => ({ image: CUP, palette: 'stage', warp: 1.3, variant: 'filled', textHeat: 0.95, halo: 0.7, backgroundHeat: 0.7, fit: cupFit() }),
+  field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35 }),
+  title: () => ({ text: heroText, image: null, palette: 'stage', warp: 1.3, variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, fit: heroFit(), pattern: 'flow', speed: 0.35 }),
+  // closing: real fire, licking up from the bottom of the section with sparks rising
+  fire: () => ({ text: '', image: null, palette: ['#0a0605', '#3b0d07', '#a8160d', '#ff4a1c', '#ffb347', '#fff4cf'], warp: 1.2, backgroundHeat: 0.72, pattern: 'flames', speed: 1 }),
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
 
@@ -127,6 +120,7 @@ const PAT_ICON: Record<Pattern, string> = {
   swirl: '<path d="M20 12c2-1 3 2 1 3-3 2-6-1-5-4 1-4 7-5 9-1 3 5-1 10-7 10-6 0-10-6-7-12"/>',
   interference: '<circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><circle cx="13" cy="12" r="9" opacity=".5"/><circle cx="27" cy="12" r="9" opacity=".5"/>',
   contour: '<path d="M8 12c0-6 9-8 14-5s10 6 6 11-14 4-17 1-3-4-3-7z"/><path d="M14 12c0-3 5-4 7-2s4 4 1 5-8 1-8-3z" opacity=".6"/>',
+  flames: '<path d="M20 22c-6 0-9-4-8-9 1-3 4-5 4-9 3 2 4 5 3 8 2-1 3-3 3-5 3 3 5 6 4 10-1 3-3 5-6 5z"/><circle cx="31" cy="5" r="1"/><circle cx="9" cy="8" r=".8"/>',
 };
 const BLURB: Record<PresetName, string> = {
   stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
@@ -237,14 +231,13 @@ const PH = {
   crowdBlue: 'photo-1758550445758-165aeab5b26e', djDuo: 'photo-1775594143947-496a175f3f97', djSolo: 'photo-1516873240891-4bf014598ab4',
   girl: 'photo-1721637635502-b0abaaa75edb', pink: 'photo-1568182254775-430665a96589', curls: 'photo-1528893057273-35e9c353ee76',
   deck: 'photo-1785102999834-41d7ab0bb6f4', amber: 'photo-1601148071764-8c3f50e9ab20', gold: 'photo-1616714109948-c74fe5029a4d',
-  f1: 'photo-1739909808300-2366c5954160', f2: 'photo-1693188585023-f6e490fd4aa2', f3: 'photo-1559557703-0d52138974a0', f4: 'photo-1662937894811-a0393072bd18',
 };
 const img = (id: string, w: number, h: number, cls = '', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
 const av = (id: string, cls = 'av') => img(id, 96, 96, cls);
 const VERIFIED = '<svg class="vf" viewBox="0 0 24 24"><path fill="#3aa0ff" d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5.9-3.1 3.2.4z"/><path fill="#fff" d="M10.6 15.4 7.4 12.2l1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>';
 const BAG = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/></svg>';
 
-const USES: { name: string; wide?: boolean; device: string }[] = [
+const USES: { name: string; wide?: boolean; full?: boolean; device: string }[] = [
   { name: 'Heroes', wide: true, device: browser('northwind.studio', `
     <div class="pg-nav"><b>northwind</b><span>Shop</span><span>Lookbook</span><span>Journal</span><span class="pg-cart">${BAG}<i>2</i></span><em>Join the list</em></div>
     <div class="hr">
@@ -280,16 +273,12 @@ const USES: { name: string; wide?: boolean; device: string }[] = [
         <span class="lbl">Opens in</span><span class="cd">02:14:33</span><em>Notify me</em>
         <span class="dr-social"><span class="avs">${av(PH.girl)}${av(PH.curls)}${av(PH.pink)}</span>1,284 waiting</span></div>
     </div>`) },
-  { name: 'Loaders', device: phone(art({ text: 'WARMING\nUP', preset: 'ice', fontFamily: 'Syne', fontWeight: 800, speed: 0.9, fit: { y: 0.34, width: 0.8, height: 0.24 } }, 15, `
-      <div class="ld-app"><b>frost</b><span>films &amp; series</span></div>
-      <div class="ld-foot"><span class="ld-bar"><i></i></span><span>Loading your library</span>
-        <div class="ld-row">${[PH.f1, PH.f2, PH.f3, PH.f4].map(id => img(id, 200, 300, 'cover')).join('')}</div></div>`, 'fill')) },
-  { name: 'Stages', wide: true, device: `<div class="venue">${img(PH.crowdGold, 1200, 675, 'cover', 'Festival crowd in front of a stage')}
+  { name: 'Stages', full: true, device: `<div class="venue">${img(PH.crowdGold, 1200, 675, 'cover', 'Festival crowd in front of a stage')}
       <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, `
         <span class="on-air"><i></i>On air</span><div class="lineup"><span><b>21:00</b> Set one</span><span class="now"><b>22:30</b> Set two</span><span><b>00:00</b> Closing</span></div>`, 'fill')}</div>
       ${img(PH.crowdGold, 1200, 675, 'cover crowd-front')}</div>` },
 ];
-$('uses-cards').innerHTML = USES.map((u, i) => `<figure class="uc${u.wide ? ' span2' : ''}">
+$('uses-cards').innerHTML = USES.map((u, i) => `<figure class="uc${u.wide ? ' span2' : ''}${u.full ? ' span3' : ''}">
   <figcaption><span class="label">0${i + 1}</span><b>${u.name}</b></figcaption>
   <div class="dev">${u.device}</div></figure>`).join('');
 // the drop counts down
