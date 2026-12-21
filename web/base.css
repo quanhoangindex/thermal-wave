@@ -70,6 +70,29 @@ body::before { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-e
 .statement { font: 800 clamp(34px, 4.6vw, 68px)/1.02 var(--sans); letter-spacing: -.04em; margin: 0 }
 .display { font: 800 clamp(56px, 9.4vw, 148px)/.84 var(--sans); letter-spacing: -.05em; margin: 0 }
 
+/* ---- the logo: a little alien (head, eyes, base) and a wordmark of pill-shaped pixels.
+   Everything is driven by one number, --on, which eases from 0 to 1 on hover. The motions run all the time but
+   are multiplied by --on (SVG user units, so the numbers look big) so they swell in and settle out smoothly instead of starting or stopping with a jump:
+   the head lifts and tilts, the eyes glow hot, look around and blink, and a wave rolls through the letters. */
+@property --on { syntax: '<number>'; inherits: true; initial-value: 0 }
+.logo { --h: 30px; --on: 0; display: inline-flex; align-items: center; gap: calc(var(--h) * .28); color: inherit; text-decoration: none; transition: --on .7s var(--ease) }
+.logo:hover, .logo:focus-visible { --on: 1 }
+.logo svg { display: block; height: var(--h); width: auto; overflow: visible; fill: currentColor }
+.logo .word { height: calc(var(--h) * .82) }
+.logo .head { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(calc(var(--on) * -20px)) rotate(calc(var(--on) * -5deg)) }
+.logo .base { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(calc(1 - var(--on) * .08)) }
+.logo .eye { fill: color-mix(in srgb, currentColor 60%, #7a7a7a); transition: fill .6s var(--ease) }
+.logo:hover .eye, .logo:focus-visible .eye { fill: var(--hot) }
+.logo .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: logo-look 3.2s var(--ease) infinite }
+.logo .word rect { animation: logo-wave 1.4s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.09s) }
+@keyframes logo-look {
+  0%, 100% { transform: translateX(calc(var(--on) * -14px)) scaleY(1) }
+  40% { transform: translateX(calc(var(--on) * 14px)) scaleY(1) }
+  46% { transform: translateX(calc(var(--on) * 14px)) scaleY(calc(1 - var(--on) * .9)) }
+  52% { transform: translateX(calc(var(--on) * 14px)) scaleY(1) }
+}
+@keyframes logo-wave { from { transform: translateY(calc(var(--on) * 8px)) } to { transform: translateY(calc(var(--on) * -8px)) } }
+
 /* ---- buttons: compact, nearly square, label plus a tile.
    On hover every button rounds into a pill (radius = half its height, so it stays in step), its label rolls
    (one strip: a copy comes down from the top while the original drops out), and the tile becomes a round ember:

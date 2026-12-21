@@ -21,8 +21,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .nav[data-on=ink] { color: var(--on-ink); background: rgba(11, 10, 9, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
 .nav[data-on=paper] { color: var(--ink); background: rgba(233, 232, 227, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
 .nav[data-on=paper] .btn { --b: var(--ink); --f: var(--paper) }
-.logo { grid-column: 1 / 5; font: 800 20px/1 var(--sans); letter-spacing: -.04em; text-decoration: none }
-.logo span { color: var(--hot) }
+.logo { grid-column: 1 / 5; justify-self: start }
 .links { grid-column: 5 / 10; display: flex; gap: 18px }
 .links a { text-decoration: none; font-size: 16px; font-weight: 600; opacity: .9 }
 .links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px }
@@ -324,7 +323,7 @@ main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) 
 
 /* footer */
 .foot { padding-block: 64px 24px; row-gap: 48px }
-.logo.big { font-size: clamp(34px, 4vw, 56px); display: inline-block }
+.logo.big { --h: clamp(48px, 6vw, 84px) }
 .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--gutter) }
 .foot-cols div { display: grid; gap: 8px; align-content: start }
 .foot-cols a { text-decoration: none; cursor: pointer; font-weight: 600 }
