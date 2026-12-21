@@ -230,73 +230,52 @@ document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListe
   showPreset(n, true);
 }));
 
-// ---------- use cases: the effect inside real screens. Browsers, phones and a stage display, in a bento.
-const status = `<div class="ph-status"><span>9:41</span><i class="island"></i><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>`;
-const phone = (inner: string) => `<div class="phone"><div class="ph-screen">${status}${inner}</div></div>`;
-const browser = (url: string, inner: string) => `<div class="browser"><div class="br-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">${url}</span><span></span></div><div class="br-page">${inner}</div></div>`;
-const PLAY = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
-const SKIP = (d: string) => `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${d}"/></svg>`;
-const HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
-
+// ---------- use cases: dark cards, each with a title, a line, a small tag and a little scene of product UI
+// fragments (panels, chips, rows) around a heatable surface. Layout after the Figma reference: 3 + 1 + a wide card.
 // stock photos from Unsplash (free licence), loaded from their CDN at the size each slot needs
 const U = (id: string, w: number, h?: number) => `https://images.unsplash.com/${id}?w=${w}${h ? `&h=${h}` : ''}&q=70&auto=format&fit=crop`;
 const PH = {
-  puffer: 'photo-1769689388217-c3c8fec7099d', coat: 'photo-1684283377169-e3dcfec7790c', tan: 'photo-1608976198709-5e70a09b9ff0',
-  green: 'photo-1578432156830-0ca0d7913b7f', red: 'photo-1664515226058-03952a19bd76', suit: 'photo-1629511565591-a1d494ad6c58',
-  bw: 'photo-1532332248682-206cc786359f', crowdPink: 'photo-1540039155733-5bb30b53aa14', crowdGold: 'photo-1470229722913-7c0e2dbbafd3',
-  crowdBlue: 'photo-1758550445758-165aeab5b26e', djDuo: 'photo-1775594143947-496a175f3f97', djSolo: 'photo-1516873240891-4bf014598ab4',
+  puffer: 'photo-1769689388217-c3c8fec7099d', coat: 'photo-1684283377169-e3dcfec7790c', bw: 'photo-1532332248682-206cc786359f',
+  crowdGold: 'photo-1470229722913-7c0e2dbbafd3', djDuo: 'photo-1775594143947-496a175f3f97',
   girl: 'photo-1721637635502-b0abaaa75edb', pink: 'photo-1568182254775-430665a96589', curls: 'photo-1528893057273-35e9c353ee76',
-  deck: 'photo-1785102999834-41d7ab0bb6f4', amber: 'photo-1601148071764-8c3f50e9ab20', gold: 'photo-1616714109948-c74fe5029a4d',
 };
-const img = (id: string, w: number, h: number, cls = '', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
-const av = (id: string, cls = 'av') => img(id, 96, 96, cls);
-const VERIFIED = '<svg class="vf" viewBox="0 0 24 24"><path fill="#3aa0ff" d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.9 1.5-1 3.1 1 3.1-2.9 1.5-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.9-1.5 1-3.1-1-3.1 2.9-1.5.9-3.1 3.2.4z"/><path fill="#fff" d="M10.6 15.4 7.4 12.2l1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>';
-const BAG = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/></svg>';
+const img = (id: string, w: number, h: number, cls = 'cover', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
+const av = (id: string) => img(id, 96, 96, 'av');
+const HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+const panel = (head: string, meta: string, body: string, cls = '') => `<div class="fp ${cls}"><div class="fp-h"><span>${head}</span><span>${meta}</span></div><div class="fp-b">${body}</div></div>`;
 
-const USES: { name: string; wide?: boolean; full?: boolean; device: string }[] = [
-  { name: 'Heroes', wide: true, device: browser('northwind.studio', `
-    <div class="pg-nav"><b>northwind</b><span>Shop</span><span>Lookbook</span><span>Journal</span><span class="pg-cart">${BAG}<i>2</i></span><em>Join the list</em></div>
-    <div class="hr">
-      ${art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { x: 0.5, y: 0.42, width: 0.76, height: 0.5 } }, 13, `
-        <div class="pg-hero"><span>FW26 · Drop 01 · Out Friday</span><div><em>Shop the drop</em><u>Watch the film</u></div></div>`, 'pg-art')}
-      <figure class="hr-shot">${img(PH.puffer, 520, 700, 'cover', 'Model in a black puffer jacket')}<figcaption><b>Shell Puffer</b><span>€320</span></figcaption></figure>
-    </div>
-    <div class="pg-row">
-      ${[[PH.green, 'Field Jacket', '€240'], [PH.tan, 'Canvas Chore Coat', '€210'], [PH.red, 'Signal Shell', '€260'], [PH.suit, 'Night Suit', '€390']].map(([id, n, pr]) => `<figure>${img(id, 300, 360, 'cover', n)}<figcaption><b>${n}</b><span>${pr}</span></figcaption></figure>`).join('')}
-    </div>`) },
-  { name: 'Stories', device: phone(art({ text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.31, width: 0.74, height: 0.3 } }, 21, `
-      <div class="st-top"><span class="st-bars"><i class="on"></i><i></i><i></i></span><span class="st-who">${av(PH.djDuo)}<b>warehouse.nine</b>${VERIFIED}<em>2h</em></span></div>
-      <figure class="st-stick">${img(PH.crowdPink, 300, 220, 'cover', 'Crowd at the last party')}<figcaption>last time ↓</figcaption></figure>
-      <span class="st-tag">@lowtide.wav</span>
-      <div class="st-foot"><span class="st-lineup">Doors 23:00 · Warehouse 9</span><div><span class="st-reply">Send message</span>${HEART}<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div></div>`, 'fill')) },
-  { name: 'Covers', device: phone(`
-      <div class="pl-bgimg">${img(PH.djSolo, 400, 860, 'cover')}</div>
-      <div class="pl-top"><span>Playing from album</span><b>Side A</b></div>
-      ${art({ text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, 15, '', 'pl-cover')}
-      <div class="pl-meta"><div><b>Side A</b><span>Low Orbit</span></div>${HEART}</div>
-      <div class="pl-bar"><i></i></div><div class="pl-time"><span>1:12</span><span>3:48</span></div>
-      <div class="pl-ctl">${SKIP('M6 6h2v12H6zM9.5 12 18 18V6z')}<b>${PLAY}</b>${SKIP('M16 6h2v12h-2zM6 18l8.5-6L6 6z')}</div>
-      <div class="pl-next"><span>Up next</span>${[[PH.amber, 'Night Bus', 'Low Orbit'], [PH.gold, 'Amber Room', 'Halcyon']].map(([id, t, a]) => `<div>${img(id, 96, 96, 'cover')}<p><b>${t}</b><span>${a}</span></p></div>`).join('')}</div>`) },
-  { name: 'Drops', wide: true, device: browser('archive.store/drop-07', `
-    <div class="pg-nav"><b>ARCHIVE</b><span>Shop</span><span>Drops</span><span>About</span><span class="pg-cart">${BAG}<i>0</i></span></div>
-    <div class="dr">
-      <div class="dr-gal">
-        ${art({ text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.74, height: 0.42 } }, 15, '', 'dr-art')}
-        <div class="dr-thumbs">${[PH.coat, PH.bw, PH.puffer].map(id => img(id, 200, 240, 'cover')).join('')}<span>+4</span></div>
-      </div>
-      <div class="dr-info"><span class="lbl">Drop 07 · Limited to 300</span><b>Heat Shell Jacket</b><span class="dr-price">€240</span>
-        <span class="dr-sizes"><i>S</i><i class="on">M</i><i>L</i><i>XL</i></span>
-        <span class="lbl">Opens in</span><span class="cd">02:14:33</span><em>Notify me</em>
-        <span class="dr-social"><span class="avs">${av(PH.girl)}${av(PH.curls)}${av(PH.pink)}</span>1,284 waiting</span></div>
-    </div>`) },
-  { name: 'Stages', full: true, device: `<div class="venue">${img(PH.crowdGold, 1200, 675, 'cover', 'Festival crowd in front of a stage')}
-      <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, `
-        <span class="on-air"><i></i>On air</span><div class="lineup"><span><b>21:00</b> Set one</span><span class="now"><b>22:30</b> Set two</span><span><b>00:00</b> Closing</span></div>`, 'fill')}</div>
-      ${img(PH.crowdGold, 1200, 675, 'cover crowd-front')}</div>` },
+const USES: { name: string; tag: string; line: string; cls?: string; scene: string }[] = [
+  { name: 'Heroes', tag: 'HERO · IRON', line: 'Landing pages that open warm. One canvas, a few kilobytes, live from the first frame.', scene: `
+    ${panel('<i class="dots"><b></b><b></b><b></b></i>northwind.studio', 'FW26', art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.45, width: 0.7, height: 0.55 } }, 13, `<span class="hs-cta">Shop the drop</span>`, 'hs-art'), 'hs-win')}
+    <span class="chip hs-chip"><i class="ok"></i>60 fps · 6 KB</span>` },
+  { name: 'Stories', tag: 'STORY · INFRARED', line: 'Posters and stories that move. Share them as a still or a loop.', scene: `
+    <div class="st-card">${art({ text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.42, width: 0.74, height: 0.4 } }, 26, `
+      <span class="st-bars"><i class="on"></i><i></i><i></i></span><span class="st-who">${av(PH.djDuo)}warehouse.nine<em>2h</em></span>`, 'fill')}</div>
+    ${panel('Replies', '3 new', `<p class="rp">${av(PH.girl)}<span><b>mila.k</b> saving this for the flyer</span></p><p class="rp">${av(PH.curls)}<span><b>noor</b> which font is that?</span></p>`, 'st-replies')}` },
+  { name: 'Covers', tag: 'COVER · ACID', line: 'Album art and players with a cover that breathes while the track plays.', scene: `
+    <div class="cv-cover">${art({ text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, 15, '', 'fill')}</div>
+    ${panel('Now playing', '1:12 / 3:48', `<b class="cv-t">Side A</b><span class="cv-a">Low Orbit</span><span class="cv-bar"><i></i></span><span class="cv-ctl">${HEART}<b>${PLAY}</b><span>Up next · Night Bus</span></span>`, 'cv-now')}` },
+  { name: 'Drops', tag: 'DROP · ASH', line: 'Teasers and countdowns that build heat before the doors open.', scene: `
+    <div class="dr-teaser">${art({ text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.45, width: 0.72, height: 0.4 } }, 15, '', 'fill')}</div>
+    ${panel('Drop 07 · Limited to 300', '<i class="ok"></i>Live', `<b class="big cd">02:14:33</b><span class="dr-name">Heat Shell Jacket · €240</span>
+      <span class="dr-thumbs">${[PH.coat, PH.bw, PH.puffer].map(id => img(id, 120, 120)).join('')}</span>
+      <span class="dr-foot"><span class="avs">${av(PH.girl)}${av(PH.curls)}${av(PH.pink)}</span>1,284 waiting<span class="dr-btn">Notify me</span></span>`, 'dr-panel')}` },
+  { name: 'Stages', tag: 'STAGE · LIVE', cls: 'wide', line: 'Screens behind the DJ. Any word, any palette, played live from a laptop.', scene: `
+    <div class="fp sg-screen"><div class="fp-h"><span>main-room.screen</span><span><i class="rec"></i>On air</span></div>
+      <div class="venue">${img(PH.crowdGold, 1000, 560, 'cover', 'Festival crowd in front of a stage')}
+        <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
+        ${img(PH.crowdGold, 1000, 560, 'cover crowd-front')}</div></div>
+    ${panel('Set list', '<i class="ok"></i>Live · Warehouse 9 · main room', [
+      ['21:00', 'Opening', 'ash · flow', 'done', 'dim'],
+      ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
+      ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
+      ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
+    ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}` },
 ];
-$('uses-cards').innerHTML = USES.map((u, i) => `<figure class="uc${u.wide ? ' span2' : ''}${u.full ? ' span3' : ''}">
-  <figcaption><span class="label">0${i + 1}</span><b>${u.name}</b></figcaption>
-  <div class="dev">${u.device}</div></figure>`).join('');
+$('uses-cards').innerHTML = USES.map(u => `<article class="uc ${u.cls ?? ''}">
+  <header class="uc-head"><h3>${u.name}</h3><p>${u.line}</p><span class="uc-tag">${u.tag}</span></header>
+  <div class="uc-scene">${u.scene}</div></article>`).join('');
 // the drop counts down
 let left = 2 * 3600 + 14 * 60 + 33;
 const cd = document.querySelector('.cd');
