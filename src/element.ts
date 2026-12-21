@@ -1,8 +1,8 @@
 import { thermalWave, type ThermalWave, type ThermalWaveOptions } from './core/thermal-wave';
-import type { PresetName, Variant } from './core/presets';
+import { PATTERNS, type PresetName, type Variant, type Pattern } from './core/presets';
 
 const NUM = { softness: 'softness', melt: 'melt', 'text-heat': 'textHeat', halo: 'halo', warp: 'warp', scale: 'scale', speed: 'speed', 'background-heat': 'backgroundHeat', grain: 'grain', 'cursor-heat': 'cursorHeat', 'letter-spacing': 'letterSpacing', resolution: 'resolution', seed: 'seed' } as const;
-const STR = { text: 'text', 'font-family': 'fontFamily', 'font-weight': 'fontWeight', variant: 'variant', preset: 'preset', image: 'image' } as const;
+const STR = { text: 'text', 'font-family': 'fontFamily', 'font-weight': 'fontWeight', variant: 'variant', pattern: 'pattern', preset: 'preset', image: 'image' } as const;
 const BOOL = { uppercase: 'uppercase', reveal: 'reveal' } as const;
 
 const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement;
@@ -28,6 +28,7 @@ export class ThermalWaveElement extends Base {
     const pal = this.getAttribute('palette');
     if (pal) o.palette = pal.includes(',') ? pal.split(',').map(s => s.trim()) : (pal as PresetName);
     if (o.variant && o.variant !== 'outline') o.variant = 'filled' as Variant;
+    if (o.pattern && !PATTERNS.includes(o.pattern as Pattern)) o.pattern = 'flow';
     return { ...o, ...this.extra } as ThermalWaveOptions;
   }
 

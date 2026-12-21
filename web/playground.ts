@@ -1,4 +1,4 @@
-import { thermalWave, presets, paletteCss, type PresetName, type Variant } from '../src';
+import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Variant, type Pattern } from '../src';
 import { SITE } from './config';
 import { heatButtons, arrowTiles, toast, copyText } from './motion';
 
@@ -23,13 +23,13 @@ const FONTS: Font[] = [
 // ---------- state: everything a look is made of. Share links carry it; undo walks it.
 type Num = 'softness' | 'melt' | 'textHeat' | 'halo' | 'warp' | 'scale' | 'speed' | 'backgroundHeat' | 'grain' | 'cursorHeat';
 interface State extends Record<Num, number> {
-  text: string; font: number; variant: Variant; preset: PresetName; palette: string[];
+  text: string; font: number; variant: Variant; preset: PresetName; palette: string[]; pattern: Pattern;
   format: 'full' | '16:9' | '9:16' | '1:1'; source: 'text' | 'logo'; seed: number;
 }
 const BASE = { softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5 };
 const fromPreset = (p: PresetName) => {
   const v = presets[p];
-  return { preset: p, palette: v.palette.slice(), variant: v.variant, textHeat: v.textHeat, halo: v.halo, backgroundHeat: v.backgroundHeat };
+  return { preset: p, palette: v.palette.slice(), variant: v.variant, textHeat: v.textHeat, halo: v.halo, backgroundHeat: v.backgroundHeat, pattern: v.pattern };
 };
 let S: State = { text: 'HEAT', font: 0, format: 'full', source: 'text', seed: Math.random() * 100, ...BASE, ...fromPreset('stage') };
 const defaultOf = (k: Num): number => (k in BASE ? BASE[k as keyof typeof BASE] : presets[S.preset][k as 'textHeat' | 'halo' | 'backgroundHeat']);
@@ -48,6 +48,8 @@ const decode = (h: string): Partial<State> | null => {
   const h = new URLSearchParams(location.hash.slice(1));
   const p = h.get('preset') as PresetName | null, s = h.get('s');
   if (p && presets[p]) S = { ...S, ...fromPreset(p) };
+  const pt = h.get('pattern') as Pattern | null;
+  if (pt && PATTERNS.includes(pt)) S.pattern = pt;
   if (s) { const d = decode(s); if (d) S = { ...S, ...d, font: Math.min(FONTS.length - 1, Math.max(0, d.font ?? 0)) }; }
 }
 
@@ -64,7 +66,7 @@ const effectOptions = () => {
   const f = font();
   return {
     text: S.text, fontFamily: f.family, fontWeight: f.weight, uppercase: f.upper, letterSpacing: f.track,
-    image: S.source === 'logo' ? logo : null, palette: S.palette, variant: S.variant, seed: S.seed, fit: fit(),
+    image: S.source === 'logo' ? logo : null, palette: S.palette, variant: S.variant, pattern: S.pattern, seed: S.seed, fit: fit(),
     softness: S.softness, melt: S.melt, textHeat: S.textHeat, halo: S.halo, warp: S.warp, scale: S.scale,
     speed: S.speed, backgroundHeat: S.backgroundHeat, grain: S.grain, cursorHeat: S.cursorHeat,
   };
@@ -112,6 +114,7 @@ const sync = () => {
   press('#fonts button', b => +b.dataset.i! === S.font);
   press('#variant button', b => b.dataset.v === S.variant);
   press('#format button', b => b.dataset.v === S.format);
+  press('#pattern button', b => b.dataset.v === S.pattern);
   press('#source button', b => b.dataset.v === S.source);
   $('textBox').hidden = S.source !== 'text'; $('logoBox').hidden = S.source !== 'logo';
   for (const id in SLIDERS) for (const [k] of SLIDERS[id]) { $<HTMLInputElement>('s-' + k).value = String(S[k]); $('o-' + k).textContent = fmt(S[k]); }
@@ -158,7 +161,7 @@ thermalWave(canvas, {
 ${logoNote}  text: ${JSON.stringify(S.text)},
   fontFamily: '${fam}', fontWeight: ${f.weight},${f.upper ? '' : ' uppercase: false,'}
   ${isPreset ? `preset: '${S.preset}'` : `palette: [${pal}]`},
-  variant: '${S.variant}',
+  variant: '${S.variant}',${S.pattern !== 'flow' ? `\n  pattern: '${S.pattern}',` : ''}
   ${numbers(': ').join(',\n  ')},
 });`;
   } else if (lang === 'React') {
@@ -168,7 +171,7 @@ ${logoNote}  text: ${JSON.stringify(S.text)},
 ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text=${JSON.stringify(S.text)}
   fontFamily="${fam}" fontWeight={${f.weight}}${f.upper ? '' : ' uppercase={false}'}
   ${isPreset ? `preset="${S.preset}"` : `palette={[${pal}]}`}
-  variant="${S.variant}"
+  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}
   ${numbers('={').map(s => s + '}').join('\n  ')}
   style={{ height: '100vh' }}
 />`;
@@ -179,7 +182,7 @@ ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text=${JSON.stringif
 ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text="${S.text.replace(/\n/g, '\\n').replace(/"/g, '&quot;')}"
   font-family="${fam}" font-weight="${f.weight}"
   palette="${isPreset ? S.preset : S.palette.join(',')}"
-  variant="${S.variant}"
+  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}
   ${numbers('', true).join('\n  ')}
   style="height: 100vh"></thermal-wave>`;
   }
@@ -204,6 +207,8 @@ let tt = 0;
 $('text').addEventListener('input', e => { const v = (e.target as HTMLTextAreaElement).value; clearTimeout(tt); tt = window.setTimeout(() => change({ text: v }), 200); });
 $('fonts').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ font: +b.dataset.i! }, { replay: true, now: true }); });
 $('variant').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ variant: b.dataset.v as Variant }, { now: true }); });
+$('pattern').innerHTML = PATTERNS.map(p => `<button type="button" data-v="${p}">${cap(p)}</button>`).join('');
+$('pattern').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ pattern: b.dataset.v as Pattern }, { now: true }); });
 $('format').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { change({ format: b.dataset.v as State['format'] }, { now: true }); layoutStage(); fx.set({ fit: fit() }); } });
 $('source').addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
@@ -234,6 +239,7 @@ const shuffle = () => {
   const p = pick(PRESETS), base = fromPreset(p);
   change({
     ...base, font: Math.floor(Math.random() * 5), variant: Math.random() < 0.5 ? 'outline' : 'filled',
+    pattern: Math.random() < 0.5 ? base.pattern : pick(PATTERNS),
     softness: rnd(0.35, 0.95), melt: rnd(0.4, 1.4), warp: rnd(0.8, 2.2), scale: rnd(1, 2.6), speed: rnd(0.2, 0.6),
     backgroundHeat: Math.min(0.85, Math.max(0.2, base.backgroundHeat + rnd(-0.08, 0.08))), halo: rnd(0.3, 1.1), seed: Math.random() * 100,
   }, { replay: true, now: true });

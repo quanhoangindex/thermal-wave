@@ -1,5 +1,5 @@
 import { VERTEX, FRAGMENT } from './shader';
-import { presets, type PresetName, type Variant } from './presets';
+import { presets, PATTERNS, type PresetName, type Variant, type Pattern } from './presets';
 import { paletteRamp, paletteCss } from './palette';
 import { renderTitle, loadFont, type TitleSpec } from './text';
 
@@ -12,7 +12,7 @@ export interface ThermalWaveOptions {
   uppercase?: boolean;
   /** In em, like CSS letter-spacing. */
   letterSpacing?: number;
-  /** A preset name sets palette, variant, textHeat, halo and backgroundHeat. Explicit options win. */
+  /** A preset name sets palette, variant, textHeat, halo, backgroundHeat and pattern. Explicit options win. */
   preset?: PresetName;
   /** A preset name or your own stops, cold to hot, in any CSS color format. */
   palette?: PresetName | string[];
@@ -26,6 +26,11 @@ export interface ThermalWaveOptions {
   textHeat?: number;
   /** The cold shadow around (outline: inside) the letters. 0 to 1.5. */
   halo?: number;
+  /** The shape of the heat: 'flow', 'ripple', 'rings', 'bands', 'swirl', 'interference' or 'contour'. */
+  pattern?: Pattern;
+  /** Where waves start, as fractions of the canvas (x from the left, y from the top); past 0..1 is off canvas.
+   *  Null uses the pattern's own: at or just below the bottom edge for ripple and interference, the centre for the rest. */
+  origin?: { x?: number; y?: number } | null;
   /** How much the field folds into itself. 0 is soft clouds, 3 tight marbling. */
   warp?: number;
   /** Size of the heat blobs. Higher is smaller. 0.4 to 4. */
@@ -67,16 +72,18 @@ export interface ThermalWave {
   readonly options: Readonly<Resolved>;
 }
 
-type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' | 'image'>> & {
-  preset: PresetName; palette: string[]; fit: { x: number; y: number; width: number; height: number };
+type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' | 'image' | 'origin'>> & {
+  preset: PresetName; palette: string[]; fit: { x: number; y: number; width: number; height: number }; origin: { x: number; y: number } | null;
   image: string | HTMLImageElement | null;
 };
 
-const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat'> = {
+const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat' | 'pattern'> = {
   text: '', fontFamily: 'system-ui, sans-serif', fontWeight: 900, uppercase: true, letterSpacing: -0.02,
   preset: 'stage', softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5,
-  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
+  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, origin: null, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
 };
+
+const originOf = (p: Pattern) => (p === 'ripple' ? { x: 0.5, y: 1.04 } : p === 'interference' ? { x: 0.5, y: 1.02 } : { x: 0.5, y: 0.5 });
 
 function resolve(prev: Resolved | null, o: ThermalWaveOptions): Resolved {
   const presetName = o.preset ?? prev?.preset ?? 'stage';
@@ -85,13 +92,15 @@ function resolve(prev: Resolved | null, o: ThermalWaveOptions): Resolved {
   const base: Resolved = prev ?? { ...DEFAULTS, ...p, palette: p.palette, seed: Math.random() * 100 } as Resolved;
   const next: Resolved = { ...base, ...(presetChanged ? { ...p, palette: p.palette } : {}) };
   for (const k of Object.keys(o) as (keyof ThermalWaveOptions)[]) {
-    if (o[k] === undefined || k === 'preset' || k === 'palette' || k === 'fit') continue;
+    if (o[k] === undefined || k === 'preset' || k === 'palette' || k === 'fit' || k === 'origin') continue;
     if (k === 'image') { next.image = o.image ?? null; continue; }
     (next as Record<string, unknown>)[k] = o[k];
   }
   next.preset = presetName;
   if (o.palette !== undefined) next.palette = typeof o.palette === 'string' ? (presets[o.palette] ?? presets.stage).palette : o.palette;
   if (o.fit) next.fit = { ...next.fit, ...o.fit };
+  if (o.origin === null) next.origin = null;
+  else if (o.origin) next.origin = { ...(next.origin ?? originOf(next.pattern)), ...o.origin };
   return next;
 }
 
@@ -143,7 +152,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['uText', 'uPal', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt'])
+    for (const k of ['uText', 'uPal', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt', 'uPattern', 'uOrigin'])
       U[k] = gl.getUniformLocation(program, k);
     texText = makeTex(0); texPal = makeTex(1);
     gl.uniform1i(U.uText, 0); gl.uniform1i(U.uPal, 1);
@@ -231,6 +240,9 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.uniform1f(U.uBg, opts.backgroundHeat); gl.uniform1f(U.uSeed, opts.seed);
     gl.uniform1f(U.uOutline, opts.variant === 'outline' ? 1 : 0);
     gl.uniform1f(U.uMouseAmt, still ? 0 : warm * opts.cursorHeat);
+    const og = opts.origin ?? originOf(opts.pattern);
+    gl.uniform1f(U.uPattern, Math.max(0, PATTERNS.indexOf(opts.pattern)));
+    gl.uniform2f(U.uOrigin, og.x, 1 - og.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 

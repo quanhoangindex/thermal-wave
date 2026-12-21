@@ -1,4 +1,4 @@
-import { thermalWave, presets, type PresetName, type ThermalWaveOptions } from '../src';
+import { thermalWave, presets, PATTERNS, type PresetName, type Pattern, type ThermalWaveOptions } from '../src';
 import { SITE } from './config';
 import { reveals, scrollFill, arrowTiles, toast, copyText } from './motion';
 
@@ -116,14 +116,24 @@ const paint = (src: string) => esc(src).replace(
 // ---------- presets: a "pack" panel. One big live stage with an inspector, six tiles to pick from,
 // the palette ramps, and the code for the current pick.
 const NAMES = Object.keys(presets) as PresetName[];
+// tiny line drawings of each pattern for its chip
+const PAT_ICON: Record<Pattern, string> = {
+  flow: '<path d="M2 14c6-8 10 4 16-2s10-8 20 0"/><path d="M2 20c7-5 12 2 18-1s11-5 18 0" opacity=".5"/>',
+  ripple: '<path d="M14 22a6 6 0 0 1 12 0"/><path d="M9 22a11 11 0 0 1 22 0" opacity=".7"/><path d="M4 22a16 16 0 0 1 32 0" opacity=".45"/>',
+  rings: '<circle cx="20" cy="12" r="3"/><circle cx="20" cy="12" r="7" opacity=".7"/><circle cx="20" cy="12" r="11" opacity=".45"/>',
+  bands: '<path d="M2 6c6-3 12 3 18 0s12-3 18 0"/><path d="M2 12c6-3 12 3 18 0s12-3 18 0" opacity=".7"/><path d="M2 18c6-3 12 3 18 0s12-3 18 0" opacity=".45"/>',
+  swirl: '<path d="M20 12c2-1 3 2 1 3-3 2-6-1-5-4 1-4 7-5 9-1 3 5-1 10-7 10-6 0-10-6-7-12"/>',
+  interference: '<circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><circle cx="13" cy="12" r="9" opacity=".5"/><circle cx="27" cy="12" r="9" opacity=".5"/>',
+  contour: '<path d="M8 12c0-6 9-8 14-5s10 6 6 11-14 4-17 1-3-4-3-7z"/><path d="M14 12c0-3 5-4 7-2s4 4 1 5-8 1-8-3z" opacity=".6"/>',
+};
 const BLURB: Record<PresetName, string> = {
   stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
-  ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title',
+  ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title', sonar: 'Contour arcs from below',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
 $('cards').innerHTML = `
 <div class="pk">
-  <header class="pk-head"><div><b>Six temperatures, one shader</b><span>Hover to preview, click to pick, then tune it in the playground</span></div><span class="label">06 presets · 1 draw call</span></header>
+  <header class="pk-head"><div><b>Seven temperatures, seven waves</b><span>Pick a palette, then a pattern. Every mix runs on one shader</span></div><span class="label">07 presets · 07 patterns · 1 draw call</span></header>
   <div class="pk-stage">
     <div class="pk-frame"><div class="pk-live" id="pkLive"></div>
       <span class="pk-chip"><i></i><em id="pkChip">Live · stage</em></span><span class="pk-id label" id="pkId">TW/01</span></div>
@@ -138,6 +148,7 @@ $('cards').innerHTML = `
   <div class="pk-logos" role="listbox" aria-label="Presets">
     ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><sup>${num(i)}</sup><span class="wm wm-${n}">${n}</span></button>`).join('')}
   </div>
+  <div class="pk-pats" role="listbox" aria-label="Patterns"><span class="label">Pattern</span>${PATTERNS.map(p => `<button type="button" role="option" class="pk-pat" data-pat="${p}"><svg viewBox="0 0 40 24" aria-hidden="true">${PAT_ICON[p]}</svg>${p}</button>`).join('')}</div>
   <div class="pk-bottom">
     <div class="pk-card">
       <div class="pk-card-head"><b>Palette ramps</b><span>Every preset maps one temperature to six stops</span></div>
@@ -156,13 +167,15 @@ $('cards').innerHTML = `
 const pkCanvas = document.createElement('canvas');
 pkCanvas.setAttribute('aria-hidden', 'true');
 $('pkLive').append(pkCanvas);
-const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
+let patPick: Pattern | null = null;
+const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, pattern: patPick ?? presets[n].pattern, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
 const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook('stage') });
 let picked: PresetName = 'stage', shownPk: PresetName | null = null;
-const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',\n  fontFamily: 'Unbounded',\n});`;
+const patOf = (n: PresetName) => patPick ?? presets[n].pattern;
+const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',${patOf(n) !== presets[n].pattern ? `\n  pattern: '${patOf(n)}',` : ''}\n  fontFamily: 'Unbounded',\n});`;
 const f2 = (v: number) => (v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/^0/, ''));
-const showPreset = (n: PresetName) => {
-  if (n === shownPk) return;
+const showPreset = (n: PresetName, force = false) => {
+  if (n === shownPk && !force) return;
   shownPk = n;
   const P = presets[n], i = NAMES.indexOf(n);
   pk.set({ ...stageLook(n), seed: Math.random() * 100 }); pk.replay();
@@ -170,7 +183,8 @@ const showPreset = (n: PresetName) => {
   $('piName').textContent = n; $('piText').textContent = f2(P.textHeat); $('piHalo').textContent = f2(P.halo); $('piBg').textContent = f2(P.backgroundHeat);
   document.querySelectorAll<HTMLElement>('.pi-seg i').forEach(el => el.classList.toggle('on', el.dataset.v === P.variant));
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
-  $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}`;
+  $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}&pattern=${patOf(n)}`;
+  document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.classList.toggle('on', el.dataset.pat === patOf(n)));
   $('pkCode').innerHTML = paint(codeFor(n));
   document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };
@@ -184,7 +198,13 @@ for (const el of pickers) {
 document.querySelector('.pk-logos')!.addEventListener('pointerleave', () => showPreset(picked));
 document.querySelector('.pk-ramps')!.addEventListener('pointerleave', () => showPreset(picked));
 $('pkCopy').addEventListener('click', e => copyText(codeFor(shownPk ?? picked), e.currentTarget as HTMLElement));
-document.querySelector('.pk-frame')!.addEventListener('click', () => { location.href = `./playground.html#preset=${shownPk ?? picked}`; });
+document.querySelector('.pk-frame')!.addEventListener('click', () => { const n = shownPk ?? picked; location.href = `./playground.html#preset=${n}&pattern=${patOf(n)}`; });
+// patterns: pick one to see it in the current palette; pick the preset's own again to go back to it
+document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListener('click', () => {
+  const p = el.dataset.pat as Pattern, n = shownPk ?? picked;
+  patPick = p === presets[n].pattern ? null : p;
+  showPreset(n, true);
+}));
 
 // ---------- use cases: the effect inside real screens. Browsers, phones and a stage display, in a bento.
 const status = `<div class="ph-status"><span>9:41</span><i class="island"></i><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>`;

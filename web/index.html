@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>thermal-wave: thermal type for the web</title>
-<meta name="description" content="Thermal type and heat fields for the web. A 5 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
+<meta name="description" content="Thermal type and heat fields for the web. A 6 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
 <meta name="theme-color" content="#0b0a09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc8a2%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23ff6a1f%22/%3E%3Cstop offset=%22.8%22 stop-color=%22%23e3341b%22/%3E%3Cstop offset=%221%22 stop-color=%22%231c1b20%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22url(%23g)%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +66,7 @@
     <section class="block grid" id="presets">
       <div class="rail sticky">
         <h2 class="title" data-melt>Presets</h2>
-        <p class="muted rail-copy" data-rise>Six temperatures to start from. Each one is a palette and a way for the title to read against the heat.</p>
+        <p class="muted rail-copy" data-rise>Seven temperatures to start from. Each one is a palette and a way for the title to read against the heat.</p>
       </div>
       <div class="main" id="cards"></div>
     </section>
@@ -98,7 +98,7 @@
         <button class="btn sm ghost copy" type="button" id="copySnippet"><span class="txt">Copy</span></button>
       </div>
       <ul class="stats" data-rise>
-        <li><b>5.1 KB</b><span>Gzipped core, no dependencies</span></li>
+        <li><b>6 KB</b><span>Gzipped core, no dependencies</span></li>
         <li><b>1</b><span>Draw call per frame</span></li>
         <li><b>60%</b><span>Render scale. It is soft by design, so you can't tell</span></li>
         <li><b>0</b><span>Frames drawn off screen, in hidden tabs, or behind solid sections</span></li>
@@ -127,7 +127,7 @@
     <div class="main faq">
       <details><summary>Is it free to use?</summary><p>Yes. It is MIT licensed, so you can use it in client and commercial work. A coffee is welcome, never required.</p></details>
       <details><summary>Does it work with Next.js and React Server Components?</summary><p>Yes. The React component is a client component. On the server it renders the palette gradient as a poster, and the effect starts in the browser.</p></details>
-      <details><summary>Will it slow my page down?</summary><p>It is about 5 KB gzipped, draws one full-screen pass at roughly 60% resolution, and stops drawing when it is off screen, in a hidden tab or paused.</p></details>
+      <details><summary>Will it slow my page down?</summary><p>It is about 6 KB gzipped, draws one full-screen pass at roughly 60% resolution, and stops drawing when it is off screen, in a hidden tab or paused.</p></details>
       <details><summary>Can I use my own font or logo?</summary><p>Any CSS font works; load it as usual and pass its family. For a logo, pass an SVG or PNG URL to <code>image</code>. In the playground you can drop either file in.</p></details>
       <details><summary>What if WebGL is off, or someone prefers less motion?</summary><p>Without WebGL the canvas shows the palette as a still gradient. With reduced motion turned on, it shows a still frame and skips the reveal.</p></details>
     </div>

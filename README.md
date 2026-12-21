@@ -4,7 +4,7 @@ Thermal type and heat fields for the web. Type a title or drop in a logo, and it
 
 **[Website and playground](https://quanhoangindex.github.io/thermal-wave/)**
 
-- **Tiny:** about 5 KB gzipped, with no dependencies. Plain WebGL, no three.js.
+- **Tiny:** about 6 KB gzipped, with no dependencies. Plain WebGL, no three.js.
 - **Works anywhere:** plain JS, React (server rendering included) and a `<thermal-wave>` web component for everything else.
 - **Cheap to run:** it renders the field at about 60% resolution (it is soft by design, so you can't tell), and pauses when off screen or in a hidden tab.
 - **Polite:** respects reduced motion with a still frame, and shows a palette gradient as a poster before WebGL starts or where it can't.
@@ -72,13 +72,15 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `fontFamily`, `fontWeight` | `system-ui`, `900` | Any CSS font. |
 | `uppercase` | `true` | Set the title in capitals. |
 | `letterSpacing` | `-0.02` | In em. |
-| `preset` | `'stage'` | Sets palette, variant, textHeat, halo and backgroundHeat. |
+| `preset` | `'stage'` | Sets palette, variant, textHeat, halo, backgroundHeat and pattern. Seven: `stage`, `infrared`, `iron`, `ice`, `acid`, `ash`, `sonar`. |
 | `palette` | preset's | A preset name or your own stops, cold to hot, any CSS colors. |
 | `variant` | preset's | `'outline'`: glowing edges, cold centres. `'filled'`: whole letters heat up. |
 | `softness` | `0.6` | How far the letter edges soften (0.1 to 1.6). |
 | `melt` | `0.9` | How much the title wobbles with the flow (0 to 2). |
 | `textHeat` | preset's | Where the title sits on the palette: 0 cold, 1 hot. |
 | `halo` | preset's | The cold shadow around (outline: inside) the letters. |
+| `pattern` | preset's | The shape of the heat. `'flow'` drifting haze, `'ripple'` arcs fanning out from a source, `'rings'` full circles, `'bands'` layers rolling up, `'swirl'` a spiral, `'interference'` two sources crossing, `'contour'` the flow as topographic bands. Waves still wobble with the flow. |
+| `origin` | per pattern | Where waves start, `{ x, y }` as fractions of the canvas from the top left; past 0..1 is off canvas. `null` uses the pattern's own. |
 | `warp` | `1.3` | 0 soft clouds, 3 tight marbling. |
 | `scale` | `1.5` | Size of the heat blobs; higher is smaller. |
 | `speed` | `0.35` | 0 stops the motion. |

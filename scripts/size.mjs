@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
-const BUDGET_KB = { 'index.js': 6, 'react.js': 6.5, 'element.js': 7 };
+const BUDGET_KB = { 'index.js': 6.5, 'react.js': 7, 'element.js': 7.5 };
 
 const deps = (file, seen = new Set()) => {
   if (seen.has(file)) return seen;
