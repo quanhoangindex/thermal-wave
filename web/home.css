@@ -15,17 +15,17 @@ main > section + section[data-theme=heat] { clip-path: inset(0 round 16px 16px 0
 main > section.flow, main > section#install-sec { position: relative; top: auto; z-index: 1; border-radius: 0; box-shadow: none }
 main > section.flow[data-theme=heat] { clip-path: inset(0) }
 
-/* ---- nav: logo in the rail, links on the content line, actions right; it takes the colours of the section under it */
+/* ---- nav: logo left, links in the exact middle of the screen, actions right; it takes the colours of the section under it */
 .nav { position: fixed; inset: 0 0 auto; z-index: 10; align-items: center; height: 64px; transition: background .35s, color .35s }
 .nav[data-on=heat] { color: var(--on-ink); background: transparent }
 .nav[data-on=ink] { color: var(--on-ink); background: rgba(11, 10, 9, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
 .nav[data-on=paper] { color: var(--ink); background: rgba(233, 232, 227, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
 .nav[data-on=paper] .btn { --b: var(--ink); --f: var(--paper) }
-.logo { grid-column: 1 / 5; justify-self: start }
-.links { grid-column: 5 / 10; display: flex; gap: 18px }
+.logo { grid-column: 1 / 5; grid-row: 1; justify-self: start }
+.links { grid-column: 1 / -1; grid-row: 1; justify-self: center; display: flex; gap: 24px }
 .links a { text-decoration: none; font-size: 16px; font-weight: 600; opacity: .9 }
 .links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px }
-.nav-end { grid-column: 10 / 13; justify-self: end; display: flex; align-items: center; gap: 8px }
+.nav-end { grid-column: 10 / 13; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 8px }
 .gh { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 3px; cursor: pointer; background: color-mix(in srgb, currentColor 12%, transparent) }
 .gh svg { width: 18px; height: 18px }
 @media (max-width: 900px) { .links { display: none } .logo { grid-column: 1 / 7 } .nav-end { grid-column: 7 / 13 } }
