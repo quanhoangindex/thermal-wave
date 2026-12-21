@@ -1,7 +1,7 @@
 import '@fontsource/climate-crisis/latin-400.css';
 import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Variant, type Pattern } from '../src';
 import { SITE } from './config';
-import { heatButtons, arrowTiles, toast, copyText } from './motion';
+import { heatButtons, arrowTiles, toast, copyText, setLabel } from './motion';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -305,7 +305,7 @@ $('nudgeX').addEventListener('click', () => ($('nudge').hidden = true));
 // chrome: hide UI, full screen, mobile sheet, keys
 const bare = () => {
   document.body.classList.toggle('bare');
-  $('bare').textContent = document.body.classList.contains('bare') ? 'Show UI' : 'Hide UI';
+  setLabel($('bare'), document.body.classList.contains('bare') ? 'Show UI' : 'Hide UI');
   layoutStage(); fx.set({ fit: fit() }); fx.replay();
 };
 $('bare').addEventListener('click', bare);
@@ -316,7 +316,7 @@ fsb.addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
   catch { toast('Full screen is blocked here'); }
 });
-document.addEventListener('fullscreenchange', () => (fsb.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'));
+document.addEventListener('fullscreenchange', () => setLabel(fsb, document.fullscreenElement ? 'Exit full screen' : 'Full screen'));
 addEventListener('keydown', e => {
   const typing = (e.target as HTMLElement).closest('textarea, input');
   const mod = e.metaKey || e.ctrlKey;

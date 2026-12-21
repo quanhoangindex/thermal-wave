@@ -64,16 +64,19 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 .statement { font: 800 clamp(34px, 4.6vw, 68px)/1.02 var(--sans); letter-spacing: -.04em; margin: 0 }
 .display { font: 800 clamp(56px, 9.4vw, 148px)/.84 var(--sans); letter-spacing: -.05em; margin: 0 }
 
-/* ---- buttons: compact, nearly square, label plus an arrow tile.
-   On hover a soft, blurred heat flow drifts through the button, like the field behind it; the tile keeps its size. */
+/* ---- buttons: compact, nearly square, label plus a tile.
+   On hover every button rounds into a pill (radius = half its height, so it stays in step), its label rolls
+   (one strip: a copy comes down from the top while the original drops out), and the tile becomes a round ember:
+   a deep heat gradient turning slowly. Primary buttons (paper) get a smiling face in the ember; the others keep
+   their arrow. One duration and easing for every part, and delays only on the way in, so leaving never flickers. */
 .btn {
-  --b: var(--ink); --f: var(--paper);
-  position: relative; isolation: isolate; overflow: hidden;
+  --b: var(--ink); --f: var(--paper); --pill: 20px; --t: .55s;
+  position: relative; isolation: isolate;
   display: inline-flex; align-items: center; gap: 12px;
   min-height: 40px; padding: 4px 14px 4px 12px; border-radius: 3px; border: 0;
   background: var(--b); color: var(--f); font: 600 16px/1 var(--sans); letter-spacing: -.01em;
   text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: transform .25s var(--ease), color .45s var(--ease), box-shadow .45s var(--ease);
+  transition: border-radius var(--t) var(--ease), box-shadow var(--t) var(--ease), transform var(--t) var(--ease), background-color var(--t) var(--ease);
 }
 [data-theme=ink] .btn, [data-theme=heat] .btn, .btn.light { --b: var(--paper); --f: var(--ink) }
 .btn.dark { --b: var(--ink); --f: var(--paper) }
@@ -81,40 +84,57 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 .btn.ghost { --b: transparent; --f: currentColor; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent) }
 .btn:not(:has(.tile)) { justify-content: center }
 .btn[data-arrow] { padding-right: 50px }
-.btn .txt { position: relative }
-/* the flow: warm blobs, blurred, slowly turning; it fades in on hover */
-.btn::before {
-  content: ''; position: absolute; z-index: -1; inset: -60% -20%;
-  background:
-    radial-gradient(30% 55% at 28% 50%, #ffd2ad 0, transparent 70%),
-    radial-gradient(34% 60% at 66% 42%, #ff6a1f 0, transparent 72%),
-    radial-gradient(40% 70% at 52% 78%, #e3341b 0, transparent 70%),
-    radial-gradient(30% 50% at 85% 70%, #ffb37a 0, transparent 70%),
-    #ff8a3d;
-  filter: blur(9px); opacity: 0; transform: scale(.9);
-  transition: opacity .55s var(--ease), transform .8s var(--ease);
-  animation: flow 5.5s linear infinite; animation-play-state: paused;
-}
-.btn:hover::before, .btn:focus-visible::before { opacity: 1; transform: scale(1); animation-play-state: running }
-.btn:hover, .btn:focus-visible { color: var(--ink); box-shadow: 0 6px 26px -8px rgba(255, 106, 31, .55) }
-@keyframes flow {
-  0% { translate: -8% 0; rotate: 0deg }
-  50% { translate: 8% -6%; rotate: 180deg }
-  100% { translate: -8% 0; rotate: 360deg }
-}
-.btn .tile {
-  position: absolute; z-index: 1; right: 4px; top: 4px; bottom: 4px; width: 32px; border-radius: 2px;
-  display: grid; place-items: center;
-  background: color-mix(in srgb, var(--f) 14%, transparent); transition: background .45s var(--ease);
-}
-.btn .tile .shaft { display: none }
-.btn .tile .head { width: 14px; height: 14px; transition: transform .5s var(--ease) }
-.btn:hover .tile, .btn:focus-visible .tile { background: rgba(11, 10, 9, .14) }
-.btn:hover .tile .head, .btn:focus-visible .tile .head { transform: translate(2px, -2px) }
+.btn:hover, .btn:focus-visible { border-radius: var(--pill); box-shadow: 0 10px 30px -12px rgba(255, 106, 31, .9) }
+.btn.ghost:hover, .btn.ghost:focus-visible { background-color: color-mix(in srgb, currentColor 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent), 0 10px 30px -16px rgba(255, 106, 31, .8) }
 .btn:active { transform: scale(.97) }
-.btn.sm { min-height: 34px; font-size: 15px; padding: 3px 12px 3px 10px }
+
+/* the label: [copy, original] in one strip; at rest the original shows, on hover the strip slides down */
+.btn .txt { position: relative; z-index: 2; display: block; overflow: hidden; height: 1.25em; line-height: 1.25 }
+.btn .roll { display: flex; flex-direction: column; transform: translateY(-50%); transition: transform var(--t) var(--ease) }
+.btn:hover .roll, .btn:focus-visible .roll { transform: none }
+
+/* the tile: square at rest, a round, slowly turning ember on hover */
+.btn .tile {
+  position: absolute; z-index: 2; right: 4px; top: 4px; bottom: 4px; width: 32px; border-radius: 2px; overflow: hidden; isolation: isolate;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--f) 14%, transparent);
+  transition: background-color var(--t) var(--ease), border-radius var(--t) var(--ease), box-shadow var(--t) var(--ease), color var(--t) var(--ease);
+}
+.btn .tile::before {
+  content: ''; position: absolute; inset: -35%; z-index: -1; opacity: 0;
+  background: radial-gradient(circle at 30% 28%, rgba(255, 148, 80, .9) 0 6%, rgba(255, 148, 80, 0) 34%),
+              conic-gradient(from 0deg, #ff5a14, #e3341b, #b3135e, #e3341b, #ff5a14, #ff7a2a, #ff5a14);
+  filter: blur(3px); animation: swirl 7s linear infinite; transition: opacity var(--t) var(--ease);
+}
+.btn:hover .tile, .btn:focus-visible .tile { background-color: transparent; color: var(--ink); border-radius: 50%; box-shadow: 0 0 12px -2px rgba(255, 106, 31, .7) }
+.btn:hover .tile::before, .btn:focus-visible .tile::before { opacity: 1 }
+.btn .tile > * { grid-area: 1 / 1; transition: transform var(--t) var(--ease), opacity calc(var(--t) * .6) var(--ease) }
+.btn .tile .shaft { display: none }
+.btn .tile .head { width: 14px; height: 14px }
+.btn:hover .tile .head, .btn:focus-visible .tile .head { transform: translate(2px, -2px) }
+/* primary: the arrow flies off and a face draws itself in, then blinks now and then */
+.btn .smile { position: relative; width: 20px; height: 20px; opacity: 0; transform: scale(.6) }
+.btn .smile .mouth { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset calc(var(--t) * .6) var(--ease) }
+.btn .smile .eyes { transform-origin: center; transform-box: fill-box; transform: scaleY(.1); transition: transform calc(var(--t) * .6) var(--ease) }
+.btn .smile .eye { transform-origin: center; transform-box: fill-box; animation: blink 4s var(--ease) infinite }
+.btn.face:hover .tile .head, .btn.face:focus-visible .tile .head { transform: translate(10px, -10px) scale(.4); opacity: 0 }
+.btn.face:hover .smile, .btn.face:focus-visible .smile { opacity: 1; transform: none }
+.btn.face:hover .mouth, .btn.face:focus-visible .mouth { stroke-dashoffset: 0; transition-delay: .12s }
+.btn.face:hover .eyes, .btn.face:focus-visible .eyes { transform: none; transition-delay: .08s }
+/* sparks rise off the ember; they always run and only fade in, so they never blink off */
+.btn .sparks { position: absolute; z-index: 0; right: 20px; top: 0; pointer-events: none; opacity: 0; transition: opacity var(--t) var(--ease) }
+.btn:hover .sparks, .btn:focus-visible .sparks { opacity: 1 }
+.btn .sparks i { position: absolute; left: var(--x); width: 4px; height: 4px; border-radius: 50%; background: #ffb37a; opacity: 0; animation: spark 1.8s var(--ease) var(--d) infinite }
+.btn .sparks i:nth-child(1) { --x: -6px; --d: 0s } .btn .sparks i:nth-child(2) { --x: 6px; --d: .6s } .btn .sparks i:nth-child(3) { --x: 0px; --d: 1.2s }
+@keyframes swirl { to { transform: rotate(1turn) } }
+@keyframes spark { 0% { opacity: 0; transform: translateY(4px) } 25% { opacity: 1 } 100% { opacity: 0; transform: translateY(-26px) translateX(4px) scale(.5) } }
+@keyframes blink { 0%, 92%, 100% { transform: none } 96% { transform: scaleY(.1) } }
+
+.btn.sm { min-height: 34px; font-size: 15px; padding: 3px 12px 3px 10px; --pill: 17px }
 .btn.sm[data-arrow] { padding-right: 42px }
 .btn.sm .tile { right: 3px; top: 3px; bottom: 3px; width: 28px }
+.btn.sm .sparks { right: 17px }
+.btn.sm .smile { width: 17px; height: 17px }
 .btn:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px }
 
 /* ---- motion: headings melt in; rise for blocks; statements fill word by word with scroll */
@@ -131,7 +151,6 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 [data-fill] .w.on { color: inherit }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn::before { animation: none !important }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
   [data-melt] .w, [data-rise] { opacity: 1; transform: none }
   [data-fill] .w { color: inherit }

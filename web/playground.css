@@ -45,8 +45,8 @@ body.bare .pbar, body.bare .panel, body.bare .tog { opacity: 0; pointer-events: 
 .seg button[aria-pressed=true] { background: var(--paper); color: var(--ink) }
 .grid-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
 .grid-seg button { font-size: 13px; padding: 0 4px }
-.txt { width: 100%; margin-top: 12px; font: 900 22px/1.12 var(--heat); letter-spacing: -.01em; text-transform: uppercase; color: var(--on-ink); background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; resize: none }
-.txt.cased { text-transform: none }
+.title-in { width: 100%; margin-top: 12px; font: 900 22px/1.12 var(--heat); letter-spacing: -.01em; text-transform: uppercase; color: var(--on-ink); background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; resize: none }
+.title-in.cased { text-transform: none }
 .fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 .fonts button { min-height: 50px; padding: 8px 10px; border-radius: 4px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--on-ink); cursor: pointer; text-align: left; font-size: 16px; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .fonts button[aria-pressed=true] { border-color: var(--hot); background: rgba(255, 106, 31, .14) }

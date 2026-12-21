@@ -3,10 +3,44 @@
 
 const ARROW = '<svg class="head" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>';
 
-/** Gives every `.btn[data-arrow]` its arrow tile. */
+const SMILE = '<svg class="smile" viewBox="0 0 24 24" aria-hidden="true"><g class="eyes"><ellipse class="eye" cx="8.5" cy="9.5" rx="1.6" ry="2" fill="currentColor"/><ellipse class="eye" cx="15.5" cy="9.5" rx="1.6" ry="2" fill="currentColor"/></g><path class="mouth" d="M7 14.5c2.8 3.2 7.2 3.2 10 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const SPARKS = '<span class="sparks" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+/** Puts a label into a button's rolling strip: a hidden copy above, the real label below. */
+export function setLabel(btn: HTMLElement, text: string) {
+  const roll = btn.querySelector('.roll');
+  if (!roll) { (btn.querySelector('.txt') ?? btn).textContent = text; return; }
+  roll.innerHTML = '';
+  const copy = Object.assign(document.createElement('span'), { textContent: text });
+  copy.setAttribute('aria-hidden', 'true');
+  roll.append(copy, Object.assign(document.createElement('span'), { textContent: text }));
+}
+const labelOf = (btn: HTMLElement) => (btn.querySelector('.roll > span:last-child') ?? btn.querySelector('.txt') ?? btn).textContent ?? '';
+
+/** Sets up every `.btn`: the rolling label, and for `[data-arrow]` the ember tile with its arrow, sparks and,
+ *  on primary (paper) buttons, the face. */
 export function arrowTiles(root: ParentNode = document) {
-  root.querySelectorAll<HTMLElement>('.btn[data-arrow]').forEach(b => {
-    if (!b.querySelector('.tile')) b.insertAdjacentHTML('beforeend', `<span class="tile" aria-hidden="true"><span class="shaft"></span>${ARROW}</span>`);
+  root.querySelectorAll<HTMLElement>('.btn').forEach(b => {
+    if (b.dataset.ready) return;
+    b.dataset.ready = '1';
+    let txt = b.querySelector<HTMLElement>('.txt');
+    if (!txt) {                                   // plain buttons: wrap their text
+      txt = Object.assign(document.createElement('span'), { className: 'txt' });
+      txt.textContent = b.textContent?.trim() ?? '';
+      b.textContent = '';
+      b.append(txt);
+    }
+    const label = txt.textContent?.trim() ?? '';
+    txt.innerHTML = '<span class="roll"></span>';
+    setLabel(b, label);
+    if (b.hasAttribute('data-arrow') && !b.querySelector('.tile')) {
+      // primary: paper buttons, and every link into the playground, smile; the rest keep their arrow
+      const paper = !b.matches('.ghost, .dark, .hot') && (b.matches('.light') || !!b.closest('[data-theme=ink], [data-theme=heat]'));
+      const primary = paper || /playground/.test(b.getAttribute('href') ?? '');
+      b.classList.toggle('face', primary);
+      b.insertAdjacentHTML('afterbegin', SPARKS);
+      b.insertAdjacentHTML('beforeend', `<span class="tile" aria-hidden="true">${ARROW}${primary ? SMILE : ''}</span>`);
+    }
   });
 }
 
@@ -65,11 +99,10 @@ export function toast(msg: string) {
 }
 
 export async function copyText(text: string, btn?: HTMLElement, done = 'Copied') {
-  const label = btn?.querySelector('.txt') ?? btn;
-  const was = label?.textContent ?? '';
-  try { await navigator.clipboard.writeText(text); if (label) label.textContent = done; }
-  catch { if (label) label.textContent = 'Copy blocked'; }
-  if (label) setTimeout(() => (label.textContent = was), 1600);
+  const was = btn ? labelOf(btn) : '';
+  try { await navigator.clipboard.writeText(text); if (btn) setLabel(btn, done); }
+  catch { if (btn) setLabel(btn, 'Copy blocked'); }
+  if (btn) setTimeout(() => setLabel(btn, was), 1600);
 }
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
