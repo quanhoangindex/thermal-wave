@@ -1,3 +1,4 @@
+import '@fontsource/climate-crisis/latin-400.css';
 import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Variant, type Pattern } from '../src';
 import { SITE } from './config';
 import { heatButtons, arrowTiles, toast, copyText } from './motion';

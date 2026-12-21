@@ -11,10 +11,18 @@ Thermal type and heat fields for the web. Type a title or drop in a logo, and it
 
 ## Install
 
-Not on npm yet. Install from GitHub:
-
 ```sh
-npm i github:quanhoangindex/thermal-wave
+npm i thermal-wave
+```
+
+No build step? Load it straight from a CDN:
+
+```html
+<canvas id="heat" style="width:100%;height:60vh"></canvas>
+<script type="module">
+  import { thermalWave } from 'https://esm.sh/thermal-wave@1';
+  thermalWave(document.getElementById('heat'), { text: 'HEAT', preset: 'stage' });
+</script>
 ```
 
 ## Use it

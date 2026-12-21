@@ -1,3 +1,16 @@
+/* Fonts are self-hosted from @fontsource: no calls to Google, faster, and no visitor data sent to a third party.
+   Latin subsets only, and only the weights the site uses. */
+@import '@fontsource/schibsted-grotesk/latin-500.css';
+@import '@fontsource/schibsted-grotesk/latin-600.css';
+@import '@fontsource/schibsted-grotesk/latin-700.css';
+@import '@fontsource/schibsted-grotesk/latin-800.css';
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/dm-mono/latin-500.css';
+@import '@fontsource/unbounded/latin-700.css';
+@import '@fontsource/unbounded/latin-900.css';
+@import '@fontsource/syne/latin-800.css';
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/rubik-mono-one/latin-400.css';
 /* thermal-wave site system
    One grotesk family, mono labels, paper and ink sections, a 12-column grid with a left rail,
    compact buttons with an arrow tile that heats up. */

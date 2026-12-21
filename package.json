@@ -1,23 +1,35 @@
 {
   "name": "thermal-wave",
-  "version": "0.1.0",
-  "description": "Thermal type and heat fields for the web. A tiny WebGL effect for titles and backgrounds, with React and web component wrappers.",
+  "version": "1.0.0",
+  "description": "Thermal type and heat fields for the web. A tiny WebGL effect for titles, logos and backgrounds: 8 patterns, 7 palettes, React and web component wrappers.",
   "keywords": [
     "webgl",
     "shader",
     "heatmap",
     "thermal",
+    "heat",
     "gradient",
     "text effect",
+    "hero",
+    "background",
+    "flames",
     "react",
     "web component"
   ],
   "license": "MIT",
+  "author": "quanhoangindex",
+  "homepage": "https://quanhoangindex.github.io/thermal-wave/",
+  "bugs": {
+    "url": "https://github.com/quanhoangindex/thermal-wave/issues"
+  },
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://buymeacoffee.com/quanhoang"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/quanhoangindex/thermal-wave.git"
   },
-  "homepage": "https://github.com/quanhoangindex/thermal-wave#readme",
   "type": "module",
   "sideEffects": [
     "./dist/element.js"
@@ -40,8 +52,14 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsup && node scripts/use-client.mjs",
@@ -49,7 +67,8 @@
     "size": "node scripts/size.mjs",
     "check": "npm run typecheck && npm run build && npm run size",
     "prepare": "npm run build",
-    "build:site": "vite build"
+    "build:site": "vite build",
+    "prepublishOnly": "npm run check"
   },
   "peerDependencies": {
     "react": ">=17"
@@ -60,6 +79,13 @@
     }
   },
   "devDependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/climate-crisis": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/rubik-mono-one": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@fontsource/syne": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^18.3.12",
     "react": "^18.3.1",
