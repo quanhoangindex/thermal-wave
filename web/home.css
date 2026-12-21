@@ -291,11 +291,23 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 
 /* closing: the field burns up from the bottom */
 #coffee .coffee-copy, #coffee h2, #coffee p { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 24px rgba(0, 0, 0, .55) }
-.coffee { min-height: 100svh; align-items: center; padding-block: 120px }
-.coffee-copy { display: grid; gap: 22px; grid-column: 1 / 7 }
-.coffee-title { font-size: clamp(64px, 9vw, 144px) }
-.coffee .lead { max-width: 20em; text-shadow: 0 1px 24px rgba(0, 0, 0, .35) }
-@media (max-width: 900px) { .coffee { align-items: end; padding-top: 50svh } .coffee-copy { grid-column: 1 / -1 } }
+/* no rounded top for the closing: it reads as one full field of fire */
+main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) }
+.coffee { display: grid; place-items: center; min-height: 100svh; padding: 120px var(--gutter) 34svh }
+.coffee-copy { display: grid; justify-items: center; gap: 20px; max-width: 46rem; text-align: center }
+.coffee-title { font-size: clamp(64px, 9vw, 144px); margin: 0 }
+.coffee .lead { max-width: 34em; margin: 0; text-wrap: pretty }
+.coffee .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px }
+.btn.lg { min-height: 54px; padding: 6px 20px 6px 18px; font-size: 19px }
+.btn.lg[data-arrow] { padding-right: 64px }
+.btn.lg .tile { right: 5px; top: 5px; bottom: 5px; width: 44px }
+#coffeeBtn { box-shadow: 0 0 0 0 rgba(255, 179, 71, .55); animation: ember 2.6s var(--ease) infinite }
+#coffeeBtn:hover { animation: none }
+@keyframes ember { 0%, 60%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0) } 20% { box-shadow: 0 0 0 10px rgba(255, 179, 71, .22), 0 10px 40px -6px rgba(255, 106, 31, .8) } }
+.coffee-thanks { margin: 6px 0 0; font-size: 15px; opacity: .9 }
+.coffee-thanks .sig { display: block; margin-top: 10px; font: 400 14px/1 var(--mono) }
+.coffee-thanks .sig::before { content: '— ' }
+@media (max-width: 900px) { .coffee { padding-bottom: 30svh } .btn.lg { font-size: 17px } }
 
 /* footer */
 .foot { padding-block: 64px 24px; row-gap: 48px }
@@ -316,3 +328,4 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
   .pk-panel { display: flex }
 }
 [data-theme=heat] .btn.ghost { background: rgba(10, 6, 5, .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) }
+#coffee .btn { text-shadow: none }
