@@ -305,11 +305,13 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 #coffee .coffee-copy, #coffee h2, #coffee p { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 24px rgba(0, 0, 0, .55) }
 /* no rounded top for the closing: it reads as one full field of fire */
 main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) }
-.coffee { display: grid; place-items: center; min-height: 100svh; padding: 120px var(--gutter) 34svh }
-.coffee-copy { display: grid; justify-items: center; gap: 20px; max-width: 46rem; text-align: center }
-.coffee-title { font-size: clamp(64px, 9vw, 144px); margin: 0 }
-.coffee .lead { max-width: 34em; margin: 0; text-wrap: pretty }
-.coffee .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px }
+/* Figma "Warm me up" (1:1021): the title starts 12.2% in, the note 46.1% in and 620px wide, both ~22% down the screen */
+.coffee { align-content: start; min-height: 100svh; padding-top: clamp(110px, 22svh, 200px); padding-bottom: 40svh; row-gap: 20px;
+  grid-template-columns: 12.2% minmax(0, 33.9%) minmax(0, 620px) minmax(0, 1fr); column-gap: 0; padding-inline: 0 }
+.coffee-title { grid-column: 2; margin: 0; font: 700 24px/1.1 var(--sans); letter-spacing: -.012em; color: var(--on-ink) }
+.coffee-copy { grid-column: 3; max-width: 620px; display: grid; justify-items: start; gap: 20px }
+.coffee-copy p { margin: 0; font: 500 22px/1.25 var(--sans); letter-spacing: -.012em; color: var(--on-ink); text-wrap: pretty }
+.coffee .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px }
 .btn.lg { min-height: 54px; padding: 6px 20px 6px 18px; font-size: 19px; --pill: 27px }
 .btn.lg[data-arrow] { padding-right: 64px }
 .btn.lg .tile { right: 5px; top: 5px; bottom: 5px; width: 44px }
@@ -318,7 +320,7 @@ main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) 
 #coffeeBtn::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; animation: ember 2.6s var(--ease) infinite; transition: opacity var(--t) var(--ease) }
 #coffeeBtn:hover::after, #coffeeBtn:focus-visible::after { opacity: 0 }
 @keyframes ember { 0%, 60%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0) } 20% { box-shadow: 0 0 0 10px rgba(255, 179, 71, .22), 0 10px 40px -6px rgba(255, 106, 31, .8) } }
-@media (max-width: 900px) { .coffee { padding-bottom: 30svh } .btn.lg { font-size: 17px } }
+@media (max-width: 900px) { .coffee { padding-bottom: 36svh } .coffee { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter) } .coffee-title, .coffee-copy { grid-column: 1 } .coffee-copy p { font-size: 19px } .btn.lg { font-size: 17px } }
 
 /* footer */
 .foot { padding-block: 64px 24px; row-gap: 48px }
