@@ -391,3 +391,32 @@ scrollFill();
 onScroll();
 
 showPreset('stage');
+
+// ---------- the coffee nudge: one small, polite card in the bottom right.
+// It waits until someone has really looked around (past the presets, or 40 seconds in), never shows while the
+// coffee section is on screen, and once closed or clicked it stays away for two weeks.
+(() => {
+  const KEY = 'tw-nudge', WAIT = 14 * 864e5;
+  try { if (Date.now() - Number(localStorage.getItem(KEY) ?? 0) < WAIT) return; } catch { /* storage blocked: still fine to show once */ }
+  const card = document.createElement('aside');
+  card.className = 'nudge-card'; card.setAttribute('aria-label', 'Support thermal-wave');
+  card.innerHTML = `<span class="nc-ember" aria-hidden="true"><svg viewBox="0 0 24 24"><g><ellipse cx="8.5" cy="9.5" rx="1.6" ry="2" fill="currentColor"/><ellipse cx="15.5" cy="9.5" rx="1.6" ry="2" fill="currentColor"/></g><path d="M7 14.5c2.8 3.2 7.2 3.2 10 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <p><b>Enjoying the heat?</b><span>A coffee keeps thermal-wave free and warm.</span></p>
+    <a class="btn sm light" data-arrow target="_blank" rel="noopener" href="${SITE.coffee}"><span class="txt">Buy me a coffee</span></a>
+    <button class="nc-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+  document.body.append(card);
+  arrowTiles(card);
+  let done = false, ready = false;
+  const coffee = $('coffee'), presetsSec = $('presets');
+  const remember = () => { done = true; card.classList.remove('on'); try { localStorage.setItem(KEY, String(Date.now())); } catch { /* ignore */ } };
+  card.querySelector('.nc-x')!.addEventListener('click', remember);
+  card.querySelector('a')!.addEventListener('click', remember);
+  const check = () => {
+    if (done) return;
+    if (!ready && presetsSec.getBoundingClientRect().bottom < innerHeight * 0.6) ready = true;
+    const r = coffee.getBoundingClientRect();
+    card.classList.toggle('on', ready && !(r.top < innerHeight && r.bottom > 0));
+  };
+  setTimeout(() => { ready = true; check(); }, 40000);
+  addEventListener('scroll', () => requestAnimationFrame(check), { passive: true });
+})();
