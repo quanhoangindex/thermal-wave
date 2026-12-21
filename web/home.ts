@@ -15,9 +15,12 @@ let heroText = 'THERMAL\nWAVE';
 // the title sits in the content columns, right of the rail, like a display headline
 const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } : { x: 0.665, y: 0.42, width: 0.6, height: 0.6 });
 const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
+// the hero's look; clicking the heat swaps it for another preset and, sometimes, another pattern
+let heroPreset: PresetName = 'stage', heroPattern: Pattern = 'flow';
+const heroLook = (): ThermalWaveOptions => ({ ...presets[heroPreset], palette: presets[heroPreset].palette, pattern: heroPattern });
 const MODES: Record<string, () => ThermalWaveOptions> = {
   field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35 }),
-  title: () => ({ text: heroText, image: null, palette: 'stage', warp: 1.3, variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, fit: heroFit(), pattern: 'flow', speed: 0.35 }),
+  title: () => ({ text: heroText, image: null, warp: 1.3, fit: heroFit(), speed: 0.35, ...heroLook() }),
   // closing: real fire, licking up from the bottom of the section with sparks rising
   fire: () => ({ text: '', image: null, palette: ['#0a0605', '#3b0d07', '#a8160d', '#ff4a1c', '#ffb347', '#fff4cf'], warp: 1.2, backgroundHeat: 0.72, pattern: 'flames', speed: 1 }),
 };
@@ -92,6 +95,19 @@ $('try').addEventListener('input', e => {
   clearTimeout(tt);
   tt = window.setTimeout(() => { heroText = v || 'THERMAL\nWAVE'; if (mode === 'title') bg.set({ text: heroText }); }, 180);
 });
+
+// hero: click the heat (anywhere that isn't a control or the copy) to reheat it in another look.
+// Half the time it keeps the haze and only changes palette; otherwise it also picks a wave pattern.
+const HERO_PATTERNS: Pattern[] = ['ripple', 'rings', 'swirl', 'contour', 'bands', 'interference'];
+const pickOther = <T,>(list: T[], not: T) => { const pool = list.filter(v => v !== not); return pool[Math.floor(Math.random() * pool.length)]; };
+const reheat = () => {
+  heroPreset = pickOther(Object.keys(presets) as PresetName[], heroPreset);
+  heroPattern = Math.random() < 0.5 ? 'flow' : pickOther(HERO_PATTERNS, heroPattern);
+  $('lookName').textContent = `${heroPreset[0].toUpperCase() + heroPreset.slice(1)} · ${heroPattern}`;
+  if (mode === 'title') bg.set({ ...heroLook(), seed: Math.random() * 100 });
+};
+$('hero').addEventListener('click', e => { if (!(e.target as HTMLElement).closest('a, button, input, label, .lead')) reheat(); });
+$('reheat').addEventListener('click', reheat);
 
 // ---------- cards. Every heatable surface is an .art: a blurred still of its palette and a soft ghost of its
 // words at rest; on hover the one live canvas moves in and heats it.
