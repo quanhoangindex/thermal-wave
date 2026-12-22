@@ -240,7 +240,6 @@ const PH = {
 };
 const img = (id: string, w: number, h: number, cls = 'cover', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
 const av = (id: string) => img(id, 96, 96, 'av');
-const panel = (head: string, meta: string, body: string, cls = '') => `<div class="fp ${cls}"><div class="fp-h"><span>${head}</span><span>${meta}</span></div><div class="fp-b">${body}</div></div>`;
 
 // the reels: one look each, so the loop doubles as a tour of what the effect can do
 const REELS: { live: ThermalWaveOptions; who: string; av: string; cap: string; likes: string; com: string; audio: string }[] = [
@@ -278,17 +277,12 @@ const reel = (r: typeof REELS[number]) => `<figure class="reel">
   <figcaption>${String(r.live.preset).toUpperCase()} · ${String(r.live.pattern).toUpperCase()}</figcaption>
 </figure>`;
 
-// the stage: a full-bleed venue photo, the effect on the screen above the crowd, and the set list in a corner
+// the stage: a full-bleed venue photo with the effect on the screen above the crowd
 const STAGE = `<article class="arc-item stage-slide" data-name="Stages">
   <div class="venue">${img(PH.crowdGold, 1400, 800, 'cover', 'Festival crowd in front of a stage')}
     <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
     ${img(PH.crowdGold, 1400, 800, 'cover crowd-front')}</div>
   <header class="ss-head"><span class="uc-tag"><i class="rec"></i>STAGE · LIVE</span><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p></header>
-  ${panel('Set list', '<i class="ok"></i>Warehouse 9', [
-    ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
-    ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
-    ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
-  ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}
 </article>`;
 // five on the curve: two reels, the stage in the middle, two reels
 const PICK = [3, 1, -1, 4, 0];
