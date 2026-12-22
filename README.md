@@ -1,5 +1,7 @@
 # thermal-wave
 
+<a href="https://quanhoangindex.github.io/thermal-wave/"><img src="https://raw.githubusercontent.com/quanhoangindex/thermal-wave/main/web/public/readme/hero.webp" width="800" alt="The words THERMAL WAVE melting into an orange and black heat map"></a>
+
 Thermal type and heat fields for the web. Type a title or drop in a logo, and it melts into a soft, warped heat map, like a thermal camera or a stage visual.
 
 **[Website and playground](https://quanhoangindex.github.io/thermal-wave/)**
@@ -120,6 +122,13 @@ npm run build:site   # the website into site/, as GitHub Pages serves it
 ```
 
 The site deploys to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`). Settings live in `web/config.ts`, including the Buy Me a Coffee link.
+
+### Releasing
+
+Releases publish to npm from GitHub with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to keep.
+
+1. **First version only:** `npm login`, then `npm publish` from your own machine. Then on npmjs.com open the package's **Settings → Trusted publisher → GitHub Actions** and enter `quanhoangindex`, `thermal-wave` and `publish.yml`.
+2. **Every later version:** bump it with `npm version minor` (or `patch`), push with `git push --follow-tags`, then publish a GitHub release for that tag. The **Publish to npm** workflow checks that the tag matches `package.json`, runs the checks and publishes.
 
 ## Support
 

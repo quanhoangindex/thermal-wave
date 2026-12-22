@@ -1,12 +1,17 @@
-# Publishes the package to npm when you publish a GitHub release (tag it v1.0.0, v1.1.0, ...).
-# One-time setup: create an npm "Automation" access token and add it as the repo secret NPM_TOKEN.
+# Publishes the package to npm when you publish a GitHub release (tag it v1.1.0, v1.2.0, ...).
+#
+# It uses npm trusted publishing: GitHub proves to npm which repo and workflow is publishing, so there is no
+# npm token to create, store or rotate. One-time setup, after the first version is on npm:
+#   npmjs.com → thermal-wave → Settings → Trusted publisher → GitHub Actions
+#   owner: quanhoangindex · repository: thermal-wave · workflow filename: publish.yml
+# The very first version (1.0.0) has to be published once by hand: npm login, then npm publish.
 name: Publish to npm
 on:
   release:
     types: [published]
 permissions:
   contents: read
-  id-token: write   # lets npm show a verified "built on GitHub" provenance badge
+  id-token: write   # lets the job prove who it is to npm, and adds the "built on GitHub" provenance badge
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -14,9 +19,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      # trusted publishing needs npm 11.5.1 or later
+      - run: npm install -g npm@latest
       - run: npm ci
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # the release tag must match package.json, so a typo can't publish the wrong version
+      - run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$ver" ]; then echo "Release tag v$tag does not match package.json version $ver"; exit 1; fi
+      # prepublishOnly runs the build, type check and size budgets first
+      - run: npm publish --access public
