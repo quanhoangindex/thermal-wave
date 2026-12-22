@@ -42,6 +42,7 @@ const fx = thermalWave(document.querySelector('canvas'), {
 fx.set({ text: 'FEVER' }); // change anything live
 fx.replay();               // play the melt-in again
 fx.snapshot(1920);         // a PNG of the current frame, as a data URL
+fx.frameAt(2.5, 1, 1920, 1080); // draw one exact moment (seconds, reveal 0 to 1, size) for frame-by-frame video
 fx.destroy();              // stop and free the GPU
 ```
 

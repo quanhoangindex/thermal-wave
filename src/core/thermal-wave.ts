@@ -68,6 +68,12 @@ export interface ThermalWave {
   destroy(): void;
   /** A PNG of the current frame, as a data URL. Pass a width for a sharper export. */
   snapshot(width?: number): string;
+  /**
+   * Draw one exact moment, for rendering video frame by frame: `seconds` of effect time (scaled by speed),
+   * `reveal` from 0 to 1, and optionally the size in pixels. The cursor plays no part. Read the canvas
+   * (drawImage, VideoFrame) in the same task. Returns the canvas.
+   */
+  frameAt(seconds: number, reveal?: number, width?: number, height?: number): HTMLCanvasElement;
   /** The options currently in effect. */
   readonly options: Readonly<Resolved>;
 }
@@ -122,7 +128,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false, alpha: false });
   if (!gl) {
     // No WebGL: the palette gradient stays as a still poster, and the API still works.
-    return { set(o) { opts = resolve(opts, o); poster(); }, replay() {}, destroy() {}, snapshot() { return ''; }, get options() { return opts; } };
+    return { set(o) { opts = resolve(opts, o); poster(); }, replay() {}, destroy() {}, snapshot() { return ''; }, frameAt() { return canvas; }, get options() { return opts; } };
   }
 
   // ---- GPU resources (rebuilt after a lost context)
@@ -227,8 +233,8 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     clock += dt * (reduced() ? 0 : opts.speed);
     draw(now);
   };
-  const draw = (now: number) => {
-    const still = reduced();
+  const draw = (now: number, at?: number) => {
+    const still = reduced(), fixed = at !== undefined;
     mouse = [mouse[0] + (target[0] - mouse[0]) * 0.08, mouse[1] + (target[1] - mouse[1]) * 0.08];
     warm += ((now - lastMove < 1800 ? 1 : 0) - warm) * 0.04;
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
@@ -236,10 +242,10 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.uniform1f(U.uTime, clock + 3);
     gl.uniform1f(U.uWarp, opts.warp); gl.uniform1f(U.uScale, opts.scale); gl.uniform1f(U.uMelt, opts.melt);
     gl.uniform1f(U.uTextHeat, opts.textHeat); gl.uniform1f(U.uHalo, opts.halo); gl.uniform1f(U.uGrain, opts.grain);
-    gl.uniform1f(U.uReveal, still || !opts.reveal ? 1 : Math.min(1, (now - revealStart) / 2200));
+    gl.uniform1f(U.uReveal, fixed ? at : still || !opts.reveal ? 1 : Math.min(1, (now - revealStart) / 2200));
     gl.uniform1f(U.uBg, opts.backgroundHeat); gl.uniform1f(U.uSeed, opts.seed);
     gl.uniform1f(U.uOutline, opts.variant === 'outline' ? 1 : 0);
-    gl.uniform1f(U.uMouseAmt, still ? 0 : warm * opts.cursorHeat);
+    gl.uniform1f(U.uMouseAmt, still || fixed ? 0 : warm * opts.cursorHeat);
     const og = opts.origin ?? originOf(opts.pattern);
     gl.uniform1f(U.uPattern, Math.max(0, PATTERNS.indexOf(opts.pattern)));
     gl.uniform2f(U.uOrigin, og.x, 1 - og.y);
@@ -268,6 +274,14 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
       const url = canvas.toDataURL('image/png');   // read in the same task as the draw, so the buffer is still there
       if (canvas.width !== pw) { canvas.width = pw; canvas.height = ph; gl.viewport(0, 0, pw, ph); }
       return url;
+    },
+    frameAt(seconds, reveal = 1, width, height) {
+      if (width && height && (canvas.width !== width || canvas.height !== height)) { canvas.width = width; canvas.height = height; gl.viewport(0, 0, width, height); }
+      const keep = clock;
+      clock = seconds * opts.speed;
+      draw(performance.now(), Math.min(1, Math.max(0, reveal)));
+      clock = keep;
+      return canvas;
     },
     replay() { revealStart = performance.now(); },
     destroy() {

@@ -1,6 +1,7 @@
 import '@fontsource/climate-crisis/latin-400.css';
 import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Variant, type Pattern } from '../src';
 import { SITE } from './config';
+import { canExportVideo, exportVideo, videoSize, type VideoSettings } from './video';
 import { heatButtons, arrowTiles, toast, copyText, setLabel } from './motion';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -296,6 +297,48 @@ const exportPng = (w: number) => {
 };
 $('png1').addEventListener('click', () => exportPng(1920));
 $('png2').addEventListener('click', () => exportPng(3840));
+// video: settings live outside the undo history; the look is whatever is on screen
+const V = { k: 1 as 1 | 2, seconds: 10, fps: 30, mode: 'loop' as VideoSettings['mode'] };
+let rendering: AbortController | null = null;
+const vSync = () => {
+  press('#vSize button', b => +b.dataset.v! === V.k); press('#vLen button', b => +b.dataset.v! === V.seconds);
+  press('#vFps button', b => +b.dataset.v! === V.fps); press('#vMode button', b => b.dataset.v === V.mode);
+  const { width, height } = videoSize(S.format, V.k);
+  $('vInfo').textContent = canExportVideo()
+    ? `${width} × ${height}, H.264 MP4, from the Format in Field. Drawn frame by frame, so it is smooth on any machine; ${V.k === 2 || V.fps === 60 ? 'bigger settings take a while.' : 'it takes a few seconds.'}`
+    : 'This browser cannot encode video. Try a recent Chrome, Edge or Safari.';
+  $<HTMLButtonElement>('vGo').disabled = !canExportVideo() || !!rendering;
+};
+const vPick = (id: string, on: (v: string) => void) => $(id).addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b || rendering) return; on(b.dataset.v!); vSync();
+});
+vPick('vSize', v => (V.k = +v as 1 | 2)); vPick('vLen', v => (V.seconds = +v)); vPick('vFps', v => (V.fps = +v)); vPick('vMode', v => (V.mode = v as VideoSettings['mode']));
+$('vGo').addEventListener('click', async () => {
+  if (rendering) return;
+  const size = videoSize(S.format, V.k), ac = new AbortController();
+  rendering = ac; vSync();
+  $('vProg').hidden = false; $('vBar').style.width = '0%';
+  const label = `${size.width} × ${size.height}`;
+  try {
+    const blob = await exportVideo({ ...effectOptions(), fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.6 } }, { ...size, seconds: V.seconds, fps: V.fps, mode: V.mode },
+      p => { $('vBar').style.width = `${(p * 100).toFixed(1)}%`; $('vStat').textContent = `Rendering ${Math.round(p * 100)}% · ${label}`; }, ac.signal);
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: `thermal-wave-${(S.text || 'logo').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 24)}-${V.k === 2 ? '4k' : '1080p'}.mp4` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    toast(`MP4 saved, ${(blob.size / 1e6).toFixed(1)} MB`);
+    if (!nudged) { nudged = true; setTimeout(() => ($('nudge').hidden = false), 900); }
+  } catch (err) {
+    toast((err as Error).name === 'AbortError' ? 'Export cancelled' : (err as Error).message === 'unsupported' ? 'This browser cannot encode that size. Try 1080p.' : 'Video export failed');
+    if ((err as Error).name !== 'AbortError') console.error(err);
+  } finally {
+    rendering = null; $('vProg').hidden = true; vSync();
+  }
+});
+$('vCancel').addEventListener('click', () => rendering?.abort());
+$('format').addEventListener('click', vSync);
+vSync();
+
 $('share').addEventListener('click', e => {
   const url = `${location.origin}${location.pathname}#s=${encode(S)}`;
   history.replaceState(null, '', url);
