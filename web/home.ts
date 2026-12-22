@@ -305,7 +305,7 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
   const root = $('uses-cards'), track = root.querySelector<HTMLElement>('.arc-track')!;
   const items = [...track.querySelectorAll<HTMLElement>('.arc-item')], dots = [...root.querySelectorAll<HTMLElement>('.arc-dots i')];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const GAP = () => (innerWidth < 700 ? 18 : 34);
+  const GAP = () => (innerWidth < 700 ? 8 : 34);
   let c: number[] = [], L = 1, s = 0, target = 0, vel = 0, dragging = false, moved = 0, hover = false, seen = false, idleAt = 0;
   const wrapC = (d: number) => ((d % L) + L * 1.5) % L - L / 2;
   const measure = () => {
@@ -313,7 +313,7 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
     let x = 0; c = w.map(wi => { const m = x + wi / 2; x += wi + g; return m; }); L = x;
     const mid = items.findIndex(el => el.classList.contains('stage-slide'));
     if (!arcCenter.el) s = target = c[mid];
-    track.style.height = `${Math.max(...items.map(el => el.offsetHeight)) + (innerWidth < 700 ? 70 : 120)}px`;
+    track.style.height = `${Math.max(...items.map(el => el.offsetHeight)) + (innerWidth < 700 || innerHeight < 500 ? 48 : 120)}px`;
   };
   const nearest = (at: number) => c.reduce((bi, ci, i) => Math.abs(wrapC(ci - at)) < Math.abs(wrapC(c[bi] - at)) ? i : bi, 0);
   const go = (i: number) => { target = s + wrapC(c[(i + c.length) % c.length] - s); idleAt = performance.now(); };
@@ -334,9 +334,10 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
     if (arcCenter.el !== items[ci]) { arcCenter.el = items[ci]; root.dispatchEvent(new Event('arc:center')); }
   };
   // drag with a finger or the mouse; a short flick carries on to the next item
-  let x0 = 0, s0 = 0, lastX = 0, lastT = 0;
+  let x0 = 0, s0 = 0, lastX = 0, lastT = 0, downOn: HTMLElement | null = null;
   track.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    downOn = (e.target as HTMLElement).closest<HTMLElement>('.arc-item');
     dragging = true; moved = 0; x0 = lastX = e.clientX; s0 = s; lastT = e.timeStamp; vel = 0;
     track.setPointerCapture(e.pointerId); track.classList.add('drag');
   });
@@ -347,18 +348,24 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
     moved = Math.max(moved, Math.abs(e.clientX - x0));
     s = target = s0 - (e.clientX - x0);
   });
-  const release = () => {
+  // a tap (no real movement) on a side item brings it to the middle; pointer capture means the click itself lands
+  // on the track, so the item is remembered from the moment the finger went down
+  const tapAt = (x: number, y: number) => {
+    const under = document.elementsFromPoint(x, y).map(el => el.closest<HTMLElement>('.arc-item')).find(Boolean) ?? downOn;
+    if (under && !under.classList.contains('center')) return go(items.indexOf(under));
+    const mid = items.find(el => el.classList.contains('center'))!.getBoundingClientRect();
+    if (x < mid.left) go(nearest(target) - 1); else if (x > mid.right) go(nearest(target) + 1);
+  };
+  const release = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false; track.classList.remove('drag');
-    go(nearest(s + vel * 260)); idleAt = performance.now();
+    if (moved <= 6 && e.type === 'pointerup') tapAt(e.clientX, e.clientY);
+    else go(nearest(s + vel * 260));
+    downOn = null; idleAt = performance.now();
   };
   track.addEventListener('pointerup', release); track.addEventListener('pointercancel', release);
-  // a click (not a drag) on a side item brings it to the middle
-  track.addEventListener('click', e => {
-    if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
-    const it = (e.target as HTMLElement).closest<HTMLElement>('.arc-item');
-    if (it && !it.classList.contains('center')) go(items.indexOf(it));
-  }, true);
+  // after a drag, swallow the click so nothing inside reacts
+  track.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
   // a trackpad's sideways scroll moves it too, then it settles
   let wt = 0;
   track.addEventListener('wheel', e => {

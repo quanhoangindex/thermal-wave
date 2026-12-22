@@ -263,12 +263,20 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 @media (max-width: 700px) {
   .reel { --w: 190px }
   .arc-item { top: 4px }
-  .stage-slide { width: 78vw; height: 340px; border-radius: 22px }
-  .stage-slide .stagescreen { left: 14%; top: 34%; width: 72% }
+  .stage-slide { width: 64vw; height: calc(190px * 874 / 402); border-radius: 22px }
+  .stage-slide .stagescreen { left: 8%; top: 34%; width: 84% }
   .ss-head { left: 18px; top: 18px; right: 18px; max-width: none }
   .ss-head h3 { font-size: 22px } .ss-head p { display: none }
   .stage-slide .sg-list { display: none }
   .stage-slide .stagescreen { top: 30% }
+}
+/* phones on their side: short screens, so everything on the curve gets smaller to fit the height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .reel { --w: 140px; gap: 8px }
+  .stage-slide { width: min(560px, 62vw); height: calc(140px * 874 / 402); border-radius: 18px }
+  .ss-head { left: 16px; top: 14px } .ss-head h3 { font-size: 20px } .ss-head p { display: none }
+  .stage-slide .sg-list { display: none }
+  .stage-slide .stagescreen { left: 22%; top: 24%; width: 56% }
 }
 
 /* install */
@@ -368,8 +376,8 @@ main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) 
   .tabs button { min-height: 40px }
   #copySnippet, .pk-win .btn.sm { min-height: 40px }
 }
-@media (max-width: 600px) {
-  .nudge-card { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; padding: 10px 10px 10px 12px }
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  .nudge-card { width: min(460px, calc(100vw - 24px)); grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; padding: 10px 10px 10px 12px }
   .nudge-card p span { display: none }
   .nudge-card p b { font-size: 14px }
   .nudge-card .btn { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap }
