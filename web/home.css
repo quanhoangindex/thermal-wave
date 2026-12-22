@@ -162,31 +162,39 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .art .poster { z-index: 0 } .art > canvas, .art .ghost { z-index: 1 }
 .art > :not(.poster):not(.ghost):not(canvas) { z-index: 2 }
 
-/* ---- use cases: one slow loop of a hero card, a stage card and a run of reels on iPhones, each reel a different look.
-   It pauses under the pointer, so whatever you hover holds still while it heats */
+/* ---- use cases: five items on a curve. The stage is a wide slide in the middle, two reels fan out on each side,
+   and the whole set rolls along the arc when you drag, swipe or scroll sideways */
 #uses { overflow-x: clip }
-.ucm { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow-x: auto; overflow-y: hidden; padding: 8px 0 12px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) }
-.ucm::-webkit-scrollbar { display: none }
-.uct { display: flex; width: max-content }
-.on-touch { display: none }
-@media (hover: none) { .on-hover { display: none } .on-touch { display: inline } }
-.ucs { display: flex; align-items: center; gap: 24px; padding-right: 24px }
-@media (prefers-reduced-motion: reduce) { .ucm { -webkit-mask-image: none; mask-image: none } }
-
-.uc { position: relative; flex: none; display: flex; flex-direction: column; height: 560px; padding: 28px 28px 0; border-radius: 28px; overflow: hidden; background: #181716; color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 0 30px 60px -30px rgba(0, 0, 0, .6) }
-.uc.uc-hero { width: 480px } .uc.uc-stage { width: 860px }
-.uc-head { position: relative; padding-right: 96px }
-.uc-head h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -.005em }
-.uc-head p { margin: 10px 0 0; max-width: 278px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .75); text-wrap: pretty }
-.uc-tag { position: absolute; top: 2px; right: 0; font: 500 11px/16px var(--mono); letter-spacing: .02em; color: rgba(255, 255, 255, .5) }
-.uc-scene { position: relative; flex: 1; margin: 0 -28px; transition: transform .7s var(--ease) }
-.uc:hover .uc-scene { transform: translateY(-4px) }
-.ucm img.cover { display: block; width: 100%; height: 100%; object-fit: cover; background: #23201e }
-.ucm img.av { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #2b2927; flex: none }
-.ucm svg { width: 1em; height: 1em; display: block }
+.arc { position: relative; width: 100vw; margin-left: calc(50% - 50vw); outline: none; user-select: none; -webkit-user-select: none }
+.arc-track { position: relative; touch-action: pan-y; cursor: grab }
+.arc-track.drag { cursor: grabbing }
+.arc-item { position: absolute; left: 50%; top: 8px; transform-origin: 50% 120%; will-change: transform; -webkit-user-drag: none }
+.arc-item img { -webkit-user-drag: none; pointer-events: none }
+.arc-track:not(.drag) .arc-item:not(.center) { cursor: pointer }
+.arc-nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 4px }
+.arc-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(236, 235, 230, .22); background: rgba(14, 12, 11, .35); color: var(--on-ink, #eceae6); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .3s, border-color .3s }
+.arc-btn:hover { background: rgba(236, 235, 230, .12); border-color: rgba(236, 235, 230, .5) }
+.arc-btn svg { width: 18px; height: 18px }
+.arc-dots { display: flex; gap: 8px } .arc-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(236, 235, 230, .3); transition: width .4s var(--ease), background .4s }
+.arc-dots i.on { width: 22px; background: var(--hot) }
+.arc:focus-visible .arc-dots { outline: 2px solid var(--hot); outline-offset: 6px; border-radius: 4px }
+.arc img.cover { display: block; width: 100%; height: 100%; object-fit: cover; background: #23201e }
+.arc img.av { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #2b2927; flex: none }
+.arc svg { display: block }
+.arc .rl-ui svg, .arc .fp svg { width: 1em; height: 1em }
 .art.fill { position: absolute; inset: 0 }
+.uc-tag { font: 500 11px/16px var(--mono); letter-spacing: .04em; color: rgba(255, 255, 255, .7) }
+
+/* the stage slide: the venue fills it edge to edge */
+.stage-slide { width: min(980px, 66vw); height: calc(250px * 874 / 402); border-radius: 28px; overflow: hidden; background: #120a06; color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 50px 90px -40px rgba(0, 0, 0, .85) }
+.stage-slide .venue { position: absolute; inset: 0 }
+.stage-slide .stagescreen { left: 26%; top: 15%; width: 48% }
+.ss-head { position: absolute; left: 28px; top: 26px; max-width: 300px; z-index: 2; text-shadow: 0 1px 10px rgba(0, 0, 0, .5) }
+.ss-head h3 { margin: 8px 0 0; font: 600 28px/1.1 var(--sans); letter-spacing: -.01em }
+.ss-head p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .82) }
+.stage-slide .sg-list { right: 22px; bottom: 22px; width: 300px; z-index: 2; background: rgba(24, 23, 22, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+.stage-slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(115deg, rgba(0, 0, 0, .55), transparent 40%) }
 
 /* fragments: a panel (header row + body), a chip */
 .fp { position: absolute; background: #201f1d; border: .8px solid #2b2927; border-radius: 16px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .03)) drop-shadow(0 12px 16px rgba(0, 0, 0, .12)) }
@@ -198,18 +206,6 @@ i.ok { width: 6px; height: 6px; border-radius: 50%; background: #00bc7d; display
 i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e3341b); display: inline-block; margin-right: 6px; vertical-align: 1px; animation: rec 1.2s steps(2) infinite }
 .dots { display: inline-flex; gap: 4px } .dots b { width: 7px; height: 7px; border-radius: 50%; background: #3a3734 }
 
-/* heroes: a browser window with the heated hero, bleeding off the bottom right */
-.hs-win { left: 28px; right: -40px; top: 44px; bottom: -40px }
-.hs-win .fp-h { padding-right: 56px }
-.hs-win .fp-b { height: calc(100% - 34px); padding-bottom: 0 }
-.hs-art { position: relative; height: 100%; border-radius: 10px 10px 0 0 }
-.hs-cta { position: absolute; left: 14px; bottom: 54px; padding: 7px 12px; border-radius: 99px; background: #fff; color: #111; font-size: 12px; font-weight: 600; pointer-events: none }
-.hs-chip { right: 24px; top: 18px }
-
-/* stages (wide): the venue screen on the left, the set list on the right */
-.sg-screen { left: 28px; top: 40px; width: 52%; bottom: -24px; overflow: hidden }
-.sg-screen .venue { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; border-radius: 0 }
-.sg-list { right: 28px; top: 70px; width: calc(48% - 72px) }
 .sg-list .row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.1fr) 36px; gap: 10px; align-items: center; margin: 0; padding: 8px 0; border-top: .8px solid #2b2927; font: 400 11.5px/18px var(--mono); color: #9e9e9e }
 .sg-list .row:first-child { border-top: 0 }
 .sg-list .row b { font-weight: 400; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -223,7 +219,7 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .venue > img.crowd-front { position: absolute; inset: 0; filter: brightness(.55) saturate(1.1); -webkit-mask-image: linear-gradient(to top, #000 28%, transparent 42%); mask-image: linear-gradient(to top, #000 28%, transparent 42%); pointer-events: none }
 
 /* the phone: an iPhone 16 Pro drawn in CSS at its real proportions (402 × 874 screen, about 48pt corners) */
-.reel { flex: none; margin: 0; display: grid; justify-items: center; gap: 14px; --w: 262px; cursor: pointer }
+.reel { margin: 0; display: grid; justify-items: center; gap: 14px; --w: 250px }
 .reel figcaption { font: 500 11px/1 var(--mono); letter-spacing: .06em; color: rgba(236, 235, 230, .5); transition: color .4s }
 .reel:hover figcaption { color: var(--hot) }
 .iph { position: relative; width: var(--w); height: calc(var(--w) * 874 / 402); padding: calc(var(--w) * .028); border-radius: calc(var(--w) * .148); background: #050505;
@@ -244,7 +240,7 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .rl-ui { position: absolute; inset: 0; z-index: 3; color: #fff; font-size: 4.3cqw; line-height: 1.3; pointer-events: none;
   background: linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 18%, transparent 62%, rgba(0, 0, 0, .55)) }
 .rl-status { display: flex; justify-content: space-between; align-items: center; padding: 4.6cqw 8cqw 0 10cqw; font-size: 4.2cqw }
-.ucm .rl-sys { width: 17cqw; height: 3cqw }
+.arc .rl-sys { width: 17cqw; height: 3cqw }
 .rl-top { display: flex; justify-content: space-between; align-items: center; padding: 4.5cqw 5cqw 0; font-size: 6cqw; font-weight: 700 }
 .rl-top svg { width: 6.6cqw; height: 6.6cqw }
 .rl-side { position: absolute; right: 3.4cqw; bottom: 25cqw; display: grid; justify-items: center; gap: 4.4cqw; font-size: 3.3cqw; font-weight: 600 }
@@ -263,14 +259,16 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .rl-home { position: absolute; left: 50%; bottom: 2.2cqw; width: 34cqw; height: 1.3cqw; translate: -50% 0; border-radius: 1cqw; background: rgba(255, 255, 255, .9) }
 @keyframes spin { to { rotate: 360deg } }
 
+
 @media (max-width: 700px) {
-  .ucm { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent) }
-  .ucs { gap: 16px; padding-right: 16px }
-  .uc { height: 500px; padding: 24px 24px 0 } .uc-scene { margin: 0 -24px }
-  .uc.uc-hero { width: 320px } .uc.uc-stage { width: 330px }
-  .reel { --w: 224px }
-  .uc.uc-stage .sg-screen { left: 24px; right: 24px; width: auto; top: 24px; height: 190px; bottom: auto }
-  .uc.uc-stage .sg-list { left: 24px; right: 24px; width: auto; top: 232px }
+  .reel { --w: 190px }
+  .arc-item { top: 4px }
+  .stage-slide { width: 78vw; height: 340px; border-radius: 22px }
+  .stage-slide .stagescreen { left: 14%; top: 34%; width: 72% }
+  .ss-head { left: 18px; top: 18px; right: 18px; max-width: none }
+  .ss-head h3 { font-size: 22px } .ss-head p { display: none }
+  .stage-slide .sg-list { display: none }
+  .stage-slide .stagescreen { top: 30% }
 }
 
 /* install */

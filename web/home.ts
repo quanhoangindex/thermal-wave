@@ -243,6 +243,8 @@ const av = (id: string) => img(id, 96, 96, 'av');
 const panel = (head: string, meta: string, body: string, cls = '') => `<div class="fp ${cls}"><div class="fp-h"><span>${head}</span><span>${meta}</span></div><div class="fp-b">${body}</div></div>`;
 
 // the reels: one look each, so the loop doubles as a tour of what the effect can do
+const ARROW_L = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>';
+const ARROW_R = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>';
 const REELS: { live: ThermalWaveOptions; who: string; av: string; cap: string; likes: string; com: string; audio: string }[] = [
   { live: { text: 'RAVE\n03.07', preset: 'infrared', pattern: 'flow', fontFamily: 'Anton', fontWeight: 400 }, who: 'warehouse.nine', av: PH.djDuo, cap: 'Doors at 23:00. Bring your loudest friend.', likes: '18.2K', com: '412', audio: 'warehouse.nine · Original audio' },
   { live: { text: 'SONAR', preset: 'sonar', pattern: 'ripple', fontFamily: 'Unbounded', fontWeight: 900 }, who: 'low.orbit', av: PH.curls, cap: 'New single, out Friday. Listen with headphones.', likes: '9,804', com: '231', audio: 'Low Orbit · Sonar' },
@@ -278,58 +280,107 @@ const reel = (r: typeof REELS[number]) => `<figure class="reel">
   <figcaption>${String(r.live.preset).toUpperCase()} · ${String(r.live.pattern).toUpperCase()}</figcaption>
 </figure>`;
 
-const CARDS = {
-  heroes: `<article class="uc uc-hero">
-    <header class="uc-head"><h3>Heroes</h3><p>Landing pages that open warm. One canvas, a few kilobytes, live from the first frame.</p><span class="uc-tag">HERO · IRON</span></header>
-    <div class="uc-scene">
-      ${panel('<i class="dots"><b></b><b></b><b></b></i>northwind.studio', 'FW26', art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.45, width: 0.7, height: 0.55 } }, 13, `<span class="hs-cta">Shop the drop</span>`, 'hs-art'), 'hs-win')}
-      <span class="chip hs-chip"><i class="ok"></i>60 fps · 6 KB</span></div></article>`,
-  stages: `<article class="uc uc-stage">
-    <header class="uc-head"><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p><span class="uc-tag">STAGE · LIVE</span></header>
-    <div class="uc-scene">
-      <div class="fp sg-screen"><div class="fp-h"><span>main-room.screen</span><span><i class="rec"></i>On air</span></div>
-        <div class="venue">${img(PH.crowdGold, 1000, 560, 'cover', 'Festival crowd in front of a stage')}
-          <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
-          ${img(PH.crowdGold, 1000, 560, 'cover crowd-front')}</div></div>
-      ${panel('Set list', '<i class="ok"></i>Live · Warehouse 9', [
-        ['21:00', 'Opening', 'ash · flow', 'done', 'dim'],
-        ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
-        ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
-        ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
-      ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}</div></article>`,
-};
-// one loop: a hero card, four reels, the stage card, six reels. Drawn twice so the track can slide by half and repeat
-const loopSet = [CARDS.heroes, ...REELS.slice(0, 4).map(reel), CARDS.stages, ...REELS.slice(4).map(reel)].join('');
-$('uses-cards').innerHTML = `<div class="uct"><div class="ucs">${loopSet}</div><div class="ucs" aria-hidden="true">${loopSet}</div></div>`;
+// the stage: a full-bleed venue photo, the effect on the screen above the crowd, and the set list in a corner
+const STAGE = `<article class="arc-item stage-slide" data-name="Stages">
+  <div class="venue">${img(PH.crowdGold, 1400, 800, 'cover', 'Festival crowd in front of a stage')}
+    <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
+    ${img(PH.crowdGold, 1400, 800, 'cover crowd-front')}</div>
+  <header class="ss-head"><span class="uc-tag"><i class="rec"></i>STAGE · LIVE</span><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p></header>
+  ${panel('Set list', '<i class="ok"></i>Warehouse 9', [
+    ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
+    ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
+    ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
+  ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}
+</article>`;
+// five on the curve: two reels, the stage in the middle, two reels
+const PICK = [3, 1, -1, 4, 0];
+$('uses-cards').innerHTML = `<div class="arc-track">${PICK.map(i => i < 0 ? STAGE : reel(REELS[i]).replace('<figure class="reel">', `<figure class="arc-item reel" data-name="${REELS[i].who}">`)).join('')}</div>
+  <div class="arc-nav"><button class="arc-btn" type="button" data-step="-1" aria-label="Previous">${ARROW_L}</button><span class="arc-dots">${PICK.map(() => '<i></i>').join('')}</span><button class="arc-btn" type="button" data-step="1" aria-label="Next">${ARROW_R}</button></div>`;
 
-// the loop drifts on its own and is a real scroller underneath, so a phone can swipe it and a trackpad can push it.
-// It holds still under the pointer or a finger, then picks up again from wherever it was left.
+// the curve: every item sits on one long loop and is placed by its distance from the middle. Further out drops
+// lower and leans away, like cards held in a fan. Drag, swipe, scroll sideways or use the arrows: it settles on the
+// nearest item, and the one in the middle is the one that heats up.
+const arcCenter: { el: HTMLElement | null } = { el: null };
 (() => {
-  const strip = $('uses-cards'), set = strip.querySelector<HTMLElement>('.ucs')!;
+  const root = $('uses-cards'), track = root.querySelector<HTMLElement>('.arc-track')!;
+  const items = [...track.querySelectorAll<HTMLElement>('.arc-item')], dots = [...root.querySelectorAll<HTMLElement>('.arc-dots i')];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let half = 0, pos = 0, held = 0, hover = false, last = performance.now(), seen = false;
-  // start on the second copy, so the first card sits at the page's left edge and both directions can scroll
-  const measure = () => { const first = !half; half = set.offsetWidth; if (first && half) { const g = document.querySelector('#uses .pre-head')?.getBoundingClientRect().left ?? 16; pos = strip.scrollLeft = half - g; } };
-  const wrap = () => { if (half && pos >= half) pos -= half; else if (half && pos < 1) pos += half; };
-  const hold = (ms: number) => { held = Math.max(held, performance.now() + ms); };
-  strip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-  strip.addEventListener('pointerleave', () => { hover = false; });
-  for (const ev of ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown'] as const) strip.addEventListener(ev, () => hold(2200), { passive: true });
-  strip.addEventListener('scroll', () => {
-    if (performance.now() < held || hover) { pos = strip.scrollLeft; const p = pos; wrap(); if (p !== pos) strip.scrollLeft = pos; }
-  }, { passive: true });
-  new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); }).observe(strip);
-  new ResizeObserver(measure).observe(set);
+  const GAP = () => (innerWidth < 700 ? 18 : 34);
+  let c: number[] = [], L = 1, s = 0, target = 0, vel = 0, dragging = false, moved = 0, hover = false, seen = false, idleAt = 0;
+  const wrapC = (d: number) => ((d % L) + L * 1.5) % L - L / 2;
+  const measure = () => {
+    const w = items.map(el => el.offsetWidth), g = GAP();
+    let x = 0; c = w.map(wi => { const m = x + wi / 2; x += wi + g; return m; }); L = x;
+    const mid = items.findIndex(el => el.classList.contains('stage-slide'));
+    if (!arcCenter.el) s = target = c[mid];
+    track.style.height = `${Math.max(...items.map(el => el.offsetHeight)) + (innerWidth < 700 ? 70 : 120)}px`;
+  };
+  const nearest = (at: number) => c.reduce((bi, ci, i) => Math.abs(wrapC(ci - at)) < Math.abs(wrapC(c[bi] - at)) ? i : bi, 0);
+  const go = (i: number) => { target = s + wrapC(c[(i + c.length) % c.length] - s); idleAt = performance.now(); };
+  const place = () => {
+    const R = innerWidth < 700 ? 560 : 1100, half = innerWidth / 2;
+    for (let i = 0; i < items.length; i++) {
+      const dx = wrapC(c[i] - s), a = dx / R;
+      const y = R * (1 - Math.cos(a)) * 0.55, rot = a * 0.42 * 57.3, k = 1 - Math.min(0.16, Math.abs(dx) / R * 0.22);
+      const fade = Math.max(0, Math.min(1, 1 - (Math.abs(dx) - half - 40) / 220));
+      const el = items[i];
+      el.style.transform = `translate(-50%, 0) translate3d(${dx.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${k.toFixed(3)})`;
+      el.style.opacity = String(fade);
+      el.style.zIndex = String(100 - Math.round(Math.abs(dx) / 10));
+    }
+    const ci = nearest(s);
+    dots.forEach((d, i) => d.classList.toggle('on', i === ci));
+    items.forEach((el, i) => el.classList.toggle('center', i === ci));
+    if (arcCenter.el !== items[ci]) { arcCenter.el = items[ci]; root.dispatchEvent(new Event('arc:center')); }
+  };
+  // drag with a finger or the mouse; a short flick carries on to the next item
+  let x0 = 0, s0 = 0, lastX = 0, lastT = 0;
+  track.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    dragging = true; moved = 0; x0 = lastX = e.clientX; s0 = s; lastT = e.timeStamp; vel = 0;
+    track.setPointerCapture(e.pointerId); track.classList.add('drag');
+  });
+  track.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dt = Math.max(1, e.timeStamp - lastT);
+    vel = 0.8 * vel + 0.2 * ((lastX - e.clientX) / dt); lastX = e.clientX; lastT = e.timeStamp;
+    moved = Math.max(moved, Math.abs(e.clientX - x0));
+    s = target = s0 - (e.clientX - x0);
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false; track.classList.remove('drag');
+    go(nearest(s + vel * 260)); idleAt = performance.now();
+  };
+  track.addEventListener('pointerup', release); track.addEventListener('pointercancel', release);
+  // a click (not a drag) on a side item brings it to the middle
+  track.addEventListener('click', e => {
+    if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
+    const it = (e.target as HTMLElement).closest<HTMLElement>('.arc-item');
+    if (it && !it.classList.contains('center')) go(items.indexOf(it));
+  }, true);
+  // a trackpad's sideways scroll moves it too, then it settles
+  let wt = 0;
+  track.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); s = target = s + e.deltaX; clearTimeout(wt); wt = window.setTimeout(() => go(nearest(s)), 140);
+  }, { passive: false });
+  root.querySelectorAll<HTMLElement>('.arc-btn').forEach(b => b.addEventListener('click', () => go(nearest(target) + Number(b.dataset.step))));
+  root.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(nearest(target) + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  root.addEventListener('pointerleave', () => { hover = false; idleAt = performance.now(); });
+  new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); idleAt = performance.now(); }).observe(root);
+  new ResizeObserver(() => { measure(); place(); }).observe(track);
+  // left alone, it moves on to the next one every few seconds
+  let last = performance.now();
   const tick = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (seen && half && !hover && now > held && !still.matches && !document.hidden) {
-      pos += dt * (innerWidth < 700 ? 26 : 38);
-      wrap();
-      strip.scrollLeft = pos;
-    }
+    if (seen && !dragging && !hover && !still.matches && !document.hidden && now - idleAt > 4200) go(nearest(target) + 1);
+    if (!dragging) { const d = target - s; s += Math.abs(d) < 0.3 ? d : d * (1 - Math.exp(-dt * (still.matches ? 30 : 7.5))); }
+    if (seen || dragging) place();
     requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  measure(); place(); requestAnimationFrame(tick);
 })();
 
 // each reel gets a real frame of its look: one hidden engine draws them all once, then goes away
@@ -391,29 +442,16 @@ const rest = () => {
   setTimeout(() => { if (!liveHost) live?.set({ paused: true }); }, 650);
 };
 
-const hosts = [...document.querySelectorAll<HTMLElement>('#uses-cards .art')];
-const canHover = matchMedia('(hover: hover)').matches;
-const shown = (el: HTMLElement) => {           // its middle is in view and not covered by a later section
-  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false;
-  const hit = document.elementFromPoint(x, y);
-  return !!hit && (el.contains(hit) || el === hit);
-};
-if (canHover) for (const h of hosts) {
-  const wrap = h.closest<HTMLElement>('.uc, .reel')!;
-  const enter = () => attach(h);
-  const leave = () => { if (liveHost === h) rest(); };
-  wrap.addEventListener('pointerenter', enter); wrap.addEventListener('pointerleave', leave);
-  wrap.addEventListener('focusin', enter); wrap.addEventListener('focusout', leave);
-} else {
-  // the one nearest the middle of the screen, since the loop slides sideways
-  const pick = () => {
-    const dist = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); };
-    const c = hosts.filter(shown).sort((a, b) => dist(a) - dist(b))[0];
-    if (c) attach(c); else rest();
-  };
-  addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true });
-  setInterval(pick, 1800);
+// the item in the middle of the curve is the heated one; on a desktop, pointing at another one heats that instead
+let hoverArt: HTMLElement | null = null, zoneSeen = false;
+const want = () => hoverArt ?? (zoneSeen ? arcCenter.el?.querySelector<HTMLElement>('.art') ?? null : null);
+const sync = () => { const h = want(); if (h) attach(h); else rest(); };
+$('uses-cards').addEventListener('arc:center', sync);
+new IntersectionObserver(es => { zoneSeen = es.some(e => e.isIntersecting); sync(); }, { threshold: 0.35 }).observe($('uses-cards'));
+if (matchMedia('(hover: hover)').matches) for (const it of document.querySelectorAll<HTMLElement>('#uses-cards .arc-item')) {
+  const h = it.querySelector<HTMLElement>('.art')!;
+  it.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !document.querySelector('.arc-track.drag')) { hoverArt = h; sync(); } });
+  it.addEventListener('pointerleave', () => { if (hoverArt === h) { hoverArt = null; sync(); } });
 }
 
 // ---------- install
