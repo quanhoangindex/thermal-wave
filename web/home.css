@@ -165,19 +165,15 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 /* ---- use cases: five items on a curve. The stage is a wide slide in the middle, two reels fan out on each side,
    and the whole set rolls along the arc when you drag, swipe or scroll sideways */
 #uses { overflow-x: clip }
-.arc { position: relative; width: 100vw; margin-left: calc(50% - 50vw); outline: none; user-select: none; -webkit-user-select: none }
-.arc-track { position: relative; touch-action: pan-y; cursor: grab }
-.arc-track.drag { cursor: grabbing }
-.arc-item { position: absolute; left: 50%; top: 8px; transform-origin: 50% 120%; will-change: transform; -webkit-user-drag: none }
-.arc-item img { -webkit-user-drag: none; pointer-events: none }
-.arc-track:not(.drag) .arc-item:not(.center) { cursor: pointer }
-.arc-nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 4px }
-.arc-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(236, 235, 230, .22); background: rgba(14, 12, 11, .35); color: var(--on-ink, #eceae6); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .3s, border-color .3s }
-.arc-btn:hover { background: rgba(236, 235, 230, .12); border-color: rgba(236, 235, 230, .5) }
-.arc-btn svg { width: 18px; height: 18px }
-.arc-dots { display: flex; gap: 8px } .arc-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(236, 235, 230, .3); transition: width .4s var(--ease), background .4s }
-.arc-dots i.on { width: 22px; background: var(--hot) }
-.arc:focus-visible .arc-dots { outline: 2px solid var(--hot); outline-offset: 6px; border-radius: 4px }
+/* the section is several screens tall; its content pins to the viewport while the scroll turns the curve */
+#uses { height: 520svh; padding-block: 0; align-content: start }
+.uses-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 3svh, 28px); padding-top: 56px; overflow: visible }
+.uses-pin .pre-head { margin: 0 }
+/* phone size follows the screen height, so the whole curve fits in the pinned view */
+.arc { position: relative; width: 100vw; margin-left: calc(50% - 50vw); --rw: clamp(130px, calc((100svh - 330px) * .46), 250px) }
+.arc-track { position: relative }
+.arc-item { position: absolute; left: 50%; top: 8px; transform-origin: 50% 120%; will-change: transform }
+.arc-item img { -webkit-user-drag: none }
 .arc img.cover { display: block; width: 100%; height: 100%; object-fit: cover; background: #23201e }
 .arc img.av { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #2b2927; flex: none }
 .arc svg { display: block }
@@ -186,7 +182,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .uc-tag { font: 500 11px/16px var(--mono); letter-spacing: .04em; color: rgba(255, 255, 255, .7) }
 
 /* the stage slide: the venue fills it edge to edge */
-.stage-slide { width: min(980px, 66vw); height: calc(250px * 874 / 402); border-radius: 28px; overflow: hidden; background: #120a06; color: #fff;
+.stage-slide { width: min(980px, 66vw); height: calc(var(--rw) * 874 / 402); border-radius: 28px; overflow: hidden; background: #120a06; color: #fff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 50px 90px -40px rgba(0, 0, 0, .85) }
 .stage-slide .venue { position: absolute; inset: 0 }
 .stage-slide .stagescreen { left: 26%; top: 15%; width: 48% }
@@ -219,7 +215,7 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .venue > img.crowd-front { position: absolute; inset: 0; filter: brightness(.55) saturate(1.1); -webkit-mask-image: linear-gradient(to top, #000 28%, transparent 42%); mask-image: linear-gradient(to top, #000 28%, transparent 42%); pointer-events: none }
 
 /* the phone: an iPhone 16 Pro drawn in CSS at its real proportions (402 × 874 screen, about 48pt corners) */
-.reel { margin: 0; display: grid; justify-items: center; gap: 14px; --w: 250px }
+.reel { margin: 0; display: grid; justify-items: center; gap: 14px; --w: var(--rw) }
 .reel figcaption { font: 500 11px/1 var(--mono); letter-spacing: .06em; color: rgba(236, 235, 230, .5); transition: color .4s }
 .reel:hover figcaption { color: var(--hot) }
 .iph { position: relative; width: var(--w); height: calc(var(--w) * 874 / 402); padding: calc(var(--w) * .028); border-radius: calc(var(--w) * .148); background: #050505;
@@ -261,9 +257,9 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 
 
 @media (max-width: 700px) {
-  .reel { --w: 190px }
+  .arc { --rw: clamp(130px, calc((100svh - 360px) * .46), 190px) }
   .arc-item { top: 4px }
-  .stage-slide { width: 64vw; height: calc(190px * 874 / 402); border-radius: 22px }
+  .stage-slide { width: 64vw; height: calc(var(--rw) * 874 / 402); border-radius: 22px }
   .stage-slide .stagescreen { left: 8%; top: 34%; width: 84% }
   .ss-head { left: 18px; top: 18px; right: 18px; max-width: none }
   .ss-head h3 { font-size: 22px } .ss-head p { display: none }
@@ -272,8 +268,9 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 }
 /* phones on their side: short screens, so everything on the curve gets smaller to fit the height */
 @media (max-height: 500px) and (orientation: landscape) {
-  .reel { --w: 140px; gap: 8px }
-  .stage-slide { width: min(560px, 62vw); height: calc(140px * 874 / 402); border-radius: 18px }
+  .arc { --rw: clamp(90px, calc((100svh - 150px) * .46), 140px) } .reel { gap: 6px }
+  .stage-slide { width: min(560px, 62vw); height: calc(var(--rw) * 874 / 402); border-radius: 18px }
+  #uses .pre-head p { display: none }
   .ss-head { left: 16px; top: 14px } .ss-head h3 { font-size: 20px } .ss-head p { display: none }
   .stage-slide .sg-list { display: none }
   .stage-slide .stagescreen { left: 22%; top: 24%; width: 56% }
