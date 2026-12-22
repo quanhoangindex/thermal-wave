@@ -165,17 +165,18 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 /* ---- use cases: one slow loop of a hero card, a stage card and a run of reels on iPhones, each reel a different look.
    It pauses under the pointer, so whatever you hover holds still while it heats */
 #uses { overflow-x: clip }
-.ucm { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; padding: 8px 0 12px;
+.ucm { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow-x: auto; overflow-y: hidden; padding: 8px 0 12px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) }
-.uct { display: flex; width: max-content; animation: loop 120s linear infinite }
-.ucm:hover .uct, .ucm:focus-within .uct { animation-play-state: paused }
+.ucm::-webkit-scrollbar { display: none }
+.uct { display: flex; width: max-content }
+.on-touch { display: none }
+@media (hover: none) { .on-hover { display: none } .on-touch { display: inline } }
 .ucs { display: flex; align-items: center; gap: 24px; padding-right: 24px }
-@keyframes loop { to { transform: translateX(-50%) } }
-@media (prefers-reduced-motion: reduce) { .uct { animation: none } .ucm { overflow-x: auto; -webkit-mask-image: none; mask-image: none } }
+@media (prefers-reduced-motion: reduce) { .ucm { -webkit-mask-image: none; mask-image: none } }
 
 .uc { position: relative; flex: none; display: flex; flex-direction: column; height: 560px; padding: 28px 28px 0; border-radius: 28px; overflow: hidden; background: #181716; color: #fff;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 0 30px 60px -30px rgba(0, 0, 0, .6) }
-.uc.hero { width: 480px } .uc.stage { width: 860px }
+.uc.uc-hero { width: 480px } .uc.uc-stage { width: 860px }
 .uc-head { position: relative; padding-right: 96px }
 .uc-head h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -.005em }
 .uc-head p { margin: 10px 0 0; max-width: 278px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .75); text-wrap: pretty }
@@ -263,12 +264,13 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 @keyframes spin { to { rotate: 360deg } }
 
 @media (max-width: 700px) {
+  .ucm { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent) }
   .ucs { gap: 16px; padding-right: 16px }
   .uc { height: 500px; padding: 24px 24px 0 } .uc-scene { margin: 0 -24px }
-  .uc.hero { width: 320px } .uc.stage { width: 330px }
+  .uc.uc-hero { width: 320px } .uc.uc-stage { width: 330px }
   .reel { --w: 224px }
-  .uc.stage .sg-screen { left: 24px; right: 24px; width: auto; top: 24px; height: 190px; bottom: auto }
-  .uc.stage .sg-list { left: 24px; right: 24px; width: auto; top: 232px }
+  .uc.uc-stage .sg-screen { left: 24px; right: 24px; width: auto; top: 24px; height: 190px; bottom: auto }
+  .uc.uc-stage .sg-list { left: 24px; right: 24px; width: auto; top: 232px }
 }
 
 /* install */
@@ -356,3 +358,25 @@ main > section#coffee { border-radius: 0; box-shadow: none; clip-path: inset(0) 
 .nc-x:hover { background: rgba(255, 255, 255, .08); color: #fff }
 .nc-x svg { width: 14px; height: 14px }
 @media (max-width: 600px) { .nudge-card { right: 12px; left: 12px; bottom: 12px; width: auto } }
+
+/* ---- phones: a header that stays readable over the heat, a toast that takes one line, and fingertip-sized targets */
+@media (max-width: 900px) {
+  .nav { height: 56px }
+  .nav[data-on=heat] { background: linear-gradient(180deg, rgba(11, 10, 9, .55), rgba(11, 10, 9, .18)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+  .nav .btn, .nav .gh { min-height: 40px } .nav .gh { min-width: 40px }
+  .pk-ramp { padding-block: 9px }
+  .foot-cols a:not(.btn) { padding-block: 6px }
+  .foot-cols div { gap: 2px }
+  .tabs button { min-height: 40px }
+  #copySnippet, .pk-win .btn.sm { min-height: 40px }
+}
+@media (max-width: 600px) {
+  .nudge-card { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; padding: 10px 10px 10px 12px }
+  .nudge-card p span { display: none }
+  .nudge-card p b { font-size: 14px }
+  .nudge-card .btn { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap }
+  .nudge-card .btn .roll, .nudge-card .btn .txt { white-space: nowrap }
+  .nc-x { grid-column: 4; align-self: center; margin: 0; width: 36px; height: 36px }
+  .nc-ember { width: 32px; height: 32px }
+}
+@media (max-width: 400px) { .nc-ember { display: none } .nudge-card { grid-template-columns: minmax(0, 1fr) auto auto } .nudge-card p { grid-column: 1 } .nudge-card .btn { grid-column: 2 } .nc-x { grid-column: 3 } }

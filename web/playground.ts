@@ -309,8 +309,15 @@ const bare = () => {
   layoutStage(); fx.set({ fit: fit() }); fx.replay();
 };
 $('bare').addEventListener('click', bare);
-canvas.addEventListener('click', () => { if (document.body.classList.contains('bare')) bare(); else document.body.classList.remove('open-panel'); });
-$('tog').addEventListener('click', () => document.body.classList.add('open-panel'));
+canvas.addEventListener('click', () => { if (document.body.classList.contains('bare')) bare(); else if (document.body.classList.contains('open-panel')) sheet(false); });
+// mobile sheet: open it, close it from the handle or by tapping the stage; the stage refits around it
+const sheet = (open: boolean) => {
+  document.body.classList.toggle('open-panel', open);
+  layoutStage(); fx.set({ fit: fit() });
+};
+$('tog').addEventListener('click', () => sheet(true));
+$('grab').addEventListener('click', () => sheet(false));
+new ResizeObserver(() => document.body.style.setProperty('--sheet', `${$('panel').offsetHeight + 16}px`)).observe($('panel'));
 const fsb = $('fs');
 fsb.addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }

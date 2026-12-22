@@ -279,12 +279,12 @@ const reel = (r: typeof REELS[number]) => `<figure class="reel">
 </figure>`;
 
 const CARDS = {
-  heroes: `<article class="uc hero">
+  heroes: `<article class="uc uc-hero">
     <header class="uc-head"><h3>Heroes</h3><p>Landing pages that open warm. One canvas, a few kilobytes, live from the first frame.</p><span class="uc-tag">HERO · IRON</span></header>
     <div class="uc-scene">
       ${panel('<i class="dots"><b></b><b></b><b></b></i>northwind.studio', 'FW26', art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.45, width: 0.7, height: 0.55 } }, 13, `<span class="hs-cta">Shop the drop</span>`, 'hs-art'), 'hs-win')}
       <span class="chip hs-chip"><i class="ok"></i>60 fps · 6 KB</span></div></article>`,
-  stages: `<article class="uc stage">
+  stages: `<article class="uc uc-stage">
     <header class="uc-head"><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p><span class="uc-tag">STAGE · LIVE</span></header>
     <div class="uc-scene">
       <div class="fp sg-screen"><div class="fp-h"><span>main-room.screen</span><span><i class="rec"></i>On air</span></div>
@@ -301,6 +301,36 @@ const CARDS = {
 // one loop: a hero card, four reels, the stage card, six reels. Drawn twice so the track can slide by half and repeat
 const loopSet = [CARDS.heroes, ...REELS.slice(0, 4).map(reel), CARDS.stages, ...REELS.slice(4).map(reel)].join('');
 $('uses-cards').innerHTML = `<div class="uct"><div class="ucs">${loopSet}</div><div class="ucs" aria-hidden="true">${loopSet}</div></div>`;
+
+// the loop drifts on its own and is a real scroller underneath, so a phone can swipe it and a trackpad can push it.
+// It holds still under the pointer or a finger, then picks up again from wherever it was left.
+(() => {
+  const strip = $('uses-cards'), set = strip.querySelector<HTMLElement>('.ucs')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let half = 0, pos = 0, held = 0, hover = false, last = performance.now(), seen = false;
+  // start on the second copy, so the first card sits at the page's left edge and both directions can scroll
+  const measure = () => { const first = !half; half = set.offsetWidth; if (first && half) { const g = document.querySelector('#uses .pre-head')?.getBoundingClientRect().left ?? 16; pos = strip.scrollLeft = half - g; } };
+  const wrap = () => { if (half && pos >= half) pos -= half; else if (half && pos < 1) pos += half; };
+  const hold = (ms: number) => { held = Math.max(held, performance.now() + ms); };
+  strip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  strip.addEventListener('pointerleave', () => { hover = false; });
+  for (const ev of ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown'] as const) strip.addEventListener(ev, () => hold(2200), { passive: true });
+  strip.addEventListener('scroll', () => {
+    if (performance.now() < held || hover) { pos = strip.scrollLeft; const p = pos; wrap(); if (p !== pos) strip.scrollLeft = pos; }
+  }, { passive: true });
+  new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); }).observe(strip);
+  new ResizeObserver(measure).observe(set);
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen && half && !hover && now > held && !still.matches && !document.hidden) {
+      pos += dt * (innerWidth < 700 ? 26 : 38);
+      wrap();
+      strip.scrollLeft = pos;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
 
 // each reel gets a real frame of its look: one hidden engine draws them all once, then goes away
 (() => {
