@@ -235,51 +235,106 @@ document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListe
 // stock photos from Unsplash (free licence), loaded from their CDN at the size each slot needs
 const U = (id: string, w: number, h?: number) => `https://images.unsplash.com/${id}?w=${w}${h ? `&h=${h}` : ''}&q=70&auto=format&fit=crop`;
 const PH = {
-  puffer: 'photo-1769689388217-c3c8fec7099d', coat: 'photo-1684283377169-e3dcfec7790c', bw: 'photo-1532332248682-206cc786359f',
   crowdGold: 'photo-1470229722913-7c0e2dbbafd3', djDuo: 'photo-1775594143947-496a175f3f97',
   girl: 'photo-1721637635502-b0abaaa75edb', pink: 'photo-1568182254775-430665a96589', curls: 'photo-1528893057273-35e9c353ee76',
 };
 const img = (id: string, w: number, h: number, cls = 'cover', alt = '') => `<img class="${cls}" src="${U(id, w, h)}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
 const av = (id: string) => img(id, 96, 96, 'av');
-const HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
 const panel = (head: string, meta: string, body: string, cls = '') => `<div class="fp ${cls}"><div class="fp-h"><span>${head}</span><span>${meta}</span></div><div class="fp-b">${body}</div></div>`;
 
-const USES: { name: string; tag: string; line: string; cls?: string; scene: string }[] = [
-  { name: 'Heroes', tag: 'HERO · IRON', line: 'Landing pages that open warm. One canvas, a few kilobytes, live from the first frame.', scene: `
-    ${panel('<i class="dots"><b></b><b></b><b></b></i>northwind.studio', 'FW26', art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.45, width: 0.7, height: 0.55 } }, 13, `<span class="hs-cta">Shop the drop</span>`, 'hs-art'), 'hs-win')}
-    <span class="chip hs-chip"><i class="ok"></i>60 fps · 6 KB</span>` },
-  { name: 'Stories', tag: 'STORY · INFRARED', line: 'Posters and stories that move. Share them as a still or a loop.', scene: `
-    <div class="st-card">${art({ text: 'RAVE\n03.07', preset: 'infrared', fontFamily: 'Anton', fontWeight: 400, fit: { y: 0.42, width: 0.74, height: 0.4 } }, 26, `
-      <span class="st-bars"><i class="on"></i><i></i><i></i></span><span class="st-who">${av(PH.djDuo)}warehouse.nine<em>2h</em></span>`, 'fill')}</div>
-    ${panel('Replies', '3 new', `<p class="rp">${av(PH.girl)}<span><b>mila.k</b> saving this for the flyer</span></p><p class="rp">${av(PH.curls)}<span><b>noor</b> which font is that?</span></p>`, 'st-replies')}` },
-  { name: 'Covers', tag: 'COVER · ACID', line: 'Album art and players with a cover that breathes while the track plays.', scene: `
-    <div class="cv-cover">${art({ text: 'SIDE A', preset: 'acid', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.5, width: 0.76, height: 0.3 } }, 15, '', 'fill')}</div>
-    ${panel('Now playing', '1:12 / 3:48', `<b class="cv-t">Side A</b><span class="cv-a">Low Orbit</span><span class="cv-bar"><i></i></span><span class="cv-ctl">${HEART}<b>${PLAY}</b><span>Up next · Night Bus</span></span>`, 'cv-now')}` },
-  { name: 'Drops', tag: 'DROP · ASH', line: 'Teasers and countdowns that build heat before the doors open.', scene: `
-    <div class="dr-teaser">${art({ text: 'NEW\nDROP', preset: 'ash', fontFamily: 'Unbounded', fontWeight: 900, fit: { y: 0.45, width: 0.72, height: 0.4 } }, 15, '', 'fill')}</div>
-    ${panel('Drop 07 · Limited to 300', '<i class="ok"></i>Live', `<b class="big cd">02:14:33</b><span class="dr-name">Heat Shell Jacket · €240</span>
-      <span class="dr-thumbs">${[PH.coat, PH.bw, PH.puffer].map(id => img(id, 120, 120)).join('')}</span>
-      <span class="dr-foot"><span class="avs">${av(PH.girl)}${av(PH.curls)}${av(PH.pink)}</span>1,284 waiting<span class="dr-btn">Notify me</span></span>`, 'dr-panel')}` },
-  { name: 'Stages', tag: 'STAGE · LIVE', cls: 'wide', line: 'Screens behind the DJ. Any word, any palette, played live from a laptop.', scene: `
-    <div class="fp sg-screen"><div class="fp-h"><span>main-room.screen</span><span><i class="rec"></i>On air</span></div>
-      <div class="venue">${img(PH.crowdGold, 1000, 560, 'cover', 'Festival crowd in front of a stage')}
-        <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
-        ${img(PH.crowdGold, 1000, 560, 'cover crowd-front')}</div></div>
-    ${panel('Set list', '<i class="ok"></i>Live · Warehouse 9 · main room', [
-      ['21:00', 'Opening', 'ash · flow', 'done', 'dim'],
-      ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
-      ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
-      ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
-    ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}` },
+// the reels: one look each, so the loop doubles as a tour of what the effect can do
+const REELS: { live: ThermalWaveOptions; who: string; av: string; cap: string; likes: string; com: string; audio: string }[] = [
+  { live: { text: 'RAVE\n03.07', preset: 'infrared', pattern: 'flow', fontFamily: 'Anton', fontWeight: 400 }, who: 'warehouse.nine', av: PH.djDuo, cap: 'Doors at 23:00. Bring your loudest friend.', likes: '18.2K', com: '412', audio: 'warehouse.nine · Original audio' },
+  { live: { text: 'SONAR', preset: 'sonar', pattern: 'ripple', fontFamily: 'Unbounded', fontWeight: 900 }, who: 'low.orbit', av: PH.curls, cap: 'New single, out Friday. Listen with headphones.', likes: '9,804', com: '231', audio: 'Low Orbit · Sonar' },
+  { live: { text: 'HEAT\nWAVE', preset: 'stage', pattern: 'flames', fontFamily: 'Anton', fontWeight: 400 }, who: 'kiln.fest', av: PH.pink, cap: 'Three days, two stages, one very hot weekend.', likes: '42.7K', com: '1,108', audio: 'kiln.fest · Lineup drop' },
+  { live: { text: 'drift', preset: 'ice', pattern: 'swirl', fontFamily: 'Syne', fontWeight: 800 }, who: 'studio.mira', av: PH.girl, cap: 'Winter campaign, shot in one take.', likes: '6,311', com: '98', audio: 'studio.mira · Original audio' },
+  { live: { text: 'LOUD', preset: 'acid', pattern: 'rings', fontFamily: '"Rubik Mono One"', fontWeight: 400 }, who: 'club.acid', av: PH.djDuo, cap: 'Fridays are loud again.', likes: '21.5K', com: '640', audio: 'club.acid · Loud (edit)' },
+  { live: { text: 'after\nhours', preset: 'iron', pattern: 'contour', fontFamily: 'Syne', fontWeight: 800 }, who: 'northwind', av: PH.curls, cap: 'The after-hours capsule lands at midnight.', likes: '12.9K', com: '305', audio: 'northwind · Night Bus' },
+  { live: { text: 'NOISE', preset: 'ash', pattern: 'interference', fontFamily: 'Unbounded', fontWeight: 900 }, who: 'grain.zine', av: PH.pink, cap: 'Issue 12 is about noise. Read it in print.', likes: '3,472', com: '57', audio: 'grain.zine · Static' },
+  { live: { text: 'SUMMER\n26', preset: 'infrared', pattern: 'bands', fontFamily: 'Anton', fontWeight: 400 }, who: 'kiln.fest', av: PH.girl, cap: 'Early tickets are gone. Second wave opens soon.', likes: '30.1K', com: '922', audio: 'kiln.fest · Summer 26' },
+  { live: { text: 'glow', preset: 'sonar', pattern: 'contour', fontFamily: 'Unbounded', fontWeight: 700 }, who: 'halcyon', av: PH.curls, cap: 'Live at Warehouse 9, the full set.', likes: '15.6K', com: '388', audio: 'Halcyon · Glow (live)' },
+  { live: { text: 'OUT\nNOW', preset: 'acid', pattern: 'flames', fontFamily: 'Anton', fontWeight: 400 }, who: 'low.orbit', av: PH.djDuo, cap: 'The record is out. Turn it up.', likes: '24.3K', com: '701', audio: 'Low Orbit · Out Now' },
 ];
-$('uses-cards').innerHTML = USES.map(u => `<article class="uc ${u.cls ?? ''}">
-  <header class="uc-head"><h3>${u.name}</h3><p>${u.line}</p><span class="uc-tag">${u.tag}</span></header>
-  <div class="uc-scene">${u.scene}</div></article>`).join('');
-// the drop counts down
-let left = 2 * 3600 + 14 * 60 + 33;
-const cd = document.querySelector('.cd');
-setInterval(() => { left = left > 0 ? left - 1 : 2 * 3600; if (cd) cd.textContent = [left / 3600, (left % 3600) / 60, left % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'); }, 1000);
+const I = {
+  heart: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></svg>',
+  cam: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18a3 3 0 1 1-2-2.8V5l11-2v12a3 3 0 1 1-2-2.8V6.4L9 7.7z"/></svg>',
+};
+// an iPhone 16 Pro (402 × 874 screen) playing a reel: status bar, the heated video, and the usual overlay
+const reel = (r: typeof REELS[number]) => `<figure class="reel">
+  <div class="iph"><div class="iph-screen">
+    ${art({ ...r.live, fit: { y: 0.44, width: 0.78, height: 0.3 } }, 30, '', 'fill')}
+    <div class="rl-ui">
+      <div class="rl-status"><b>9:41</b><svg class="rl-sys" viewBox="0 0 68 12"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/><path d="M30 12l-2.2-2.6a3.4 3.4 0 0 1 4.4 0zM25.6 6.8a6.8 6.8 0 0 1 8.8 0l-1.3 1.5a4.8 4.8 0 0 0-6.2 0zM23.4 4.2a10.2 10.2 0 0 1 13.2 0l-1.3 1.5a8.2 8.2 0 0 0-10.6 0z"/><rect x="43" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="45" y="2.5" width="16" height="7" rx="1.6"/><path d="M66.5 4v4a2 2 0 0 0 0-4z" opacity=".45"/></g></svg></div>
+      <div class="rl-top"><b>Reels</b>${I.cam}</div>
+      <div class="rl-side"><span>${I.heart}${r.likes}</span><span>${I.chat}${r.com}</span><span>${I.send}</span><span>${I.more}</span><span class="rl-disc">${av(r.av)}</span></div>
+      <div class="rl-foot"><p class="rl-who">${av(r.av)}<b>${r.who}</b><span class="rl-follow">Follow</span></p><p class="rl-cap">${r.cap}</p><p class="rl-audio">${I.note}<span>${r.audio}</span></p></div>
+      <span class="rl-home"></span>
+    </div>
+  </div></div>
+  <figcaption>${String(r.live.preset).toUpperCase()} · ${String(r.live.pattern).toUpperCase()}</figcaption>
+</figure>`;
+
+const CARDS = {
+  heroes: `<article class="uc hero">
+    <header class="uc-head"><h3>Heroes</h3><p>Landing pages that open warm. One canvas, a few kilobytes, live from the first frame.</p><span class="uc-tag">HERO · IRON</span></header>
+    <div class="uc-scene">
+      ${panel('<i class="dots"><b></b><b></b><b></b></i>northwind.studio', 'FW26', art({ text: 'COLD\nSEASON', preset: 'iron', fontFamily: 'Syne', fontWeight: 800, fit: { y: 0.45, width: 0.7, height: 0.55 } }, 13, `<span class="hs-cta">Shop the drop</span>`, 'hs-art'), 'hs-win')}
+      <span class="chip hs-chip"><i class="ok"></i>60 fps · 6 KB</span></div></article>`,
+  stages: `<article class="uc stage">
+    <header class="uc-head"><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p><span class="uc-tag">STAGE · LIVE</span></header>
+    <div class="uc-scene">
+      <div class="fp sg-screen"><div class="fp-h"><span>main-room.screen</span><span><i class="rec"></i>On air</span></div>
+        <div class="venue">${img(PH.crowdGold, 1000, 560, 'cover', 'Festival crowd in front of a stage')}
+          <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
+          ${img(PH.crowdGold, 1000, 560, 'cover crowd-front')}</div></div>
+      ${panel('Set list', '<i class="ok"></i>Live · Warehouse 9', [
+        ['21:00', 'Opening', 'ash · flow', 'done', 'dim'],
+        ['22:30', 'Low Orbit', 'stage · flames', 'live', 'on'],
+        ['00:00', 'Halcyon', 'sonar · ripple', 'next', ''],
+        ['01:30', 'Closing', 'infrared · swirl', 'next', ''],
+      ].map(([t, a, look, st, c]) => `<p class="row ${c}"><span>${t}</span><b>${a}</b><span>${look}</span><em>${st}</em></p>`).join(''), 'sg-list')}</div></article>`,
+};
+// one loop: a hero card, four reels, the stage card, six reels. Drawn twice so the track can slide by half and repeat
+const loopSet = [CARDS.heroes, ...REELS.slice(0, 4).map(reel), CARDS.stages, ...REELS.slice(4).map(reel)].join('');
+$('uses-cards').innerHTML = `<div class="uct"><div class="ucs">${loopSet}</div><div class="ucs" aria-hidden="true">${loopSet}</div></div>`;
+
+// each reel gets a real frame of its look: one hidden engine draws them all once, then goes away
+(() => {
+  const reelArts = [...document.querySelectorAll<HTMLElement>('#uses-cards .reel .art')];
+  let done = false;
+  const bake = async () => {
+    if (done) return; done = true;
+    const fams = [...new Set(REELS.map(r => `${r.live.fontWeight} 40px ${r.live.fontFamily}`))];
+    await Promise.all(fams.map(f => document.fonts.load(f).catch(() => null)));
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'position:fixed;left:-2000px;top:0;width:324px;height:705px;pointer-events:none;visibility:hidden';
+    document.body.append(cv);
+    await new Promise(r => requestAnimationFrame(r));
+    const eng = thermalWave(cv, { resolution: 1, reveal: false, paused: true, cursorHeat: 0, respectReducedMotion: false });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const shots = new Map<string, string>();
+    for (const el of reelArts) {
+      const key = el.dataset.live!;
+      if (!shots.has(key)) {
+        const o = JSON.parse(key) as ThermalWaveOptions, look = presets[(o.preset ?? 'stage') as PresetName];
+        eng.set({ text: '', image: null, speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, reveal: false, paused: true, seed: shots.size * 7.3 });
+        // the title texture uploads after a font check, so give it a moment before drawing the frame
+        await new Promise(r => setTimeout(r, 60));
+        await new Promise(r => requestAnimationFrame(r));
+        shots.set(key, eng.snapshot());
+      }
+      const poster = el.querySelector<HTMLElement>('.poster')!;
+      poster.style.background = `center / cover no-repeat url(${shots.get(key)})`;
+      el.classList.add('still');
+    }
+    eng.destroy(); cv.remove();
+  };
+  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); bake(); } }, { rootMargin: '600px' }).observe($('uses-cards'));
+})();
 
 // ---------- one live canvas for every card and screen. It moves into whatever you hover (on touch: the one in
 // view) and pauses when nothing is heated, so the page never runs more than two WebGL canvases.
@@ -315,14 +370,20 @@ const shown = (el: HTMLElement) => {           // its middle is in view and not 
   return !!hit && (el.contains(hit) || el === hit);
 };
 if (canHover) for (const h of hosts) {
-  const wrap = h.closest<HTMLElement>('.uc')!;
+  const wrap = h.closest<HTMLElement>('.uc, .reel')!;
   const enter = () => attach(h);
   const leave = () => { if (liveHost === h) rest(); };
   wrap.addEventListener('pointerenter', enter); wrap.addEventListener('pointerleave', leave);
   wrap.addEventListener('focusin', enter); wrap.addEventListener('focusout', leave);
 } else {
-  const pick = () => { const c = hosts.find(shown); if (c) attach(c); else rest(); };
+  // the one nearest the middle of the screen, since the loop slides sideways
+  const pick = () => {
+    const dist = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); };
+    const c = hosts.filter(shown).sort((a, b) => dist(a) - dist(b))[0];
+    if (c) attach(c); else rest();
+  };
   addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true });
+  setInterval(pick, 1800);
 }
 
 // ---------- install

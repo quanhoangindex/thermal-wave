@@ -162,23 +162,31 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .art .poster { z-index: 0 } .art > canvas, .art .ghost { z-index: 1 }
 .art > :not(.poster):not(.ghost):not(canvas) { z-index: 2 }
 
-/* ---- use cases: dark cards in the style of the Figma reference. Title, a line and a tag at the top; below, a little
-   scene of product UI fragments around a heatable surface, bleeding off the card's edges */
-.ucg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px }
-.uc { position: relative; display: flex; flex-direction: column; height: 460px; padding: 28px 28px 0; border-radius: 28px; overflow: hidden; background: #181716; color: #fff;
+/* ---- use cases: one slow loop of a hero card, a stage card and a run of reels on iPhones, each reel a different look.
+   It pauses under the pointer, so whatever you hover holds still while it heats */
+#uses { overflow-x: clip }
+.ucm { position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; padding: 8px 0 12px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) }
+.uct { display: flex; width: max-content; animation: loop 120s linear infinite }
+.ucm:hover .uct, .ucm:focus-within .uct { animation-play-state: paused }
+.ucs { display: flex; align-items: center; gap: 24px; padding-right: 24px }
+@keyframes loop { to { transform: translateX(-50%) } }
+@media (prefers-reduced-motion: reduce) { .uct { animation: none } .ucm { overflow-x: auto; -webkit-mask-image: none; mask-image: none } }
+
+.uc { position: relative; flex: none; display: flex; flex-direction: column; height: 560px; padding: 28px 28px 0; border-radius: 28px; overflow: hidden; background: #181716; color: #fff;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 0 30px 60px -30px rgba(0, 0, 0, .6) }
-.uc.wide { grid-column: span 2 }
+.uc.hero { width: 480px } .uc.stage { width: 860px }
 .uc-head { position: relative; padding-right: 96px }
 .uc-head h3 { margin: 0; font: 600 24px/1.15 var(--sans); letter-spacing: -.005em }
 .uc-head p { margin: 10px 0 0; max-width: 278px; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .75); text-wrap: pretty }
 .uc-tag { position: absolute; top: 2px; right: 0; font: 500 11px/16px var(--mono); letter-spacing: .02em; color: rgba(255, 255, 255, .5) }
 .uc-scene { position: relative; flex: 1; margin: 0 -28px; transition: transform .7s var(--ease) }
 .uc:hover .uc-scene { transform: translateY(-4px) }
-.uc img.cover { display: block; width: 100%; height: 100%; object-fit: cover; background: #23201e }
-.uc img.av { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #2b2927 }
-.uc svg { width: 1em; height: 1em; display: block }
-
+.ucm img.cover { display: block; width: 100%; height: 100%; object-fit: cover; background: #23201e }
+.ucm img.av { display: block; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #2b2927; flex: none }
+.ucm svg { width: 1em; height: 1em; display: block }
 .art.fill { position: absolute; inset: 0 }
+
 /* fragments: a panel (header row + body), a chip */
 .fp { position: absolute; background: #201f1d; border: .8px solid #2b2927; border-radius: 16px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .03)) drop-shadow(0 12px 16px rgba(0, 0, 0, .12)) }
 .fp-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 6px; font-size: 11.5px; line-height: 16px; color: #9e9e9e; white-space: nowrap }
@@ -197,37 +205,6 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .hs-cta { position: absolute; left: 14px; bottom: 54px; padding: 7px 12px; border-radius: 99px; background: #fff; color: #111; font-size: 12px; font-weight: 600; pointer-events: none }
 .hs-chip { right: 24px; top: 18px }
 
-/* stories: a story card leaning right, with a replies panel over it */
-.st-card { position: absolute; right: 26px; top: 24px; width: 172px; height: 320px; border-radius: 22px; overflow: hidden; transform: rotate(4deg); box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .7) }
-.st-bars { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 4px; pointer-events: none }
-.st-bars i { flex: 1; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden }
-.st-bars i.on::after { content: ''; display: block; height: 100%; background: #fff; animation: load 5s linear infinite }
-.st-who { position: absolute; left: 10px; top: 20px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; pointer-events: none; text-shadow: 0 1px 4px rgba(0, 0, 0, .4) }
-.st-who em { font-style: normal; font-weight: 400; opacity: .7 }
-.st-replies { left: 28px; top: 150px; width: 210px }
-.rp { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; font-size: 12.5px; line-height: 17px; color: #d6d4d0 }
-.rp b { color: #fff; font-weight: 600 }
-
-/* covers: a square cover, tilted, with a now playing panel */
-.cv-cover { position: absolute; right: -24px; top: 34px; width: 220px; height: 220px; border-radius: 14px; overflow: hidden; transform: rotate(-5deg); box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .7) }
-.cv-now { left: 28px; top: 170px; width: 236px }
-.cv-t { display: block; font-size: 18px; line-height: 24px; letter-spacing: -.01em }
-.cv-a { display: block; color: #9e9e9e }
-.cv-bar { display: block; height: 3px; margin: 12px 0 10px; border-radius: 3px; background: #34312e } .cv-bar i { display: block; width: 32%; height: 100%; border-radius: 3px; background: #8fdc3c }
-.cv-ctl { display: flex; align-items: center; gap: 12px; color: #9e9e9e; font-size: 12px } .cv-ctl svg { width: 16px; height: 16px }
-.cv-ctl b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #111 } .cv-ctl b svg { width: 14px; height: 14px }
-
-/* drops: a teaser behind, the countdown panel in front */
-.dr-teaser { position: absolute; right: -30px; top: 20px; width: 200px; height: 250px; border-radius: 16px; overflow: hidden; transform: rotate(3deg); opacity: .95 }
-.dr-panel { left: 28px; top: 92px; width: 262px }
-.big { display: block; font: 500 32px/40px var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
-.dr-name { display: block; color: #9e9e9e }
-.dr-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 }
-.dr-thumbs img { aspect-ratio: 1; height: auto !important; border-radius: 8px }
-.dr-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9e9e9e }
-.avs { display: flex } .avs .av { box-shadow: 0 0 0 2px #201f1d; margin-left: -6px } .avs .av:first-child { margin-left: 0 }
-.dr-btn { margin-left: auto; padding: 5px 10px; border-radius: 99px; background: var(--hot); color: #111; font-weight: 600 }
-
 /* stages (wide): the venue screen on the left, the set list on the right */
 .sg-screen { left: 28px; top: 40px; width: 52%; bottom: -24px; overflow: hidden }
 .sg-screen .venue { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; border-radius: 0 }
@@ -236,16 +213,63 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .sg-list .row:first-child { border-top: 0 }
 .sg-list .row b { font-weight: 400; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .sg-list .row em { font-style: normal; text-align: right }
+.sg-list .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .sg-list .row.on em { color: #00d492 } .sg-list .row.dim { opacity: .55 }
 .venue { position: relative; overflow: hidden; background: #120a06; container-type: inline-size }
 .venue > img.cover { position: absolute; inset: 0; filter: brightness(.6) saturate(1.1) }
 .venue .stagescreen { position: absolute; left: 22%; top: 12%; width: 56%; aspect-ratio: 16 / 9; padding: .8%; border-radius: 4px; background: #050506; box-shadow: 0 0 6cqw 1cqw rgba(255, 110, 40, .35) }
 .venue .stagescreen .art { position: absolute; inset: 0 }
 .venue > img.crowd-front { position: absolute; inset: 0; filter: brightness(.55) saturate(1.1); -webkit-mask-image: linear-gradient(to top, #000 28%, transparent 42%); mask-image: linear-gradient(to top, #000 28%, transparent 42%); pointer-events: none }
-@keyframes load { 0% { width: 6% } 100% { width: 100% } }
 
-@media (max-width: 1100px) { .ucg { grid-template-columns: repeat(2, minmax(0, 1fr)) } .uc.wide { grid-column: 1 / -1 } }
-@media (max-width: 700px) { .ucg { grid-template-columns: 1fr } .uc.wide { grid-column: auto; height: 640px } .uc.wide .sg-screen { width: auto; right: 28px; height: 220px; bottom: auto } .uc.wide .sg-list { left: 28px; right: 28px; width: auto; top: 280px } }
+/* the phone: an iPhone 16 Pro drawn in CSS at its real proportions (402 × 874 screen, about 48pt corners) */
+.reel { flex: none; margin: 0; display: grid; justify-items: center; gap: 14px; --w: 262px; cursor: pointer }
+.reel figcaption { font: 500 11px/1 var(--mono); letter-spacing: .06em; color: rgba(236, 235, 230, .5); transition: color .4s }
+.reel:hover figcaption { color: var(--hot) }
+.iph { position: relative; width: var(--w); height: calc(var(--w) * 874 / 402); padding: calc(var(--w) * .028); border-radius: calc(var(--w) * .148); background: #050505;
+  box-shadow: 0 0 0 1.5px #6b6863, 0 0 0 3px #2d2b29, 0 0 0 3.6px #8a8680, 0 40px 60px -30px rgba(0, 0, 0, .8); transition: transform .7s var(--ease) }
+.reel:hover .iph { transform: translateY(-6px) }
+.iph::before, .iph::after { content: ''; position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #4a4744, #8a8680) }
+.iph::before { left: -5.5px; top: 21%; height: 7%; box-shadow: 0 calc(var(--w) * .19) 0 #6b6863, 0 calc(var(--w) * .38) 0 #6b6863 }
+.iph::after { right: -5.5px; top: 28%; height: 13% }
+.iph-screen { position: relative; height: 100%; border-radius: calc(var(--w) * .12); overflow: hidden; background: #111; container-type: inline-size; isolation: isolate }
+.iph-screen::before { content: ''; position: absolute; z-index: 5; left: 50%; top: 2.6cqw; width: 31cqw; height: 9.2cqw; translate: -50% 0; border-radius: 99px; background: #000 }
+
+/* a reel's still frame is a real render of its look; it drifts a little until the live canvas takes over */
+.art.still .poster { filter: none; transform: none; background-size: cover; background-position: center; animation: drift 14s ease-in-out infinite alternate }
+.art.still .ghost { opacity: 0 }
+@keyframes drift { from { transform: scale(1.02) } to { transform: scale(1.1) translateY(-1.5%) } }
+
+/* the reel overlay, sized off the screen width so it scales with the phone */
+.rl-ui { position: absolute; inset: 0; z-index: 3; color: #fff; font-size: 4.3cqw; line-height: 1.3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 18%, transparent 62%, rgba(0, 0, 0, .55)) }
+.rl-status { display: flex; justify-content: space-between; align-items: center; padding: 4.6cqw 8cqw 0 10cqw; font-size: 4.2cqw }
+.ucm .rl-sys { width: 17cqw; height: 3cqw }
+.rl-top { display: flex; justify-content: space-between; align-items: center; padding: 4.5cqw 5cqw 0; font-size: 6cqw; font-weight: 700 }
+.rl-top svg { width: 6.6cqw; height: 6.6cqw }
+.rl-side { position: absolute; right: 3.4cqw; bottom: 25cqw; display: grid; justify-items: center; gap: 4.4cqw; font-size: 3.3cqw; font-weight: 600 }
+.rl-side span { display: grid; justify-items: center; gap: 1cqw }
+.rl-side svg { width: 7.4cqw; height: 7.4cqw; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)) }
+.rl-side .rl-disc .av { width: 7.6cqw; height: 7.6cqw; border-radius: 2cqw; box-shadow: 0 0 0 .6cqw #fff; animation: spin 6s linear infinite }
+.rl-foot { position: absolute; left: 4.6cqw; right: 18cqw; bottom: 9cqw; display: grid; gap: 2cqw; text-shadow: 0 1px 4px rgba(0, 0, 0, .45) }
+.rl-foot p { margin: 0 }
+.rl-who { display: flex; align-items: center; gap: 2.2cqw; font-size: 4cqw }
+.rl-who .av { width: 7.4cqw; height: 7.4cqw }
+.rl-follow { padding: .9cqw 2.6cqw; border: .3cqw solid rgba(255, 255, 255, .8); border-radius: 2cqw; font-size: 3.4cqw; font-weight: 600; text-shadow: none }
+.rl-cap { font-size: 3.8cqw; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.rl-audio { display: flex; align-items: center; gap: 1.6cqw; font-size: 3.4cqw; opacity: .9; white-space: nowrap; overflow: hidden }
+.rl-audio svg { width: 3.6cqw; height: 3.6cqw; flex: none }
+.rl-audio span { overflow: hidden; text-overflow: ellipsis }
+.rl-home { position: absolute; left: 50%; bottom: 2.2cqw; width: 34cqw; height: 1.3cqw; translate: -50% 0; border-radius: 1cqw; background: rgba(255, 255, 255, .9) }
+@keyframes spin { to { rotate: 360deg } }
+
+@media (max-width: 700px) {
+  .ucs { gap: 16px; padding-right: 16px }
+  .uc { height: 500px; padding: 24px 24px 0 } .uc-scene { margin: 0 -24px }
+  .uc.hero { width: 320px } .uc.stage { width: 330px }
+  .reel { --w: 224px }
+  .uc.stage .sg-screen { left: 24px; right: 24px; width: auto; top: 24px; height: 190px; bottom: auto }
+  .uc.stage .sg-list { left: 24px; right: 24px; width: auto; top: 232px }
+}
 
 /* install */
 .pill { max-width: 100%; overflow-x: auto; white-space: nowrap; font: 400 13px/1 var(--mono); color: inherit; background: var(--ink-2); border: 1px solid rgba(236, 235, 230, .14); border-radius: 3px; padding: 13px 14px; margin-bottom: 18px; cursor: pointer; text-align: left }
