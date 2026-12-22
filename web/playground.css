@@ -12,7 +12,9 @@ body.bare.framed .stage-wrap { padding: 28px }
 @media (max-width: 760px) { body.framed .stage-wrap { padding: 64px 12px 84px } }
 
 .pbar { position: fixed; top: 0; left: 0; z-index: 3; display: flex; align-items: baseline; gap: 12px; padding: 18px clamp(16px, 2.6vw, 28px); transition: opacity .4s }
-.crumb { color: rgba(246, 238, 232, .72); font-size: 15px }
+.pg-logo { --h: 34px }
+/* the Playground wordmark sits level with the face, about 44% of its height, as in Figma 12:3555 */
+.logo .word.pg { height: calc(var(--h) * .44) }
 body.bare .pbar, body.bare .panel, body.bare .tog { opacity: 0; pointer-events: none }
 
 /* ---- the panel */
@@ -95,12 +97,12 @@ pre { margin: 0; max-height: 240px; overflow: auto; font-size: 12.5px; line-heig
 .note { color: var(--dim); font-size: 14px; margin: 12px 0 0 }
 
 /* ==== Framer-style dark skin for the panel: one solid surface, one 12px type scale, #222 fields that lighten on
-   hover, #383838 for whatever is selected, hairline #262626 dividers, and blue only for selection and focus */
-.panel { --fx-bg: #171717; --fx-field: #222; --fx-hover: #2a2a2a; --fx-on: #383838; --fx-line: #262626; --fx-1: #fff; --fx-2: #a3a3a3; --fx-3: #6b6b6b; --fx-blue: #0099ff;
+   hover, #383838 for whatever is selected, hairline #262626 dividers, and the site orange for selection, focus and the main action */
+.panel { --fx-bg: #171717; --fx-field: #222; --fx-hover: #2a2a2a; --fx-on: #383838; --fx-line: #262626; --fx-1: #fff; --fx-2: #a3a3a3; --fx-3: #6b6b6b; --fx-accent: #ff6a1f;
   width: 320px; background: var(--fx-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--fx-line); border-radius: 12px;
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .7), 0 0 0 .5px rgba(0, 0, 0, .6); color: var(--fx-1); font: 500 12px/1.35 var(--sans); --dim: var(--fx-2) }
 body.framed .stage-wrap { padding-right: calc(320px + 28px) }
-.panel :focus-visible { outline: 2px solid var(--fx-blue); outline-offset: 1px }
+.panel :focus-visible { outline: 2px solid var(--fx-accent); outline-offset: 1px }
 .panel button { font-family: var(--sans) }
 
 /* top: presets, shuffle, undo and redo */
@@ -108,7 +110,7 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .swatches { gap: 5px }
 .swatches button { width: 22px; height: 22px; border-radius: 6px; border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) }
 .swatches button:hover { transform: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35) }
-.swatches button[aria-pressed=true] { outline: 2px solid var(--fx-blue); outline-offset: 1px }
+.swatches button[aria-pressed=true] { outline: 2px solid var(--fx-accent); outline-offset: 1px }
 .acts { gap: 2px }
 .ib { width: 28px; height: 28px; border-radius: 6px; color: var(--fx-2) }
 .ib:hover { background: var(--fx-hover); color: var(--fx-1) }
@@ -129,15 +131,15 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .pbody section > h3:first-child { border-top: 0; padding-top: 6px; margin-top: 6px }
 .title-in { margin-top: 10px; padding: 10px 12px; font-size: 18px; background: var(--fx-field); border: 1px solid transparent; border-radius: 8px; color: var(--fx-1); transition: border-color .15s, background .15s }
 .title-in:hover { background: var(--fx-hover) }
-.title-in:focus { outline: none; border-color: var(--fx-blue); background: var(--fx-field) }
+.title-in:focus { outline: none; border-color: var(--fx-accent); background: var(--fx-field) }
 .fonts { gap: 6px }
 .fonts button { min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px; background: var(--fx-field); color: var(--fx-1); font-size: 14px; transition: background .15s, box-shadow .15s }
 .fonts button:hover { background: var(--fx-hover) }
-.fonts button[aria-pressed=true] { background: rgba(0, 153, 255, .12); box-shadow: inset 0 0 0 1px var(--fx-blue) }
+.fonts button[aria-pressed=true] { background: rgba(255, 106, 31, .12); box-shadow: inset 0 0 0 1px var(--fx-accent) }
 .drop { min-height: 96px; margin-top: 10px; border: 1px dashed #333; border-radius: 8px; color: var(--fx-2); font-size: 12px; background: none }
 .drop.small { padding: 10px; margin-top: 6px; font-size: 12px }
-.drop:hover, .drop.over { border-color: var(--fx-blue); background: rgba(0, 153, 255, .06); color: var(--fx-1) }
-.drop:focus-within { outline: 2px solid var(--fx-blue) }
+.drop:hover, .drop.over { border-color: var(--fx-accent); background: rgba(255, 106, 31, .06); color: var(--fx-1) }
+.drop:focus-within { outline: 2px solid var(--fx-accent) }
 
 /* sliders: label on the left, the bar in the middle, the value in a small field on the right */
 .sl { grid-template-columns: 98px minmax(0, 1fr) 42px; align-items: center; gap: 0 8px; margin-top: 8px }
@@ -145,8 +147,8 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .sl output { order: 3; display: grid; place-items: center; height: 28px; border-radius: 6px; background: var(--fx-field); color: var(--fx-1); font: 500 11.5px var(--sans); font-variant-numeric: tabular-nums }
 .sl input { grid-column: auto; order: 2; margin: 0; --fill: #3d3d3d; --rail: var(--fx-field); --knob: #e6e6e6 }
 .sl input:hover { --fill: #474747; --rail: var(--fx-hover); --knob: #fff }
-.sl input:focus-visible::-webkit-slider-runnable-track { box-shadow: 0 0 0 2px var(--fx-blue) }
-.sl input:focus-visible::-moz-range-track { box-shadow: 0 0 0 2px var(--fx-blue) }
+.sl input:focus-visible::-webkit-slider-runnable-track { box-shadow: 0 0 0 2px var(--fx-accent) }
+.sl input:focus-visible::-moz-range-track { box-shadow: 0 0 0 2px var(--fx-accent) }
 .sl:hover label, .sl:focus-within label { color: var(--fx-1) }
 .sl:hover output, .sl:focus-within output { color: var(--fx-1) }
 
@@ -156,17 +158,17 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .pals i { height: 28px; border-radius: 6px; border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) }
 .pals button:hover { color: var(--fx-1) }
 .pals button[aria-pressed=true] { color: var(--fx-1) }
-.pals button[aria-pressed=true] i { outline: 2px solid var(--fx-blue); outline-offset: 1px }
+.pals button[aria-pressed=true] i { outline: 2px solid var(--fx-accent); outline-offset: 1px }
 .stops { gap: 5px; margin-bottom: 10px }
 .stops input { height: 30px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) }
 .stops input::-webkit-color-swatch { border-radius: 6px }
 .stops .x { width: 18px; height: 18px; top: -6px; right: -6px; background: #333; font-size: 12px }
 
-/* buttons inside the panel are flat Framer buttons: grey, with blue for the main export */
+/* buttons inside the panel are flat Framer buttons: grey, with orange for the main export */
 .panel .btn { --pill: 8px; min-height: 30px; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: #2a2a2a; color: var(--fx-1); box-shadow: none; font: 600 12px var(--sans); transform: none }
 .panel .btn:hover, .panel .btn:focus-visible { border-radius: 8px; background: #333; box-shadow: none }
-.panel .btn.hot { background: var(--fx-blue); color: #fff }
-.panel .btn.hot:hover, .panel .btn.hot:focus-visible { background: #1aa3ff }
+.panel .btn.hot { background: var(--fx-accent); color: #140b06 }
+.panel .btn.hot:hover, .panel .btn.hot:focus-visible { background: #ff8240 }
 .panel .btn[data-arrow] { padding-right: 12px }
 .panel .btn .tile, .panel .btn .sparks { display: none }
 .btn.wide { margin-top: 8px }
@@ -188,7 +190,7 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .vrow .seg button { min-height: 26px }
 .vprog { margin-top: 10px }
 .vbar { height: 6px; border-radius: 3px; background: var(--fx-field); overflow: hidden }
-.vbar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--fx-blue); transition: width .2s linear }
+.vbar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--fx-accent); transition: width .2s linear }
 .vstat { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: var(--fx-2); font-variant-numeric: tabular-nums }
 .vcancel { border: 0; background: none; color: var(--fx-1); font: 600 12px var(--sans); cursor: pointer; padding: 4px 6px; border-radius: 6px }
 .vcancel:hover { background: var(--fx-hover) }
@@ -200,7 +202,6 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
   body.open-panel .panel { transform: none }
   .tog { display: inline-flex; position: fixed; right: 12px; bottom: 12px; z-index: 5 }
   body.open-panel .tog { opacity: 0; pointer-events: none }
-  .crumb { display: none }
   /* with the sheet up, the stage shrinks to the space above it, so the word stays in sight while you tune it */
   body.open-panel .stage-wrap { bottom: var(--sheet, 0px) }
   .grab { display: block; width: 100%; height: 22px; margin-bottom: -8px; border: 0; background: none; cursor: pointer; position: relative; flex: none }

@@ -149,19 +149,19 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .pk-win pre .k { color: #ff9450 } .pk-win pre .s { color: #ffd2a8 } .pk-win pre .c { color: #857d76 }
 
 /* ---- inner cards in the playground's Framer-style dark scheme: solid #171717 cards with hairline borders, #222
-   fields, #383838 for a picked option, blue rings for a picked palette, one 12px sans scale. The glass container
+   fields, #383838 for a picked option, orange rings for a picked palette, one 12px sans scale. The glass container
    around them and the live preview stay as they are */
-.pk-panel, .pk-card { --fx-bg: #171717; --fx-field: #222; --fx-hover: #2a2a2a; --fx-on: #383838; --fx-line: #262626; --fx-1: #fff; --fx-2: #a3a3a3; --fx-3: #6b6b6b; --fx-blue: #0099ff;
+.pk-panel, .pk-card { --fx-bg: #171717; --fx-field: #222; --fx-hover: #2a2a2a; --fx-on: #383838; --fx-line: #262626; --fx-1: #fff; --fx-2: #a3a3a3; --fx-3: #6b6b6b; --fx-accent: #ff6a1f;
   background: var(--fx-bg); border: 1px solid var(--fx-line); border-radius: 12px; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .7); color: var(--fx-1); font: 500 12px/1.35 var(--sans) }
 .pk-panel .label, .pk-card .label { font: 500 12px/1.2 var(--sans); text-transform: none; letter-spacing: 0; color: var(--fx-2) }
-.pk-panel :focus-visible, .pk-card :focus-visible { outline: 2px solid var(--fx-blue); outline-offset: 1px }
+.pk-panel :focus-visible, .pk-card :focus-visible { outline: 2px solid var(--fx-accent); outline-offset: 1px }
 .pp-sec { gap: 8px; padding: 12px; border-bottom-color: var(--fx-line) }
 .pp-h .label:first-child { font-weight: 600; color: var(--fx-1) }
 .pp-h .label:last-child, .pp-h b { font: 500 12px/1.2 var(--sans); color: var(--fx-3) }
 .pk-logos, .pk-pats, .pp-vals { gap: 5px }
 .pk-logo { height: 48px; border: 0; border-radius: 8px; background: var(--fx-field); color: var(--fx-2); transition: color .2s, background .2s, box-shadow .2s }
 .pk-logo:hover, .pk-logo:focus-visible { background: var(--fx-hover); color: var(--fx-1) }
-.pk-logo.on { background: rgba(0, 153, 255, .1); color: var(--fx-1); box-shadow: inset 0 0 0 1px var(--fx-blue) }
+.pk-logo.on { background: rgba(255, 106, 31, .1); color: var(--fx-1); box-shadow: inset 0 0 0 1px var(--fx-accent) }
 .pk-logo.on .wm { text-shadow: 0 0 14px color-mix(in srgb, var(--hot) 70%, transparent) }
 .pk-ramp-mini { left: 8px; right: 8px; bottom: 6px; height: 2px; border-radius: 2px; opacity: .5 }
 .pk-logo.on .pk-ramp-mini { height: 2px; opacity: 1 }
