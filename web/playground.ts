@@ -118,7 +118,11 @@ const sync = () => {
   press('#pattern button', b => b.dataset.v === S.pattern);
   press('#source button', b => b.dataset.v === S.source);
   $('textBox').hidden = S.source !== 'text'; $('logoBox').hidden = S.source !== 'logo';
-  for (const id in SLIDERS) for (const [k] of SLIDERS[id]) { $<HTMLInputElement>('s-' + k).value = String(S[k]); $('o-' + k).textContent = fmt(S[k]); }
+  for (const id in SLIDERS) for (const [k] of SLIDERS[id]) {
+    const el = $<HTMLInputElement>('s-' + k);
+    el.value = String(S[k]); $('o-' + k).textContent = fmt(S[k]);
+    el.style.setProperty('--p', String((+el.value - +el.min) / (+el.max - +el.min || 1)));
+  }
   $('stops').innerHTML = S.palette.map((c, i) =>
     `<label><input type="color" value="${c}" data-i="${i}" aria-label="Stop ${i + 1}">${S.palette.length > 2 ? `<button type="button" class="x" data-x="${i}" aria-label="Remove stop ${i + 1}">×</button>` : ''}</label>`).join('');
   writeCode();
