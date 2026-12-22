@@ -155,7 +155,7 @@ $('cards').innerHTML = `
       <div class="pp-sec">
         <div class="pp-h"><span class="label">Palette</span><span class="label">07</span></div>
         <div class="pk-logos" role="listbox" aria-label="Presets">
-          ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><sup>${num(i)}</sup><span class="wm wm-${n}">${n}</span><i class="pk-ramp-mini" style="background:linear-gradient(90deg,${presets[n].palette.join(',')})"></i></button>`).join('')}
+          ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><span class="wm wm-${n}">${n}</span><i class="pk-ramp-mini" style="background:linear-gradient(90deg,${presets[n].palette.join(',')})"></i></button>`).join('')}
         </div>
       </div>
       <div class="pp-sec">

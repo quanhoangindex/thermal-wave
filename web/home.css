@@ -93,7 +93,6 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 /* palette: wordmarks in a two-column list, each with a hairline of its ramp */
 .pk-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
 .pk-logo { position: relative; display: grid; place-items: center; height: 56px; padding: 0 8px; border: 1px solid rgba(255, 240, 225, .08); border-radius: 10px; background: rgba(255, 255, 255, .02); color: rgba(236, 235, 230, .5); cursor: pointer; overflow: hidden; transition: color .35s, background .35s, border-color .35s }
-.pk-logo sup { position: absolute; top: 7px; left: 8px; font: 400 9px/1 var(--mono); opacity: .7 }
 .pk-ramp-mini { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; opacity: .35; transition: opacity .35s, height .35s }
 .pk-logo:hover, .pk-logo:focus-visible { color: #fff; background: rgba(255, 255, 255, .05) }
 .pk-logo:hover .pk-ramp-mini { opacity: .8 }
@@ -272,11 +271,6 @@ i.rec { width: 6px; height: 6px; border-radius: 50%; background: var(--red, #e33
 .code pre { margin: 0; padding: 22px; overflow-x: auto; font-size: 13.5px; line-height: 1.7; color: #e9ddd3; min-height: 230px }
 .code pre .k { color: #ff9450 } .code pre .s { color: #ffd2a8 } .code pre .c { color: #857d76 }
 .code .copy { position: absolute; top: 8px; right: 8px }
-.stats { list-style: none; padding: 0; margin: 56px 0 0 }
-.stats li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gutter); align-items: baseline; padding: 18px 0; border-top: var(--rule) }
-.stats li:last-child { border-bottom: var(--rule) }
-.stats b { font: 800 clamp(36px, 4.6vw, 64px)/1 var(--sans); letter-spacing: -.045em }
-.stats span { color: var(--mute) }
 
 /* faq */
 .faq details { border-top: var(--rule) }
