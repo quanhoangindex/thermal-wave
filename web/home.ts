@@ -17,10 +17,6 @@ const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } 
 const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
 // the hero's look; clicking the heat swaps it for another preset and, sometimes, another pattern
 let heroPreset: PresetName = 'pollen', heroPattern: Pattern = 'flow';
-// light looks (a pale base like pollen's lime) get dark ink in the hero and the header over it
-const isLight = (n: PresetName) => { const h = presets[n].palette[0].slice(1), [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5; };
-const toneHero = () => { document.getElementById('hero')!.dataset.tone = isLight(heroPreset) ? 'light' : 'dark'; };
-toneHero();
 const heroLook = (): ThermalWaveOptions => ({ ...presets[heroPreset], palette: presets[heroPreset].palette, pattern: heroPattern });
 const MODES: Record<string, () => ThermalWaveOptions> = {
   field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35 }),
@@ -64,7 +60,6 @@ const onScroll = () => {
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
   nav.dataset.on = under?.dataset.theme ?? 'heat';
-  nav.dataset.tone = under?.dataset.tone ?? '';
   wideScroll();
 };
 let queued = false;
@@ -109,7 +104,6 @@ const reheat = () => {
   heroPreset = pickOther(Object.keys(presets) as PresetName[], heroPreset);
   heroPattern = Math.random() < 0.5 ? 'flow' : pickOther(HERO_PATTERNS, heroPattern);
   $('lookName').textContent = `${heroPreset[0].toUpperCase() + heroPreset.slice(1)} · ${heroPattern}`;
-  toneHero(); onScroll();
   if (mode === 'title') bg.set({ ...heroLook(), seed: Math.random() * 100 });
 };
 $('hero').addEventListener('click', e => { if (!(e.target as HTMLElement).closest('a, button, input, label, .lead')) reheat(); });
@@ -214,7 +208,7 @@ const showPreset = (n: PresetName, force = false) => {
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
   $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}&pattern=${patOf(n)}`;
   document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.classList.toggle('on', el.dataset.pat === patOf(n)));
-  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`; document.querySelector<HTMLElement>('.pk-stage')!.dataset.tone = isLight(n) ? 'light' : 'dark';
+  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`;
   $('pkCode').innerHTML = paint(codeFor(n));
   document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };

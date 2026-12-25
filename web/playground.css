@@ -195,9 +195,6 @@ body.framed .stage-wrap { padding-right: calc(320px + 28px) }
 .vcancel { border: 0; background: none; color: var(--fx-1); font: 600 12px var(--sans); cursor: pointer; padding: 4px 6px; border-radius: 6px }
 .vcancel:hover { background: var(--fx-hover) }
 .panel .btn:disabled { opacity: .45; cursor: default }
-/* light palettes: the logo and the floating buttons over the effect switch to navy */
-body[data-tone=light] .pbar { color: #16192e }
-body[data-tone=light] .tog { background: #16192e; color: #f3f6c8 }
 .tog { display: none }
 .grab { display: none }
 @media (max-width: 760px) {

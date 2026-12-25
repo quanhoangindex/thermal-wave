@@ -41,19 +41,6 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .try input { font: 900 20px/1 var(--heat); letter-spacing: -.01em; text-transform: uppercase; color: var(--on-ink); background: rgba(11, 10, 9, .4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(236, 235, 230, .28); border-radius: 3px; padding: 12px 14px; min-height: 48px }
 .try input::placeholder { color: rgba(236, 235, 230, .45) }
 /* bottom right of the hero: the current look (also a button) and a scroll cue with a drop running down a line */
-/* light looks (pollen's lime): navy ink instead of white, for the hero and the header while it is over the hero */
-#hero[data-tone=light], .nav[data-tone=light] { --ink-on: #16192e; color: var(--ink-on); --mute: rgba(22, 25, 46, .72) }
-#hero[data-tone=light] .lead { text-shadow: none }
-#hero[data-tone=light] .btn, .nav[data-tone=light] .btn { --b: var(--ink-on); --f: #f3f6c8 }
-#hero[data-tone=light] .btn.ghost { --f: var(--ink-on); background: rgba(255, 255, 255, .38) }
-#hero[data-tone=light] .try .label { color: rgba(22, 25, 46, .72) }
-#hero[data-tone=light] .try input { color: var(--ink-on); background: rgba(255, 255, 255, .4) }
-#hero[data-tone=light] .try input::placeholder { color: rgba(22, 25, 46, .4) }
-#hero[data-tone=light] .scroll-cue { text-shadow: none }
-#hero[data-tone=light] .scroll-cue i { background: rgba(22, 25, 46, .25) } #hero[data-tone=light] .scroll-cue i::after { background: var(--ink-on) }
-.nav[data-tone=light] .gh { color: var(--ink-on) }
-#hero[data-tone=light] .look { background: rgba(255, 255, 255, .42) } #hero[data-tone=light] .look .label { color: rgba(22, 25, 46, .65) } #hero[data-tone=light] .look .label:first-child { color: var(--ink-on) }
-@media (max-width: 900px) { .nav[data-on=heat][data-tone=light] { background: linear-gradient(180deg, rgba(240, 244, 200, .6), rgba(240, 244, 200, .2)) } }
 .hero-foot { position: absolute; right: var(--gutter); bottom: 40px; display: flex; align-items: flex-end; gap: 28px }
 .look { display: grid; justify-items: end; gap: 6px; padding: 10px 12px; border: 0; border-radius: 3px; background: rgba(11, 10, 9, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; text-align: right; cursor: pointer; transition: background-color .4s var(--ease) }
 .look:hover { background: rgba(11, 10, 9, .55) }
@@ -96,7 +83,6 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .pk-chip em { font-style: normal }
 .pk-id { position: absolute; top: 18px; right: 16px; color: rgba(255, 255, 255, .75) }
 .pk-cap { position: absolute; left: 16px; bottom: 14px; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 8px rgba(0, 0, 0, .5) }
-.pk-stage[data-tone=light] .pk-cap, .pk-stage[data-tone=light] .pk-id { color: rgba(22, 25, 46, .72); text-shadow: none }
 
 .pk-panel { display: flex; flex-direction: column; border-radius: 14px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 240, 225, .09); overflow: hidden }
 .pp-sec { display: grid; gap: 10px; padding: 14px; border-bottom: 1px solid rgba(255, 240, 225, .08) }
