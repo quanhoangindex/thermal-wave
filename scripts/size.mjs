@@ -2,8 +2,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+// fileURLToPath, not .pathname: on Windows .pathname gives /C:/... and the path ends up as C:\C:\...
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const BUDGET_KB = { 'index.js': 6.5, 'react.js': 7, 'element.js': 7.5 };
 
 const deps = (file, seen = new Set()) => {
