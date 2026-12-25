@@ -16,7 +16,11 @@ let heroText = 'THERMAL\nWAVE';
 const heroFit = () => (mobile() ? { x: 0.5, y: 0.25, width: 0.92, height: 0.3 } : { x: 0.665, y: 0.42, width: 0.6, height: 0.6 });
 const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
 // the hero's look; clicking the heat swaps it for another preset and, sometimes, another pattern
-let heroPreset: PresetName = 'stage', heroPattern: Pattern = 'flow';
+let heroPreset: PresetName = 'pollen', heroPattern: Pattern = 'flow';
+// light looks (a pale base like pollen's lime) get dark ink in the hero and the header over it
+const isLight = (n: PresetName) => { const h = presets[n].palette[0].slice(1), [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5; };
+const toneHero = () => { document.getElementById('hero')!.dataset.tone = isLight(heroPreset) ? 'light' : 'dark'; };
+toneHero();
 const heroLook = (): ThermalWaveOptions => ({ ...presets[heroPreset], palette: presets[heroPreset].palette, pattern: heroPattern });
 const MODES: Record<string, () => ThermalWaveOptions> = {
   field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35 }),
@@ -60,6 +64,7 @@ const onScroll = () => {
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
   nav.dataset.on = under?.dataset.theme ?? 'heat';
+  nav.dataset.tone = under?.dataset.tone ?? '';
   wideScroll();
 };
 let queued = false;
@@ -104,6 +109,7 @@ const reheat = () => {
   heroPreset = pickOther(Object.keys(presets) as PresetName[], heroPreset);
   heroPattern = Math.random() < 0.5 ? 'flow' : pickOther(HERO_PATTERNS, heroPattern);
   $('lookName').textContent = `${heroPreset[0].toUpperCase() + heroPreset.slice(1)} · ${heroPattern}`;
+  toneHero(); onScroll();
   if (mode === 'title') bg.set({ ...heroLook(), seed: Math.random() * 100 });
 };
 $('hero').addEventListener('click', e => { if (!(e.target as HTMLElement).closest('a, button, input, label, .lead')) reheat(); });
@@ -139,7 +145,7 @@ const PAT_ICON: Record<Pattern, string> = {
   flames: '<path d="M20 22c-6 0-9-4-8-9 1-3 4-5 4-9 3 2 4 5 3 8 2-1 3-3 3-5 3 3 5 6 4 10-1 3-3 5-6 5z"/><circle cx="31" cy="5" r="1"/><circle cx="9" cy="8" r=".8"/>',
 };
 const BLURB: Record<PresetName, string> = {
-  stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
+  pollen: 'Lime, pastel streaks, navy title', stage: 'Cold outlines, warm field', infrared: 'White hot on violet', iron: 'The classic thermal ramp',
   ice: 'Glacier blue', acid: 'Toxic green outlines', ash: 'Smoke, cold title', sonar: 'Contour arcs from below',
 };
 const num = (i: number) => String(i + 1).padStart(2, '0');
@@ -153,7 +159,7 @@ $('cards').innerHTML = `
     </div>
     <aside class="pk-panel" aria-label="Preset controls">
       <div class="pp-sec">
-        <div class="pp-h"><span class="label">Palette</span><span class="label">07</span></div>
+        <div class="pp-h"><span class="label">Palette</span><span class="label">${num(NAMES.length - 1)}</span></div>
         <div class="pk-logos" role="listbox" aria-label="Presets">
           ${NAMES.map((n, i) => `<button class="pk-logo" type="button" role="option" data-p="${n}" style="--hot:${presets[n].palette[4]}" aria-label="${n}, ${BLURB[n]}"><span class="wm wm-${n}">${n}</span><i class="pk-ramp-mini" style="background:linear-gradient(90deg,${presets[n].palette.join(',')})"></i></button>`).join('')}
         </div>
@@ -192,8 +198,8 @@ pkCanvas.setAttribute('aria-hidden', 'true');
 $('pkLive').append(pkCanvas);
 let patPick: Pattern | null = null;
 const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, pattern: patPick ?? presets[n].pattern, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
-const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook('stage') });
-let picked: PresetName = 'stage', shownPk: PresetName | null = null;
+const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook(NAMES[0]) });
+let picked: PresetName = 'pollen', shownPk: PresetName | null = null;
 const patOf = (n: PresetName) => patPick ?? presets[n].pattern;
 const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',${patOf(n) !== presets[n].pattern ? `\n  pattern: '${patOf(n)}',` : ''}\n  fontFamily: 'Unbounded',\n});`;
 const f2 = (v: number) => (v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/^0/, ''));
@@ -208,7 +214,7 @@ const showPreset = (n: PresetName, force = false) => {
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
   $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}&pattern=${patOf(n)}`;
   document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.classList.toggle('on', el.dataset.pat === patOf(n)));
-  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`;
+  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`; document.querySelector<HTMLElement>('.pk-stage')!.dataset.tone = isLight(n) ? 'light' : 'dark';
   $('pkCode').innerHTML = paint(codeFor(n));
   document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };
@@ -466,7 +472,7 @@ reveals();
 scrollFill();
 onScroll();
 
-showPreset('stage');
+showPreset(NAMES[0]);
 
 // ---------- the coffee nudge: one small, polite card in the bottom right.
 // It waits until someone has really looked around (past the presets, or 40 seconds in), never shows while the

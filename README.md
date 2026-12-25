@@ -83,7 +83,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `fontFamily`, `fontWeight` | `system-ui`, `900` | Any CSS font. |
 | `uppercase` | `true` | Set the title in capitals. |
 | `letterSpacing` | `-0.02` | In em. |
-| `preset` | `'stage'` | Sets palette, variant, textHeat, halo, backgroundHeat and pattern. Seven: `stage`, `infrared`, `iron`, `ice`, `acid`, `ash`, `sonar`. |
+| `preset` | `'stage'` | Sets palette, variant, textHeat, halo, backgroundHeat and pattern. Eight: `pollen`, `stage`, `infrared`, `iron`, `ice`, `acid`, `ash`, `sonar`. |
 | `palette` | preset's | A preset name or your own stops, cold to hot, any CSS colors. |
 | `variant` | preset's | `'outline'`: glowing edges, cold centres. `'filled'`: whole letters heat up. |
 | `softness` | `0.6` | How far the letter edges soften (0.1 to 1.6). |

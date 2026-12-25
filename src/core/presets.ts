@@ -18,6 +18,8 @@ export interface Preset {
 
 /** Ready-made looks. Each sets the palette and how the title reads against the field. */
 export const presets = {
+  /** Pollen: a lime field with mint, peach and lavender streaks, indigo drips and a dark navy title. */
+  pollen: { palette: ['#d6dd4f', '#bde0b0', '#f0b8a4', '#c4c0f0', '#5b4fc4', '#16192e'], variant: 'filled', textHeat: 0.97, halo: 0.18, backgroundHeat: 0.15, pattern: 'flow' },
   /** Orange stage visual: cold outlined letters in a warm field. */
   stage: { palette: ['#1c1b20', '#3b3337', '#e3341b', '#ff6a1f', '#ff9450', '#ffc8a2'], variant: 'outline', textHeat: 0.47, halo: 1, backgroundHeat: 0.74, pattern: 'flow' },
   /** Thermal camera: white-hot letters in a violet night. */

@@ -106,7 +106,10 @@ for (const id in SLIDERS) $(id).innerHTML = SLIDERS[id].map(([k, l, min, max, st
 
 const fmt = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
 const press = (sel: string, on: (b: HTMLElement) => boolean) => qa(sel).forEach(b => b.setAttribute('aria-pressed', String(on(b))));
+// a pale base colour (pollen's lime) gets dark ink on the logo and the controls that float over the effect
+const lightBase = (hex: string) => { const h = hex.replace('#', ''), [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5; };
 const sync = () => {
+  document.body.dataset.tone = lightBase(S.palette[0] ?? '#000') ? 'light' : 'dark';
   const ta = $<HTMLTextAreaElement>('text');
   if (document.activeElement !== ta) ta.value = S.text;
   ta.classList.toggle('cased', !font().upper);
