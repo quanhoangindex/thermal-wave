@@ -59,9 +59,7 @@ const onScroll = () => {
   // the nav takes the colours of the top-most section under it
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
-  // over the bright texture tiles it needs its dark bar to stay readable
-  const w = $('textures').getBoundingClientRect();
-  nav.dataset.on = w.top < 1 && w.bottom > 64 ? 'ink' : under?.dataset.theme ?? 'heat';
+  nav.dataset.on = under?.dataset.theme ?? 'heat';
   wideScroll();
 };
 let queued = false;
@@ -240,12 +238,10 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
   ['grain', 'infrared', 'flow', 'Printed and rough'], ['ribbed', 'iron', 'flow', 'Behind fluted glass'], ['smoke', 'ash', 'flow', 'Billows and rises'], ['silk', 'pollen', 'flow', 'Folded cloth'],
 ];
 (() => {
-  const sec = $('textures'), scene = $('tx'), list = $('txList'), n = WALL.length;
+  const sec = $('textures'), scene = $('tx'), n = WALL.length;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   sec.classList.toggle('flat', still);
   scene.innerHTML = `<div class="tx-spin">${WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('')}</div>`;
-  list.innerHTML = WALL.map(([t]) => `<button type="button">${t}</button>`).join('');
-  const names = [...list.querySelectorAll('button')];
   const cards = [...scene.querySelectorAll<HTMLAnchorElement>('.tx-tile')].map((el, i) => {
     const c = el.querySelector('canvas')!;
     return { el, c, g: c.getContext('2d')!, look: WALL[i], away: 0, drawn: false };
@@ -274,12 +270,12 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
   // ---- the spiral: each card is one step round and one step down from the last, and the ten repeat
   // without end, so there are always cards above and below. u is the card in front, and may be a fraction
   let R = 400, pitch = 120, u = 0, goal = 0, front = -1;
-  const STEP = 44;                                                        // degrees between two cards
+  const STEP = 56;                                                        // degrees between two cards
   const measure = () => {
     const W = scene.clientWidth, H = scene.clientHeight, small = innerWidth <= 900;
-    const cw = Math.round(small ? Math.min(W * 0.62, H * 0.52) : Math.min(W * 0.38, H * 0.48, 440)), ch = Math.round(cw * 1.22);
+    const cw = Math.round(small ? Math.min(W * 0.62, H * 0.52) : Math.min(W * 0.3, H * 0.5, 460)), ch = Math.round(cw * 1.22);
     scene.style.setProperty('--cw', `${cw}px`); scene.style.setProperty('--ch', `${ch}px`);
-    R = cw * 1.42; pitch = ch * 0.34;
+    R = cw * 1.05; pitch = ch * 0.23;
   };
   const place = () => {
     cards.forEach((x, i) => {
@@ -288,7 +284,7 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
       const gone = Math.max(0, Math.min(1, (4.9 - x.away) * 1.6));          // the ends of the spiral fade out
       x.el.style.visibility = gone ? '' : 'hidden';
       x.el.style.opacity = gone.toFixed(3);
-      x.el.style.transform = `translate3d(0, ${(k * pitch).toFixed(1)}px, ${(-R).toFixed(1)}px) rotateY(${a.toFixed(2)}deg) translateZ(${R.toFixed(1)}px) rotateZ(${(-13 * Math.sin(a * Math.PI / 180)).toFixed(2)}deg)`;
+      x.el.style.transform = `translate3d(0, ${(k * pitch).toFixed(1)}px, ${(-R).toFixed(1)}px) rotateY(${a.toFixed(2)}deg) translateZ(${R.toFixed(1)}px) rotateZ(${(-5 * Math.sin(a * Math.PI / 180)).toFixed(2)}deg)`;
       x.el.style.setProperty('--shade', ((1 - cos) * 0.36).toFixed(3));
       x.el.style.setProperty('--label', Math.max(0, 1 - x.away * 1.8).toFixed(3));
     });
@@ -296,7 +292,6 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
     if (f !== front) {
       front = f;
       cards.forEach((x, i) => x.el.classList.toggle('front', i === f));
-      names.forEach((b, i) => b.setAttribute('aria-current', String(i === f)));
     }
   };
   // scroll through the pinned stretch, eased so each card rests a moment in front
@@ -327,7 +322,6 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
     measure(); aim(); u = goal; place();
     new ResizeObserver(() => { measure(); aim(); place(); }).observe(scene);
     addEventListener('scroll', aim, { passive: true });
-    names.forEach((b, i) => b.addEventListener('click', () => go(i)));
     cards.forEach((x, i) => {
       // a card further round comes to the front first; the one in front opens the playground
       x.el.addEventListener('click', e => { if (i !== front) { e.preventDefault(); go(i); } });
