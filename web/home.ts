@@ -1,4 +1,4 @@
-import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Pattern, type Texture, type ThermalWaveOptions } from '../src';
+import { thermalWave, presets, paletteCss, PATTERNS, TEXTURES, type PresetName, type Pattern, type Texture, type ThermalWaveOptions } from '../src';
 import { SITE } from './config';
 import { reveals, scrollFill, arrowTiles, toast, copyText } from './motion';
 
@@ -19,10 +19,10 @@ const MIX = ['#0b0620', '#3a0f4f', '#a3123f', '#ff4a1c', '#ff9a4d', '#ffe0b8'];
 let heroPreset: PresetName = 'pollen', heroPattern: Pattern = 'flow';
 const heroLook = (): ThermalWaveOptions => ({ ...presets[heroPreset], palette: presets[heroPreset].palette, pattern: heroPattern });
 const MODES: Record<string, () => ThermalWaveOptions> = {
-  field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35 }),
-  title: () => ({ text: heroText, image: null, warp: 1.3, fit: heroFit(), speed: 0.35, ...heroLook() }),
+  field: () => ({ text: '', image: null, palette: MIX, backgroundHeat: 0.47, warp: 1.5, pattern: 'flow', speed: 0.35, resolution: 0.45 }),
+  title: () => ({ resolution: 0.62, text: heroText, image: null, warp: 1.3, fit: heroFit(), speed: 0.35, ...heroLook() }),
   // closing: real fire, licking up from the bottom of the section with sparks rising
-  fire: () => ({ text: '', image: null, palette: ['#0a0605', '#3b0d07', '#a8160d', '#ff4a1c', '#ffb347', '#fff4cf'], warp: 1.2, backgroundHeat: 0.72, pattern: 'flames', speed: 1 }),
+  fire: () => ({ text: '', image: null, palette: ['#0a0605', '#3b0d07', '#a8160d', '#ff4a1c', '#ffb347', '#fff4cf'], warp: 1.2, backgroundHeat: 0.72, pattern: 'flames', speed: 1, resolution: 0.45 }),
 };
 const bg = thermalWave($<HTMLCanvasElement>('bg'), { preset: 'stage', fontFamily: 'Unbounded', fontWeight: 900, cursorHeat: 0.6, ...MODES.title() });
 
@@ -48,12 +48,12 @@ const visibleHeight = (sec: HTMLElement) => {
 // and stops drawing when none is.
 const bgCanvas = $<HTMLCanvasElement>('bg');
 const heatSecs = sections.filter(sec => sec.dataset.show);
-let mode = '', home: HTMLElement | null = null;
+let mode = '', home: HTMLElement | null = null, resting = false;
 const nav = $('nav');
 const onScroll = () => {
   let best: HTMLElement | null = null, bestH = 0;
   for (const sec of heatSecs) { const h = visibleHeight(sec); if (h > bestH) { bestH = h; best = sec; } }
-  bg.set({ paused: !best });
+  if (resting !== !best) bg.set({ paused: resting = !best });
   if (best && best !== home) { home = best; best.prepend(bgCanvas); }
   if (best && best.dataset.show !== mode) { mode = best.dataset.show!; bg.set(MODES[mode]()); }
   // the nav takes the colours of the top-most section under it
@@ -163,6 +163,10 @@ $('cards').innerHTML = `
         <div class="pk-pats" role="listbox" aria-label="Patterns">${PATTERNS.map(p => `<button type="button" role="option" class="pk-pat" data-pat="${p}" title="${p}" aria-label="${p}"><svg viewBox="0 0 40 24" aria-hidden="true">${PAT_ICON[p]}</svg><span>${p}</span></button>`).join('')}</div>
       </div>
       <div class="pp-sec">
+        <div class="pp-h"><span class="label">Texture</span><span class="label" id="ppTex">clean</span></div>
+        <div class="pk-pats" role="listbox" aria-label="Textures">${TEXTURES.map(t => `<button type="button" role="option" class="pk-tex" data-tex="${t}">${t}</button>`).join('')}</div>
+      </div>
+      <div class="pp-sec">
         <div class="pp-h"><span class="label">Look</span><b id="piName">stage</b></div>
         <div class="pp-vals"><span><em>Text heat</em><i id="piText">.47</i></span><span><em>Halo</em><i id="piHalo">1.0</i></span><span><em>Field</em><i id="piBg">.74</i></span></div>
         <div class="pp-row"><span class="pi-seg"><i data-v="filled">Filled</i><i data-v="outline">Outline</i></span><span class="pi-sw" id="piSw"></span></div>
@@ -190,12 +194,13 @@ $('cards').innerHTML = `
 const pkCanvas = document.createElement('canvas');
 pkCanvas.setAttribute('aria-hidden', 'true');
 $('pkLive').append(pkCanvas);
-let patPick: Pattern | null = null;
-const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, pattern: patPick ?? presets[n].pattern, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
+let patPick: Pattern | null = null, texPick: Texture = 'clean';
+const stageLook = (n: PresetName): ThermalWaveOptions => ({ ...presets[n], palette: presets[n].palette, pattern: patPick ?? presets[n].pattern, texture: texPick, preset: n, text: n.toUpperCase(), fontFamily: 'Unbounded', fontWeight: 900, fit: innerWidth < 700 ? { y: 0.5, width: 0.8, height: 0.34 } : { y: 0.44, width: 0.6, height: 0.36 } });
 const pk = thermalWave(pkCanvas, { resolution: 0.7, cursorHeat: 0.8, speed: 0.35, warp: 1.3, ...stageLook(NAMES[0]) });
 let picked: PresetName = 'pollen', shownPk: PresetName | null = null;
 const patOf = (n: PresetName) => patPick ?? presets[n].pattern;
-const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',${patOf(n) !== presets[n].pattern ? `\n  pattern: '${patOf(n)}',` : ''}\n  fontFamily: 'Unbounded',\n});`;
+const playUrl = (n: PresetName) => `./playground.html#preset=${n}&pattern=${patOf(n)}&texture=${texPick}`;
+const codeFor = (n: PresetName) => `import { thermalWave } from 'thermal-wave';\n\nthermalWave(canvas, {\n  text: 'HEAT',\n  preset: '${n}',${patOf(n) !== presets[n].pattern ? `\n  pattern: '${patOf(n)}',` : ''}${texPick !== 'clean' ? `\n  texture: '${texPick}',` : ''}\n  fontFamily: 'Unbounded',\n});`;
 const f2 = (v: number) => (v >= 1 ? v.toFixed(1) : v.toFixed(2).replace(/^0/, ''));
 const showPreset = (n: PresetName, force = false) => {
   if (n === shownPk && !force) return;
@@ -206,9 +211,10 @@ const showPreset = (n: PresetName, force = false) => {
   $('piName').textContent = n; $('piText').textContent = f2(P.textHeat); $('piHalo').textContent = f2(P.halo); $('piBg').textContent = f2(P.backgroundHeat);
   document.querySelectorAll<HTMLElement>('.pi-seg i').forEach(el => el.classList.toggle('on', el.dataset.v === P.variant));
   $('piSw').innerHTML = P.palette.map(c => `<i style="background:${c}"></i>`).join('');
-  $<HTMLAnchorElement>('piOpen').href = `./playground.html#preset=${n}&pattern=${patOf(n)}`;
+  $<HTMLAnchorElement>('piOpen').href = playUrl(n);
+  document.querySelectorAll<HTMLElement>('.pk-tex').forEach(el => el.classList.toggle('on', el.dataset.tex === texPick)); $('ppTex').textContent = texPick;
   document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.classList.toggle('on', el.dataset.pat === patOf(n)));
-  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}`;
+  $('ppPat').textContent = patOf(n); $('pkCap').textContent = `${BLURB[n]} · ${patOf(n)}${texPick === 'clean' ? '' : ' · ' + texPick}`;
   $('pkCode').innerHTML = paint(codeFor(n));
   document.querySelectorAll<HTMLElement>('.pk-logo, .pk-ramp').forEach(el => el.classList.toggle('on', el.dataset.p === n));
 };
@@ -222,7 +228,7 @@ for (const el of pickers) {
 document.querySelector('.pk-logos')!.addEventListener('pointerleave', () => showPreset(picked));
 document.querySelector('.pk-ramps')!.addEventListener('pointerleave', () => showPreset(picked));
 $('pkCopy').addEventListener('click', e => copyText(codeFor(shownPk ?? picked), e.currentTarget as HTMLElement));
-document.querySelector('.pk-frame')!.addEventListener('click', () => { const n = shownPk ?? picked; location.href = `./playground.html#preset=${n}&pattern=${patOf(n)}`; });
+document.querySelector('.pk-frame')!.addEventListener('click', () => { const n = shownPk ?? picked; location.href = playUrl(n); });
 // patterns: pick one to see it in the current palette; pick the preset's own again to go back to it
 document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListener('click', () => {
   const p = el.dataset.pat as Pattern, n = shownPk ?? picked;
@@ -230,8 +236,13 @@ document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListe
   showPreset(n, true);
 }));
 
-// ---------- textures: ten live cards on a 3D spiral, turned by the page's scroll. One hidden engine draws the cards
-// in turn and copies each frame over: the one in front every frame, the rest as often as the machine can keep up.
+document.querySelectorAll<HTMLElement>('.pk-tex').forEach(el => el.addEventListener('click', () => {
+  texPick = el.dataset.tex as Texture;
+  showPreset(shownPk ?? picked, true);
+}));
+
+// ---------- textures: ten live cards on a 3D spiral, turned by the page's scroll. One hidden engine draws one
+// card per frame and copies it over: mostly the one in front, now and then the ones beside it, rarely the ones behind.
 const WALL: [Texture, PresetName, Pattern, string][] = [
   ['halftone', 'sonar', 'flow', 'Magazine dots'], ['dither', 'pollen', 'flow', 'Old computer dots'], ['lines', 'stage', 'flow', 'Engraved, like a banknote'],
   ['pixel', 'ice', 'swirl', 'Big blocks'], ['ascii', 'acid', 'flow', 'Typed out'], ['liquid', 'infrared', 'flow', 'Molten metal'],
@@ -244,12 +255,12 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
   scene.innerHTML = `<div class="tx-spin">${WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('')}</div>`;
   const cards = [...scene.querySelectorAll<HTMLAnchorElement>('.tx-tile')].map((el, i) => {
     const c = el.querySelector('canvas')!;
-    return { el, c, g: c.getContext('2d')!, look: WALL[i], away: 0, drawn: false };
+    return { el, c, g: c.getContext('2d')!, look: WALL[i], away: 0, drawn: false, debt: 0 };
   });
 
   // ---- drawing
   const BOX = 360;
-  let eng: ReturnType<typeof thermalWave> | null = null, time = 20, turn = 0, share = 2;
+  let eng: ReturnType<typeof thermalWave> | null = null, time = 20, skip = false, slow = 16;
   const start = () => {
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
@@ -313,10 +324,18 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
       if (Math.abs(d) > 0.0005) { u += d * (1 - Math.exp(-dt / 110)); place(); }
     } else if (cards.every(x => x.drawn)) return;
     time += dt / 1000;
-    share += ((dt > 30 ? 6 : dt > 20 ? 3 : 2) - share) * 0.05;
-    if (!still) paintCard(cards[front]);
-    const rest = cards.filter((x, i) => still ? !x.drawn : i !== front && x.away < 4.9);
-    for (let i = Math.ceil(rest.length / Math.round(share)); i > 0 && rest.length; i--) paintCard(rest[turn++ % rest.length]);
+    // one card per frame, every other frame on a machine that is behind
+    slow += (dt - slow) * 0.05;
+    skip = slow > 22 && !skip;
+    if (skip) return;
+    let next: typeof cards[number] | null = null;
+    for (const x of cards) {
+      if (still) { if (!x.drawn) next = x; continue; }
+      if (x.away >= 4.9) continue;
+      x.debt += x.away < 1.6 ? (1 - x.away / 1.7) ** 1.6 + 0.04 : 0.03;    // how often a card is due, by how near the front it is
+      if (!next || x.debt > next.debt) next = x;
+    }
+    if (next) { next.debt = 0; paintCard(next); }
   };
   if (!still) {
     measure(); aim(); u = goal; place();
@@ -328,6 +347,10 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
       x.el.addEventListener('focus', () => { if (i !== front && x.el.matches(':focus-visible')) go(i); });
     });
   }
+  // get the engine and a first picture on every card ready while the page is idle, so arriving here costs nothing
+  const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 300));
+  const warm = () => { if (!eng) start(); const x = cards.find(c => !c.drawn); if (x && !near) { paintCard(x); idle(warm); } };
+  setTimeout(() => idle(warm), 1500);
   new IntersectionObserver(es => {
     near = es[es.length - 1].isIntersecting;
     if (near) { if (!eng) start(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -447,8 +470,7 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (seen) {
       const d = goal - s;
-      s += still.matches || Math.abs(d) < 0.3 ? d : d * (1 - Math.exp(-dt * 10));
-      place();
+      if (d) { s += still.matches || Math.abs(d) < 0.3 ? d : d * (1 - Math.exp(-dt * 10)); place(); }
     }
     requestAnimationFrame(tick);
   };
@@ -533,21 +555,22 @@ const SNIPPETS: Record<string, string> = {
 const fx = thermalWave(canvas, {
   text: 'HEAT',
   preset: 'stage',
+  texture: 'halftone',
   fontFamily: 'Unbounded',
 });
 
-fx.set({ text: 'FEVER' }); // change it live`,
+fx.set({ texture: 'liquid' }); // change it live`,
   React: `import { ThermalWave } from 'thermal-wave/react';
 
 export function Hero() {
-  return <ThermalWave text="HEAT" preset="stage"
+  return <ThermalWave text="HEAT" preset="stage" texture="lines"
     fontFamily="Unbounded" style={{ height: '100vh' }} />;
 }`,
   'Web component': `<script type="module">
   import 'thermal-wave/element';
 </script>
 
-<thermal-wave text="HEAT" preset="infrared"
+<thermal-wave text="HEAT" preset="infrared" texture="halftone"
   font-family="Unbounded" style="height: 60vh"></thermal-wave>`,
 };
 let tab = 'Plain JS';

@@ -1,4 +1,4 @@
-import { VERTEX, FRAGMENT } from './shader';
+import { VERTEX, CLEAN, FIELD, TEXTURED } from './shader';
 import { presets, PATTERNS, TEXTURES, type PresetName, type Variant, type Pattern, type Texture } from './presets';
 import { paletteRamp, paletteCss } from './palette';
 import { renderTitle, loadFont, type TitleSpec } from './text';
@@ -53,6 +53,8 @@ export interface ThermalWaveOptions {
   fit?: { x?: number; y?: number; width?: number; height?: number };
   /** Render scale of the field. The effect is soft by design, so 0.6 looks the same as 1 for a fraction of the work. */
   resolution?: number;
+  /** Lower the render scale by itself on a device that can't keep up. On by default. */
+  adaptive?: boolean;
   /** Changes the shape of the field. */
   seed?: number;
   /** Play the melt-in when the title changes. */
@@ -90,8 +92,11 @@ type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' |
 const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat' | 'pattern'> = {
   text: '', fontFamily: 'system-ui, sans-serif', fontWeight: 900, uppercase: true, letterSpacing: -0.02,
   preset: 'stage', softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5,
-  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, origin: null, texture: 'clean', textureSize: 1, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
+  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, origin: null, texture: 'clean', textureSize: 1, resolution: 0.62, adaptive: true, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
 };
+
+/** The size of the heat field under a texture, against the canvas. */
+const FIELD_SCALE = 0.42;
 
 const originOf = (p: Pattern) => (p === 'ripple' ? { x: 0.5, y: 1.04 } : p === 'interference' ? { x: 0.5, y: 1.02 } : { x: 0.5, y: 0.5 });
 
@@ -136,8 +141,9 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   }
 
   // ---- GPU resources (rebuilt after a lost context)
-  let program: WebGLProgram, texText: WebGLTexture, texPal: WebGLTexture;
-  const U: Record<string, WebGLUniformLocation | null> = {};
+  let texText: WebGLTexture, texPal: WebGLTexture, texField: WebGLTexture, small: WebGLFramebuffer, fieldSize = '';
+  type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
+  let progs: Record<string, Prog> = {};
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src); gl.compileShader(s);
@@ -153,19 +159,30 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
+  // each shader is compiled the first time it is needed, so a clean field never pays for the textures
+  const use = (name: string, src: string): Prog['u'] => {
+    let g = progs[name];
+    if (!g) {
+      const p = gl.createProgram()!;
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, src));
+      gl.bindAttribLocation(p, 0, 'a');
+      gl.linkProgram(p); gl.useProgram(p);
+      g = progs[name] = { p, u: {} };
+      for (const k of ['uText', 'uPal', 'uField', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt', 'uPattern', 'uOrigin', 'uTexture', 'uCell', 'uStops'])
+        g.u[k] = gl.getUniformLocation(p, k);
+      gl.uniform1i(g.u.uText, 0); gl.uniform1i(g.u.uPal, 1); gl.uniform1i(g.u.uField, 2);
+    }
+    gl.useProgram(g.p);
+    return g.u;
+  };
   const setup = () => {
-    program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-    gl.linkProgram(program); gl.useProgram(program);
+    progs = {}; fieldSize = '';
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(program, 'a');
-    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['uText', 'uPal', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt', 'uPattern', 'uOrigin', 'uTexture', 'uCell', 'uStops'])
-      U[k] = gl.getUniformLocation(program, k);
-    texText = makeTex(0); texPal = makeTex(1);
-    gl.uniform1i(U.uText, 0); gl.uniform1i(U.uPal, 1);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    texText = makeTex(0); texPal = makeTex(1); texField = makeTex(2);
+    small = gl.createFramebuffer()!;
     uploadPalette(); uploadTitle();
   };
 
@@ -202,11 +219,11 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   // ---- size follows the canvas's own box
   // printed textures have hard edges, so they are drawn at full sharpness
   const sharp = () => { const i = TEXTURES.indexOf(opts.texture); return i > 0 && i < 8; };
-  let lastAspect = 0, cssWidth = 0, scale = 0;
+  let lastAspect = 0, cssWidth = 0, scale = 0, quality = 1;
   const scaleNow = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const cap = Math.sqrt(3.7e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight * dpr * dpr));
-    return dpr * (sharp() ? Math.max(opts.resolution, Math.min(1, cap)) : opts.resolution);   // full size, up to about 2560 x 1440
+    return quality * dpr * (sharp() ? Math.max(opts.resolution, Math.min(1, cap)) : opts.resolution);   // full size, up to about 2560 x 1440
   };
   const resize = () => {
     scale = scaleNow();
@@ -237,34 +254,67 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
+  // ---- keeping up: when frames come in slowly, draw fewer pixels. If that doesn't help, the wait is not ours
+  // (a 30 Hz screen, battery saver, a busy page), so go back to full quality and leave it there.
+  let count = -40, sum = 0, before = 0, settled = false;
+  const pace = (ms: number) => {
+    if (settled || ++count <= 0) return;
+    sum += ms;
+    if (count < 50) return;
+    const avg = sum / count; count = -10; sum = 0;
+    if (before && avg > before * 0.93) { quality = 1; settled = true; }
+    else if (avg > 21 && quality > 0.55) { before = avg; quality *= 0.8; }
+    else { if (before) settled = true; return; }
+    resize();
+  };
+
   let revealStart = performance.now(), raf = 0, destroyed = false, clock = 0, last = performance.now();
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!visible || opts.paused || document.hidden || gl.isContextLost()) return;
     clock += dt * (reduced() ? 0 : opts.speed);
+    if (opts.adaptive) pace(dt * 1000);
     draw(now);
   };
   const draw = (now: number, at?: number) => {
     const still = reduced(), fixed = at !== undefined;
     mouse = [mouse[0] + (target[0] - mouse[0]) * 0.08, mouse[1] + (target[1] - mouse[1]) * 0.08];
     warm += ((now - lastMove < 1800 ? 1 : 0) - warm) * 0.04;
-    gl.uniform2f(U.uRes, canvas.width, canvas.height);
-    gl.uniform2f(U.uMouse, mouse[0], mouse[1]);
-    gl.uniform1f(U.uTime, clock + 3);
-    gl.uniform1f(U.uWarp, opts.warp); gl.uniform1f(U.uScale, opts.scale); gl.uniform1f(U.uMelt, opts.melt);
-    gl.uniform1f(U.uTextHeat, opts.textHeat); gl.uniform1f(U.uHalo, opts.halo); gl.uniform1f(U.uGrain, opts.grain);
-    gl.uniform1f(U.uReveal, fixed ? at : still || !opts.reveal ? 1 : Math.min(1, (now - revealStart) / 2200));
-    gl.uniform1f(U.uBg, opts.backgroundHeat); gl.uniform1f(U.uSeed, opts.seed);
-    gl.uniform1f(U.uOutline, opts.variant === 'outline' ? 1 : 0);
-    gl.uniform1f(U.uMouseAmt, still || fixed ? 0 : warm * opts.cursorHeat);
-    const og = opts.origin ?? originOf(opts.pattern);
-    gl.uniform1f(U.uPattern, Math.max(0, PATTERNS.indexOf(opts.pattern)));
-    gl.uniform2f(U.uOrigin, og.x, 1 - og.y);
-    gl.uniform1f(U.uTexture, Math.max(0, TEXTURES.indexOf(opts.texture)));
-    gl.uniform1f(U.uCell, (cssWidth ? canvas.width / cssWidth : 1) * opts.textureSize);
-    gl.uniform1f(U.uStops, Math.max(2, opts.palette.length));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const og = opts.origin ?? originOf(opts.pattern), tex = Math.max(0, TEXTURES.indexOf(opts.texture)), W = canvas.width, H = canvas.height;
+    const pass = (name: string, src: string) => {
+      const U = use(name, src);
+      gl.uniform2f(U.uRes, W, H);
+      gl.uniform2f(U.uMouse, mouse[0], mouse[1]);
+      gl.uniform1f(U.uTime, clock + 3);
+      gl.uniform1f(U.uWarp, opts.warp); gl.uniform1f(U.uScale, opts.scale); gl.uniform1f(U.uMelt, opts.melt);
+      gl.uniform1f(U.uTextHeat, opts.textHeat); gl.uniform1f(U.uHalo, opts.halo); gl.uniform1f(U.uGrain, opts.grain);
+      gl.uniform1f(U.uReveal, fixed ? at : still || !opts.reveal ? 1 : Math.min(1, (now - revealStart) / 2200));
+      gl.uniform1f(U.uBg, opts.backgroundHeat); gl.uniform1f(U.uSeed, opts.seed);
+      gl.uniform1f(U.uOutline, opts.variant === 'outline' ? 1 : 0);
+      gl.uniform1f(U.uMouseAmt, still || fixed ? 0 : warm * opts.cursorHeat);
+      gl.uniform1f(U.uPattern, Math.max(0, PATTERNS.indexOf(opts.pattern)));
+      gl.uniform2f(U.uOrigin, og.x, 1 - og.y);
+      gl.uniform1f(U.uTexture, tex);
+      gl.uniform1f(U.uCell, (cssWidth ? W / cssWidth : 1) * opts.textureSize);
+      gl.uniform1f(U.uStops, Math.max(2, opts.palette.length));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    if (!tex) return pass('clean', CLEAN);
+    // textures: the heat field goes into a small texture first, so its cost does not grow with the sharpness
+    const fw = Math.max(2, Math.round(W * FIELD_SCALE)), fh = Math.max(2, Math.round(H * FIELD_SCALE)), size = fw + 'x' + fh;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, small);
+    if (size !== fieldSize) {
+      fieldSize = size;
+      gl.activeTexture(gl.TEXTURE2);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texField, 0);
+    }
+    gl.viewport(0, 0, fw, fh);
+    pass('field', FIELD);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    pass('textured', TEXTURED);
   };
 
   setup();
@@ -278,7 +328,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
       const prev = opts;
       opts = resolve(prev, o);
       if (prev.palette.join() !== opts.palette.join()) uploadPalette();
-      if (scaleNow() !== scale) resize();   // not on every texture change: resizing a canvas is the slow part
+      if (prev.resolution !== opts.resolution || prev.texture !== opts.texture && scaleNow() !== scale) resize();   // not on every texture change: resizing a canvas is the slow part
       const textChanged = prev.text !== opts.text;
       if (TITLE_KEYS.some(k => prev[k] !== opts[k]) || prev.image !== opts.image || JSON.stringify(prev.fit) !== JSON.stringify(opts.fit)) uploadTitle(textChanged || prev.image !== opts.image);
     },

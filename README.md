@@ -6,7 +6,7 @@ Thermal type and heat fields for the web. Type a title or drop in a logo, and it
 
 **[Website and playground](https://quanhoangindex.github.io/thermal-wave/)**
 
-- **Tiny:** about 7 KB gzipped, with no dependencies. Plain WebGL, no three.js.
+- **Tiny:** about 8 KB gzipped, with no dependencies. Plain WebGL, no three.js.
 - **Works anywhere:** plain JS, React (server rendering included) and a `<thermal-wave>` web component for everything else.
 - **Cheap to run:** it renders the field at about 60% resolution (it is soft by design, so you can't tell), and pauses when off screen or in a hidden tab.
 - **Polite:** respects reduced motion with a still frame, and shows a palette gradient as a poster before WebGL starts or where it can't.
@@ -110,7 +110,8 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `grain` | `0.045` | Film grain. |
 | `cursorHeat` | `0.5` | How much the pointer warms the field. |
 | `fit` | `{ x: .5, y: .5, width: .84, height: .62 }` | Where the title sits: centre x and y, max width and height, as fractions of the canvas. |
-| `resolution` | `0.62` | Render scale of the field. Printed textures and ribbed glass have hard edges, so they draw at full scale, up to about 2560 × 1440 pixels. |
+| `resolution` | `0.62` | Render scale of the field. Printed textures and ribbed glass have hard edges, so they draw at full scale, up to about 2560 × 1440 pixels. The heat under them is computed small, so sharpness stays cheap. |
+| `adaptive` | `true` | Lower the render scale by itself on a device that can't keep up. |
 | `seed` | random | Changes the shape of the field. |
 | `reveal` | `true` | Play the melt-in when the title changes. |
 | `respectReducedMotion` | `true` | A still frame for people who turn motion off. |
@@ -121,7 +122,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 
 ## How it works
 
-One full-screen fragment shader. Noise is displaced by noise, displaced by noise ([domain warping](https://iquilezles.org/articles/warp/)), which gives the slow, folding heat field. The title is drawn once to a small canvas and blurred twice: a tight core for the letter edges and a wide glow for the cold halo. The title melts along the same flow as the field, then every pixel becomes one temperature that is looked up in a 256-step palette ramp, with dithering so the soft gradients never band.
+A fragment shader: one pass for the clean look, two for the textures. Noise is displaced by noise, displaced by noise ([domain warping](https://iquilezles.org/articles/warp/)), which gives the slow, folding heat field. The title is drawn once to a small canvas and blurred twice: a tight core for the letter edges and a wide glow for the cold halo. The title melts along the same flow as the field, then every pixel becomes one temperature that is looked up in a 256-step palette ramp, with dithering so the soft gradients never band.
 
 ## Develop
 

@@ -2,12 +2,13 @@ export const VERTEX = `attribute vec2 a;
 varying vec2 vUv;
 void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 
-// One full-screen pass:
-// 1. domain-warped noise makes the heat field (noise displaced by noise, displaced by noise)
-// 2. the title (a blurred core + a wide glow, packed in R and G) melts along the same flow
-// 3. everything becomes one 0..1 "temperature"
-// 4. the texture decides how that temperature is drawn with the palette: smooth, in dots, through glass...
-export const FRAGMENT = `precision highp float;
+// Noise is displaced by noise, displaced by noise: that is the heat field, and it is the expensive part.
+// The title (a blurred core + a wide glow, packed in R and G) melts along the same flow, and everything becomes
+// one 0..1 "temperature" that is looked up in the palette ramp.
+// - The clean look does all of it in one pass, CLEAN.
+// - The textures first draw the field small, FIELD (it is soft, so a small one looks the same), then read it back
+//   in TEXTURED, which decides how the temperature is drawn: in dots, as lines, through glass...
+const HEAD = `precision highp float;
 varying vec2 vUv;
 uniform sampler2D uText,uPal;
 uniform vec2 uRes,uMouse,uOrigin;
@@ -19,8 +20,11 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.7);a*=.5;}return s;}
 
-// the temperature, 0 cold to 1 hot, at one point
-float temp(vec2 uv){
+`;
+
+// the heat field at one point: temperature, how hot the flow is there, and which way it pushes the title
+const FIELD_FN = `
+vec4 field(vec2 uv){
   vec2 asp=vec2(uRes.x/uRes.y,1.);
   vec2 p=(uv-.5)*asp*uScale+uSeed;
   float t=uTime;
@@ -70,8 +74,16 @@ float temp(vec2 uv){
     bg=.035+(f-.5)*.08+lobe*env*clamp(uBg*1.6,0.,1.15);
     f=mix(f,lobe,.6);
   }
+  return vec4(bg,f,r-.5);
+}
+`;
 
-  vec2 tx=texture2D(uText,uv+(r-.5)*.045*uMelt).rg;
+// the title on top of the field: the temperature, 0 cold to 1 hot
+const TEMP_FN = `
+float temp(vec2 uv,vec4 F){
+  vec2 asp=vec2(uRes.x/uRes.y,1.);
+  float bg=F.x,f=F.y;
+  vec2 tx=texture2D(uText,uv+F.zw*.045*uMelt).rg;
   float rv=smoothstep(0.,.35,uReveal*1.35-(1.-f)*.35);   // the title melts in where the field is hottest first
   float core=tx.r*rv,glow=tx.g*rv;
   float edge=1.-abs(2.*core-1.);
@@ -88,7 +100,29 @@ float temp(vec2 uv){
   return v;
 }
 
+
 vec3 pal(float v){return texture2D(uPal,vec2(clamp(v,.002,.998),.5)).rgb;}
+`;
+
+export const CLEAN = HEAD + FIELD_FN + TEMP_FN + `
+void main(){
+  float v=temp(vUv,field(vUv));
+  v+=(h(vUv*uRes+fract(uTime)*91.7)-.5)*uGrain;
+  vec3 col=pal(v);
+  col+=(h(gl_FragCoord.xy+uTime)-.5)/255.;     // no banding in the soft gradients
+  gl_FragColor=vec4(col,1.);
+}`;
+
+// the field, squeezed into the four 8-bit channels of a texture
+export const FIELD = HEAD + FIELD_FN + `
+void main(){
+  vec4 F=field(vUv);
+  gl_FragColor=vec4((F.x+.25)/1.5,F.y,F.zw+.5);
+}`;
+
+export const TEXTURED = HEAD + TEMP_FN + `
+uniform sampler2D uField;
+vec4 unpack(vec4 c){return vec4(c.x*1.5-.25,c.y,c.zw-.5);}
 float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
 float bayer(vec2 a){return (b2(a*.25)*.25+b2(a*.5))*.25+b2(a);}
 vec3 ink(float v){vec3 p=pal(0.);return mix(pal(v),pal(1.),.8*smoothstep(.45,.65,dot(p,vec3(.33,.34,.33))));} // readable on light palettes too
@@ -135,12 +169,11 @@ void main(){
     for(int i=1;i<5;i++){float q=float(i);p+=.62/q*sin(p.yx*q*1.45+vec2(t*.6,-t*.5)+q*1.9);}
     at=uv+sin(p*1.7)*.02;
   }
-  v=temp(at);
+  v=temp(at,unpack(texture2D(uField,at)));
   float film=(h(uv*uRes+fract(t)*91.7)-.5)*uGrain,free=1.-gMask*.8;
   vec3 col;
   // 2. how to draw it
-  if(X<.5)col=pal(v+film);
-  else if(X<1.5){                              // grain: the colours scatter into each other
+  if(X<1.5){                              // grain: the colours scatter into each other
     g=floor(fc/max(1.,floor(uCell*1.1+.5)));
     col=pal(v+(h(g+3.1)+h(g*1.7+9.2)-1.)*.3*(1.-.55*gMask));
   }else if(X<2.5){k=steps(v);col=pal((k.x+step(bayer(g)+.008,k.y))/N);}

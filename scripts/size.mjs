@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 // fileURLToPath, not .pathname: on Windows .pathname gives /C:/... and the path ends up as C:\C:\...
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const BUDGET_KB = { 'index.js': 7.75, 'react.js': 8, 'element.js': 8.5 };
+const BUDGET_KB = { 'index.js': 8.25, 'react.js': 8.5, 'element.js': 9.1 };
 
 const deps = (file, seen = new Set()) => {
   if (seen.has(file)) return seen;

@@ -38,15 +38,11 @@ code, pre { font-family: var(--mono) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 ::selection { background: var(--hot); color: var(--ink) }
 
-/* film grain over the whole page: a fine noise tile, a little larger than the screen, that jitters a few steps
-   a second so it reads as living grain rather than a dirty screen. The overlay pass gives the heat its texture */
+/* film grain over the whole page: one plain layer that jitters a few steps a second. No blend mode: that would make
+   the browser re-composite the whole page every frame */
 body { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
-body::after { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .38; mix-blend-mode: overlay;
-  background-image: var(--grain); animation: grain .9s steps(6) infinite }
-/* a second, faint pass in normal blend so the grain also shows on the black and paper sections */
-body::before { content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .1;
-  background-image: var(--grain); animation: grain 1.1s steps(5) infinite reverse }
-@keyframes grain { 0% { transform: translate(0, 0) } 20% { transform: translate(-3%, 2%) } 40% { transform: translate(2%, -4%) } 60% { transform: translate(-4%, -1%) } 80% { transform: translate(3%, 3%) } 100% { transform: translate(-1%, -3%) } }
+body::after { content: ''; position: fixed; inset: -60px; z-index: 50; pointer-events: none; opacity: .12; background-image: var(--grain); will-change: transform; animation: grain .9s steps(1) infinite }
+@keyframes grain { 0% { transform: translate(0, 0) } 20% { transform: translate(-32px, 18px) } 40% { transform: translate(24px, -40px) } 60% { transform: translate(-44px, -12px) } 80% { transform: translate(36px, 30px) } }
 
 /* ---- themes: sections set their own ground; heat sections let the field show through */
 [data-theme=paper] { background: var(--paper); color: var(--ink); --mute: var(--mute-paper) }

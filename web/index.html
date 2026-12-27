@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>thermal-wave: thermal type for the web</title>
-<meta name="description" content="Thermal type and heat fields for the web. A 7 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
+<meta name="description" content="Thermal type and heat fields for the web. An 8 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
 <meta name="theme-color" content="#0b0a09">
 <link rel="canonical" href="https://quanhoangindex.github.io/thermal-wave/">
 <meta name="theme-color" content="#0b0a09">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="thermal-wave">
 <meta property="og:title" content="thermal-wave: thermal type for the web">
-<meta property="og:description" content="Thermal type and heat fields for the web. A 7 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
+<meta property="og:description" content="Thermal type and heat fields for the web. An 8 KB WebGL effect for titles, logos and backgrounds, for React, web components or plain JS.">
 <meta property="og:url" content="https://quanhoangindex.github.io/thermal-wave/">
 <meta property="og:image" content="https://quanhoangindex.github.io/thermal-wave/og.png">
 <meta property="og:image:width" content="1200">
@@ -80,7 +80,7 @@
     <section class="block grid" id="presets">
       <header class="full pre-head">
         <h2 class="title" data-melt>Presets</h2>
-        <p class="muted" data-rise>Eight palettes and eight patterns, on one shader. Pick a temperature and a pattern, see it live, then take it to the playground or straight into your code.</p>
+        <p class="muted" data-rise>Eight palettes, eight patterns and eleven textures. Pick one of each, see it live, then take it to the playground or straight into your code.</p>
       </header>
       <div class="full" id="cards"></div>
     </section>
@@ -143,7 +143,7 @@
     <div class="main faq">
       <details><summary>Is it free to use?</summary><p>Yes. It is MIT licensed, so you can use it in client and commercial work. A coffee is welcome, never required.</p></details>
       <details><summary>Does it work with Next.js and React Server Components?</summary><p>Yes. The React component is a client component. On the server it renders the palette gradient as a poster, and the effect starts in the browser.</p></details>
-      <details><summary>Will it slow my page down?</summary><p>It is about 7 KB gzipped, draws one full-screen pass at roughly 60% resolution, and stops drawing when it is off screen, in a hidden tab or paused.</p></details>
+      <details><summary>Will it slow my page down?</summary><p>It is about 8 KB gzipped, computes the heat at a low resolution, draws fewer pixels on a device that can't keep up, and stops drawing when it is off screen, in a hidden tab or paused.</p></details>
       <details><summary>Can I use my own font or logo?</summary><p>Any CSS font works; load it as usual and pass its family. For a logo, pass an SVG or PNG URL to <code>image</code>. In the playground you can drop either file in.</p></details>
       <details><summary>What if WebGL is off, or someone prefers less motion?</summary><p>Without WebGL the canvas shows the palette as a still gradient. With reduced motion turned on, it shows a still frame and skips the reveal.</p></details>
     </div>
