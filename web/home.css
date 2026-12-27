@@ -196,18 +196,38 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 @media (max-width: 1100px) { .pk-main, .pk-bottom { grid-template-columns: 1fr } .pk-stage { min-height: 460px } .pk-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) } .pp-actions { grid-column: 1 / -1 } }
 @media (max-width: 560px) { .pk-head { flex-direction: column; align-items: start } }
 
-/* ---- textures: a wall of live tiles, two of them wide */
-.tx { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(220px, 22vw, 380px); gap: 14px }
-.tx-tile { position: relative; display: block; border-radius: 14px; overflow: hidden; color: #fff; text-decoration: none; box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .7) }
-.tx-tile:nth-child(1), .tx-tile:nth-child(6) { grid-column: span 2 }
+/* ---- textures: ten live cards on a 3D spiral. The section pins and the page's scroll turns the spiral, so every
+   card swings round to the front once. The copy and a list of names stay put beside it */
+#textures { height: 560svh; position: relative; scroll-margin-top: -76px }   /* the pinned view fills the screen, so jump right to it */
+.tx-pin { position: sticky; top: 0; height: 100svh; overflow: clip; align-items: center }
+.tx-copy { position: relative; z-index: 2 }
+.tx-copy p { max-width: 24em; margin: 12px 0 26px; text-shadow: 0 1px 14px rgba(0, 0, 0, .45) }
+.tx-list { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 28px }
+.tx-list button { padding: 5px 0; border: 0; background: none; color: rgba(255, 255, 255, .62); font: 700 clamp(20px, 1.7vw, 26px)/1.2 var(--sans); letter-spacing: -.02em; text-align: left; text-transform: capitalize; cursor: pointer; text-shadow: 0 1px 14px rgba(0, 0, 0, .4); transition: color .25s }
+.tx-list button:hover, .tx-list button[aria-current=true] { color: #fff }
+.tx-list button[aria-current=true] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px }
+.tx { position: relative; height: 100%; perspective: 1500px }
+.tx-spin { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d }
+.tx-tile { position: absolute; width: var(--cw); height: var(--ch); left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); display: block; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; will-change: transform }
 .tx-tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
-.tx-tile:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px }
-.tx-name { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 0 10px; padding: 9px 12px; border-radius: 8px; background: rgba(11, 10, 9, .82); font: 500 15px/1.25 var(--sans); transition: background-color .2s, color .2s }
+/* cards turn darker as they swing away */
+.tx-tile::after { content: ''; position: absolute; inset: 0; background: #0b0610; opacity: var(--shade, 0); pointer-events: none }
+.tx-tile:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px }
+.tx-name { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; gap: 0 10px; padding: 9px 12px; border-radius: 8px; background: rgba(11, 10, 9, .82); font: 500 15px/1.25 var(--sans); opacity: var(--label, 1); transition: background-color .2s, color .2s }
 .tx-name b { font-weight: 700; text-transform: capitalize } .tx-name span { color: rgba(236, 235, 230, .72); transition: color .2s }
-.tx-tile:hover .tx-name, .tx-tile:focus-visible .tx-name { background: var(--hot); color: var(--ink) }
-.tx-tile:hover .tx-name span, .tx-tile:focus-visible .tx-name span { color: var(--ink) }
-@media (max-width: 900px) { .tx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 52vw; gap: 10px } }
-@media (max-width: 560px) { .tx-tile:not(:nth-child(1), :nth-child(6)) .tx-name span { display: none } }
+.tx-tile.front:hover .tx-name, .tx-tile:focus-visible .tx-name { background: var(--hot); color: var(--ink) }
+.tx-tile.front:hover .tx-name span, .tx-tile:focus-visible .tx-name span { color: var(--ink) }
+@media (max-width: 900px) {
+  .tx-pin { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; padding-top: 84px }
+  .tx-copy p { margin: 8px 0 0 } .tx-list { display: none }
+  .tx { margin-inline: calc(var(--gutter) * -1); -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px) }
+}
+/* less motion: a plain grid instead of the spiral */
+#textures.flat { height: auto; scroll-margin-top: 0; padding-block: 90px }
+.flat .tx-pin { position: static; height: auto; align-items: start; padding-top: 0 }
+.flat .tx-spin { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.flat .tx-tile { position: relative; left: 0; top: 0; width: auto; height: auto; aspect-ratio: 4 / 3 }
+.flat .tx-list { display: none }
 
 /* the heatable surface: a still at rest, the live canvas on hover */
 .art { position: relative; overflow: hidden; background: #1a1416; isolation: isolate; container-type: size }

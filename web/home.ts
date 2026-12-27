@@ -60,8 +60,8 @@ const onScroll = () => {
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
   // over the bright texture tiles it needs its dark bar to stay readable
-  const w = $('tx').getBoundingClientRect();
-  nav.dataset.on = w.top < 64 && w.bottom > 0 ? 'ink' : under?.dataset.theme ?? 'heat';
+  const w = $('textures').getBoundingClientRect();
+  nav.dataset.on = w.top < 1 && w.bottom > 64 ? 'ink' : under?.dataset.theme ?? 'heat';
   wideScroll();
 };
 let queued = false;
@@ -232,52 +232,112 @@ document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListe
   showPreset(n, true);
 }));
 
-// ---------- textures: a wall of live tiles, each a different texture. One hidden engine draws them in turn and
-// copies each frame into its tile, only for tiles on screen, and fewer per frame on a slow machine.
+// ---------- textures: ten live cards on a 3D spiral, turned by the page's scroll. One hidden engine draws the cards
+// in turn and copies each frame over: the one in front every frame, the rest as often as the machine can keep up.
 const WALL: [Texture, PresetName, Pattern, string][] = [
   ['halftone', 'sonar', 'flow', 'Magazine dots'], ['dither', 'pollen', 'flow', 'Old computer dots'], ['lines', 'stage', 'flow', 'Engraved, like a banknote'],
   ['pixel', 'ice', 'swirl', 'Big blocks'], ['ascii', 'acid', 'flow', 'Typed out'], ['liquid', 'infrared', 'flow', 'Molten metal'],
   ['grain', 'infrared', 'flow', 'Printed and rough'], ['ribbed', 'iron', 'flow', 'Behind fluted glass'], ['smoke', 'ash', 'flow', 'Billows and rises'], ['silk', 'pollen', 'flow', 'Folded cloth'],
 ];
 (() => {
-  const wall = $('tx');
-  wall.innerHTML = WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('');
-  const tiles = [...wall.querySelectorAll('canvas')].map((c, i) => ({ c, g: c.getContext('2d')!, look: WALL[i], on: false, drawn: false }));
-  tiles.sort((a, b) => b.c.clientWidth - a.c.clientWidth);   // same-size tiles in a row, so the engine's canvas rarely changes size
-  const BOX = 360, still = matchMedia('(prefers-reduced-motion: reduce)');
-  let eng: ReturnType<typeof thermalWave> | null = null, near = false, raf = 0, turn = 0, time = 20, last = 0, share = 1;
+  const sec = $('textures'), scene = $('tx'), list = $('txList'), n = WALL.length;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sec.classList.toggle('flat', still);
+  scene.innerHTML = `<div class="tx-spin">${WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('')}</div>`;
+  list.innerHTML = WALL.map(([t]) => `<button type="button">${t}</button>`).join('');
+  const names = [...list.querySelectorAll('button')];
+  const cards = [...scene.querySelectorAll<HTMLAnchorElement>('.tx-tile')].map((el, i) => {
+    const c = el.querySelector('canvas')!;
+    return { el, c, g: c.getContext('2d')!, look: WALL[i], away: 0, drawn: false };
+  });
+
+  // ---- drawing
+  const BOX = 360;
+  let eng: ReturnType<typeof thermalWave> | null = null, time = 20, turn = 0, share = 2;
   const start = () => {
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = `position:fixed;left:0;top:0;width:${BOX}px;height:270px;opacity:0;pointer-events:none;z-index:-2`;
+    cv.style.cssText = `position:fixed;left:0;top:0;width:${BOX}px;height:${BOX}px;opacity:0;pointer-events:none;z-index:-2`;
     document.body.append(cv);
     eng = thermalWave(cv, { resolution: 1, paused: true, seed: 7 });
   };
-  const paintTile = (x: typeof tiles[number]) => {
+  const paintCard = (x: typeof cards[number]) => {
     const cw = x.c.clientWidth, d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cw * d), h = Math.round(x.c.clientHeight * d);
     if (!w || !h) return;
     const [texture, p, pattern] = x.look;
-    eng!.set({ ...presets[p], pattern, texture, textureSize: BOX / cw });   // the engine's box is not the tile's, so match the dot size
+    eng!.set({ ...presets[p], pattern, texture, textureSize: BOX / cw });   // the engine's box is not the card's, so match the dot size
     const src = eng!.frameAt(time, 1, w, h);
     if (x.c.width !== w || x.c.height !== h) { x.c.width = w; x.c.height = h; }
     x.g.drawImage(src, 0, 0); x.drawn = true;
   };
+
+  // ---- the spiral: each card is one step round and one step down from the last, and the ten repeat
+  // without end, so there are always cards above and below. u is the card in front, and may be a fraction
+  let R = 400, pitch = 120, u = 0, goal = 0, front = -1;
+  const STEP = 44;                                                        // degrees between two cards
+  const measure = () => {
+    const W = scene.clientWidth, H = scene.clientHeight, small = innerWidth <= 900;
+    const cw = Math.round(small ? Math.min(W * 0.62, H * 0.52) : Math.min(W * 0.38, H * 0.48, 440)), ch = Math.round(cw * 1.22);
+    scene.style.setProperty('--cw', `${cw}px`); scene.style.setProperty('--ch', `${ch}px`);
+    R = cw * 1.42; pitch = ch * 0.34;
+  };
+  const place = () => {
+    cards.forEach((x, i) => {
+      const k = ((i - u) % n + n * 1.5) % n - n / 2, a = k * STEP, cos = Math.cos(a * Math.PI / 180);
+      x.away = Math.abs(k);
+      const gone = Math.max(0, Math.min(1, (4.9 - x.away) * 1.6));          // the ends of the spiral fade out
+      x.el.style.visibility = gone ? '' : 'hidden';
+      x.el.style.opacity = gone.toFixed(3);
+      x.el.style.transform = `translate3d(0, ${(k * pitch).toFixed(1)}px, ${(-R).toFixed(1)}px) rotateY(${a.toFixed(2)}deg) translateZ(${R.toFixed(1)}px) rotateZ(${(-13 * Math.sin(a * Math.PI / 180)).toFixed(2)}deg)`;
+      x.el.style.setProperty('--shade', ((1 - cos) * 0.36).toFixed(3));
+      x.el.style.setProperty('--label', Math.max(0, 1 - x.away * 1.8).toFixed(3));
+    });
+    const f = Math.min(n - 1, Math.max(0, Math.round(u)));
+    if (f !== front) {
+      front = f;
+      cards.forEach((x, i) => x.el.classList.toggle('front', i === f));
+      names.forEach((b, i) => b.setAttribute('aria-current', String(i === f)));
+    }
+  };
+  // scroll through the pinned stretch, eased so each card rests a moment in front
+  const run = () => sec.offsetHeight - innerHeight;
+  const aim = () => {
+    const p = clamp01(-sec.getBoundingClientRect().top / Math.max(1, run())) * (n - 1);
+    const i = Math.floor(p), f = p - i;
+    goal = i + f - Math.sin(2 * Math.PI * f) / (2 * Math.PI) * 0.75;
+  };
+  const go = (i: number) => scrollTo({ top: sec.getBoundingClientRect().top + scrollY + run() * i / (n - 1), behavior: 'smooth' });
+
+  let near = false, raf = 0, last = 0;
   const tick = (now: number) => {
     raf = near ? requestAnimationFrame(tick) : 0;
     const dt = Math.min(100, now - last); last = now;
     if (document.hidden) return;
+    if (!still) {
+      const d = goal - u;
+      if (Math.abs(d) > 0.0005) { u += d * (1 - Math.exp(-dt / 110)); place(); }
+    } else if (cards.every(x => x.drawn)) return;
     time += dt / 1000;
-    share += ((dt > 30 ? 5 : dt > 20 ? 3 : 2) - share) * 0.05;
-    const list = tiles.filter(x => x.on && !(still.matches && x.drawn));
-    for (let i = Math.ceil(list.length / Math.round(share)); i > 0; i--) paintTile(list[turn++ % list.length]);
+    share += ((dt > 30 ? 6 : dt > 20 ? 3 : 2) - share) * 0.05;
+    if (!still) paintCard(cards[front]);
+    const rest = cards.filter((x, i) => still ? !x.drawn : i !== front && x.away < 4.9);
+    for (let i = Math.ceil(rest.length / Math.round(share)); i > 0 && rest.length; i--) paintCard(rest[turn++ % rest.length]);
   };
-  const seen = new IntersectionObserver(es => es.forEach(e => { tiles.find(x => x.c === e.target)!.on = e.isIntersecting; }));
-  tiles.forEach(x => seen.observe(x.c));
+  if (!still) {
+    measure(); aim(); u = goal; place();
+    new ResizeObserver(() => { measure(); aim(); place(); }).observe(scene);
+    addEventListener('scroll', aim, { passive: true });
+    names.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    cards.forEach((x, i) => {
+      // a card further round comes to the front first; the one in front opens the playground
+      x.el.addEventListener('click', e => { if (i !== front) { e.preventDefault(); go(i); } });
+      x.el.addEventListener('focus', () => { if (i !== front && x.el.matches(':focus-visible')) go(i); });
+    });
+  }
   new IntersectionObserver(es => {
     near = es[es.length - 1].isIntersecting;
     if (near) { if (!eng) start(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-  }, { rootMargin: '200px' }).observe(wall);
-  addEventListener('resize', () => tiles.forEach(x => (x.drawn = false)));
+  }, { rootMargin: '200px' }).observe(sec);
 })();
 
 // ---------- use cases: dark cards, each with a title, a line, a small tag and a little scene of product UI
