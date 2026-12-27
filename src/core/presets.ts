@@ -7,6 +7,13 @@ export type Variant = 'filled' | 'outline';
 export type Pattern = 'flow' | 'ripple' | 'rings' | 'bands' | 'swirl' | 'interference' | 'contour' | 'flames';
 export const PATTERNS: Pattern[] = ['flow', 'ripple', 'rings', 'bands', 'swirl', 'interference', 'contour', 'flames'];
 
+/**
+ * What the heat is drawn with. 'clean' is the smooth gradient. 'grain', 'dither', 'halftone', 'pixel', 'lines' and 'ascii'
+ * print it; 'ribbed', 'smoke', 'silk' and 'liquid' give it a material. Works with every pattern and palette.
+ */
+export type Texture = 'clean' | 'grain' | 'dither' | 'halftone' | 'pixel' | 'lines' | 'ascii' | 'ribbed' | 'smoke' | 'silk' | 'liquid';
+export const TEXTURES: Texture[] = ['clean', 'grain', 'dither', 'halftone', 'pixel', 'lines', 'ascii', 'ribbed', 'smoke', 'silk', 'liquid'];
+
 export interface Preset {
   palette: string[];
   variant: Variant;

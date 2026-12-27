@@ -5,20 +5,23 @@ void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 // One full-screen pass:
 // 1. domain-warped noise makes the heat field (noise displaced by noise, displaced by noise)
 // 2. the title (a blurred core + a wide glow, packed in R and G) melts along the same flow
-// 3. everything becomes one 0..1 "temperature" that is looked up in the palette ramp
+// 3. everything becomes one 0..1 "temperature"
+// 4. the texture decides how that temperature is drawn with the palette: smooth, in dots, through glass...
 export const FRAGMENT = `precision highp float;
 varying vec2 vUv;
 uniform sampler2D uText,uPal;
 uniform vec2 uRes,uMouse,uOrigin;
-uniform float uTime,uWarp,uScale,uMelt,uTextHeat,uHalo,uGrain,uReveal,uBg,uSeed,uOutline,uMouseAmt,uPattern;
+uniform float uTime,uWarp,uScale,uMelt,uTextHeat,uHalo,uGrain,uReveal,uBg,uSeed,uOutline,uMouseAmt,uPattern,uTexture,uCell,uStops;
+float gMask;                                 // where the title is, left behind by temp()
 
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.7);a*=.5;}return s;}
 
-void main(){
-  vec2 uv=vUv,asp=vec2(uRes.x/uRes.y,1.);
+// the temperature, 0 cold to 1 hot, at one point
+float temp(vec2 uv){
+  vec2 asp=vec2(uRes.x/uRes.y,1.);
   vec2 p=(uv-.5)*asp*uScale+uSeed;
   float t=uTime;
   vec2 q=vec2(fbm(p+vec2(0.,t*.11)),fbm(p+vec2(5.2,1.3)-t*.09));
@@ -81,9 +84,89 @@ void main(){
 
   vec2 m=(uv-uMouse)*asp;
   v+=exp(-dot(m,m)*14.)*.3*uMouseAmt;          // a warm hand passing the camera
-  v+=(h(uv*uRes+fract(t)*91.7)-.5)*uGrain;
+  gMask=mask;
+  return v;
+}
 
-  vec3 col=texture2D(uPal,vec2(clamp(v,.002,.998),.5)).rgb;
-  col+=(h(gl_FragCoord.xy+t)-.5)/255.;         // dither: no banding in the soft gradients
+vec3 pal(float v){return texture2D(uPal,vec2(clamp(v,.002,.998),.5)).rgb;}
+float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
+float bayer(vec2 a){return (b2(a*.25)*.25+b2(a*.5))*.25+b2(a);}
+vec3 ink(float v){vec3 p=pal(0.);return mix(pal(v),pal(1.),.8*smoothstep(.45,.65,dot(p,vec3(.33,.34,.33))));} // readable on light palettes too
+// 5 x 5 characters, one bit per dot, from light to dense
+float glyph(float k,vec2 q){
+  float n=k<1.?0.:k<2.?4096.:k<3.?65600.:k<4.?163153.:k<5.?15255086.:k<6.?13121101.:k<7.?15252014.:11512810.;
+  if(q.x<0.||q.x>4.||q.y<0.||q.y>4.)return 0.;
+  return mod(floor(n/exp2(q.x+5.*q.y)),2.);
+}
+// two neighbouring palette stops and how far between them, with flat zones around each stop
+vec2 steps(float v){float N=uStops-1.,x=clamp(v,0.,.9999)*N;return vec2(floor(x),clamp((fract(x)-.5)*1.3+.5,0.,1.));}
+
+void main(){
+  vec2 uv=vUv,fc=gl_FragCoord.xy,asp=vec2(uRes.x/uRes.y,1.),at=uv,g=vec2(0.),id=vec2(0.),k,p,w=vec2(0.);
+  float t=uTime,N=uStops-1.,X=uTexture,c=1.,l=0.,a=0.,b=0.,v;
+  mat2 R=mat2(.8660254,.5,-.5,.8660254);
+  // 1. where to read the heat: at the dot's centre, through the glass, along the fold
+  if(X>1.5&&X<2.5||X>3.5&&X<4.5){              // dither, pixel: one reading per block
+    c=max(1.,floor(uCell*(X<3.?3.:14.)+.5));
+    g=floor(fc/c);at=(g+.5)*c/uRes;
+  }else if(X>2.5&&X<3.5){                      // halftone: a grid turned 30 degrees
+    c=max(3.,uCell*7.);
+    g=R*fc/c;id=floor(g)+.5;
+  }else if(X>5.5&&X<6.5){                      // ascii: cells of 6 x 7 dots
+    c=max(1.,floor(uCell*1.9+.5));w=vec2(6.,7.)*c;
+    g=floor(fc/w);at=(g+.5)*w/uRes;
+  }else if(X>6.5&&X<7.5){                      // ribbed: every flute squeezes a wider slice
+    c=max(6.,uCell*30.);
+    l=fract(fc.x/c)-.5;
+    at=vec2((floor(fc.x/c)+.5+l*1.9)*c/uRes.x,uv.y+(l*l-.08)*.14);
+  }else if(X>7.5&&X<8.5){                      // smoke: billows rising
+    p=(uv-.5)*asp*uScale*1.7+uSeed*1.3;
+    w=vec2(fbm(p*1.6+vec2(0.,-t*.5)),fbm(p*1.6+vec2(4.7,2.1-t*.4)));
+    a=fbm(p*2.6+w*2.4+vec2(0.,-t*.7));b=fbm(p*6.+w*3.+vec2(2.,-t*1.1));
+    at=uv+(w-.5)*.2;
+  }else if(X>8.5&&X<9.5){                      // silk: long diagonal folds
+    p=(uv-.5)*asp*uScale*.9;
+    vec2 e=vec2(p.x*.82+p.y*.57,p.y*.82-p.x*.57);
+    float z=fbm(vec2(e.x*.9+uSeed,e.y*1.6-t*.35)),y=e.y*7.+z*9.+sin(e.x*1.7+t*.5)*.9;
+    a=sin(y);b=sin(y*2.7+z*7.);
+    at=uv+vec2(-.57,.82)*(a*.030+b*.010);
+  }else if(X>9.5){                             // liquid: metal folding over itself
+    p=(uv-.5)*asp*uScale*1.25+uSeed*.1;
+    for(int i=1;i<5;i++){float q=float(i);p+=.62/q*sin(p.yx*q*1.45+vec2(t*.6,-t*.5)+q*1.9);}
+    at=uv+sin(p*1.7)*.02;
+  }
+  v=temp(at);
+  float film=(h(uv*uRes+fract(t)*91.7)-.5)*uGrain,free=1.-gMask*.8;
+  vec3 col;
+  // 2. how to draw it
+  if(X<.5)col=pal(v+film);
+  else if(X<1.5){                              // grain: the colours scatter into each other
+    g=floor(fc/max(1.,floor(uCell*1.1+.5)));
+    col=pal(v+(h(g+3.1)+h(g*1.7+9.2)-1.)*.3*(1.-.55*gMask));
+  }else if(X<2.5){k=steps(v);col=pal((k.x+step(bayer(g)+.008,k.y))/N);}
+  else if(X<3.5){
+    k=steps(v);k.y=clamp((v*N-k.x-.5)*1.25+.5,0.,1.);a=.75/c;b=sqrt(k.y)*.72;
+    col=mix(pal(k.x/N),pal((k.x+1.)/N),smoothstep(b+a,b-a,length(g-id))*step(.015,k.y));
+  }else if(X<4.5)col=pal(v+(h(g+1.7)-.5)*.045);
+  else if(X<5.5){                              // lines: engraving, thick where it is hot
+    c=max(4.,uCell*7.);
+    l=abs(fract((fc.y+fc.x*.18)/c+v*5.)-.5)*2.;b=mix(.12,.94,smoothstep(.02,.9,v));a=clamp(3./c,.1,.5);
+    col=mix(pal(0.),ink(max(v,.3)),smoothstep(b+a,b-a,l));
+  }else if(X<6.5){
+    v=clamp(v,0.,1.);
+    p=floor(fract(fc/w)*vec2(6.,7.))-vec2(0.,1.);
+    col=mix(mix(pal(0.),pal(v),.16),ink(min(1.,v*.8+.24)),glyph(floor(pow(v,.75)*7.99),vec2(4.-p.x,p.y)));
+  }else if(X<7.5){
+    col=pal(v+film)*(1.-.26*smoothstep(.22,.5,l));
+    col+=.13*smoothstep(-.36,-.5,l)*(1.-col*.5);
+  }else if(X<8.5)col=pal(v+((a-.47)*.85+(b-.47)*.32)*free+film)*mix(1.,mix(.62,1.16,smoothstep(.2,.68,a*.6+b*.4)),free);
+  else if(X<9.5){
+    col=pal(v+a*.10*free+film)*(1.-.26*free*smoothstep(.1,-1.,a));
+    col+=free*(.20*pow(max(a,0.),7.)+.04*pow(max(b,0.),6.));
+  }else{
+    a=sin(p.x*3.4+p.y*2.4+v*3.4)*.5+.5;
+    col=pal(mix(pow(a,2.1)*1.12-.06,uTextHeat,gMask)+film)+pow(1.-abs(2.*a-1.),5.)*.16*(1.-gMask);
+  }
+  col+=(h(fc+t)-.5)/255.;                      // no banding in the soft gradients
   gl_FragColor=vec4(col,1.);
 }`;

@@ -1,5 +1,5 @@
 import { VERTEX, FRAGMENT } from './shader';
-import { presets, PATTERNS, type PresetName, type Variant, type Pattern } from './presets';
+import { presets, PATTERNS, TEXTURES, type PresetName, type Variant, type Pattern, type Texture } from './presets';
 import { paletteRamp, paletteCss } from './palette';
 import { renderTitle, loadFont, type TitleSpec } from './text';
 
@@ -28,6 +28,10 @@ export interface ThermalWaveOptions {
   halo?: number;
   /** The shape of the heat: 'flow', 'ripple', 'rings', 'bands', 'swirl', 'interference', 'contour' or 'flames'. */
   pattern?: Pattern;
+  /** What the heat is drawn with: 'clean', 'grain', 'dither', 'halftone', 'pixel', 'lines', 'ascii', 'ribbed', 'smoke', 'silk' or 'liquid'. */
+  texture?: Texture;
+  /** Size of the dots, blocks, characters or ribs. 1 is the default; 0.5 to 3. */
+  textureSize?: number;
   /** Where waves start, as fractions of the canvas (x from the left, y from the top); past 0..1 is off canvas.
    *  Null uses the pattern's own: at or just below the bottom edge for ripple and interference, the centre for the rest. */
   origin?: { x?: number; y?: number } | null;
@@ -86,7 +90,7 @@ type Resolved = Required<Omit<ThermalWaveOptions, 'preset' | 'palette' | 'fit' |
 const DEFAULTS: Omit<Resolved, 'palette' | 'variant' | 'textHeat' | 'halo' | 'backgroundHeat' | 'pattern'> = {
   text: '', fontFamily: 'system-ui, sans-serif', fontWeight: 900, uppercase: true, letterSpacing: -0.02,
   preset: 'stage', softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5,
-  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, origin: null, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
+  image: null, fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.62 }, origin: null, texture: 'clean', textureSize: 1, resolution: 0.62, seed: 0, reveal: true, respectReducedMotion: true, paused: false,
 };
 
 const originOf = (p: Pattern) => (p === 'ripple' ? { x: 0.5, y: 1.04 } : p === 'interference' ? { x: 0.5, y: 1.02 } : { x: 0.5, y: 0.5 });
@@ -158,7 +162,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['uText', 'uPal', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt', 'uPattern', 'uOrigin'])
+    for (const k of ['uText', 'uPal', 'uRes', 'uMouse', 'uTime', 'uWarp', 'uScale', 'uMelt', 'uTextHeat', 'uHalo', 'uGrain', 'uReveal', 'uBg', 'uSeed', 'uOutline', 'uMouseAmt', 'uPattern', 'uOrigin', 'uTexture', 'uCell', 'uStops'])
       U[k] = gl.getUniformLocation(program, k);
     texText = makeTex(0); texPal = makeTex(1);
     gl.uniform1i(U.uText, 0); gl.uniform1i(U.uPal, 1);
@@ -196,9 +200,12 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   };
 
   // ---- size follows the canvas's own box
-  let lastAspect = 0;
+  // printed textures have hard edges, so they are drawn at full sharpness
+  const sharp = () => { const i = TEXTURES.indexOf(opts.texture); return i > 0 && i < 8; };
+  let lastAspect = 0, cssWidth = 0;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5), r = opts.resolution;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5), r = sharp() ? Math.max(1, opts.resolution) : opts.resolution;
+    cssWidth = canvas.clientWidth;
     const w = Math.max(2, Math.round(canvas.clientWidth * dpr * r)), h = Math.max(2, Math.round(canvas.clientHeight * dpr * r));
     if (w === canvas.width && h === canvas.height) return;
     canvas.width = w; canvas.height = h;
@@ -249,6 +256,9 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     const og = opts.origin ?? originOf(opts.pattern);
     gl.uniform1f(U.uPattern, Math.max(0, PATTERNS.indexOf(opts.pattern)));
     gl.uniform2f(U.uOrigin, og.x, 1 - og.y);
+    gl.uniform1f(U.uTexture, Math.max(0, TEXTURES.indexOf(opts.texture)));
+    gl.uniform1f(U.uCell, (cssWidth ? canvas.width / cssWidth : 1) * opts.textureSize);
+    gl.uniform1f(U.uStops, Math.max(2, opts.palette.length));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -263,7 +273,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
       const prev = opts;
       opts = resolve(prev, o);
       if (prev.palette.join() !== opts.palette.join()) uploadPalette();
-      if (prev.resolution !== opts.resolution) { canvas.width = 0; resize(); }
+      if (prev.resolution !== opts.resolution || prev.texture !== opts.texture) resize();
       const textChanged = prev.text !== opts.text;
       if (TITLE_KEYS.some(k => prev[k] !== opts[k]) || prev.image !== opts.image || JSON.stringify(prev.fit) !== JSON.stringify(opts.fit)) uploadTitle(textChanged || prev.image !== opts.image);
     },
