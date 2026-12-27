@@ -1,4 +1,4 @@
-import { thermalWave, presets, PATTERNS, type PresetName, type Pattern, type ThermalWaveOptions } from '../src';
+import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Pattern, type Texture, type ThermalWaveOptions } from '../src';
 import { SITE } from './config';
 import { reveals, scrollFill, arrowTiles, toast, copyText } from './motion';
 
@@ -59,7 +59,9 @@ const onScroll = () => {
   // the nav takes the colours of the top-most section under it
   const under = [...sections, document.querySelector<HTMLElement>('footer')!].reverse()
     .find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
-  nav.dataset.on = under?.dataset.theme ?? 'heat';
+  // over the bright texture tiles it needs its dark bar to stay readable
+  const w = $('tx').getBoundingClientRect();
+  nav.dataset.on = w.top < 64 && w.bottom > 0 ? 'ink' : under?.dataset.theme ?? 'heat';
   wideScroll();
 };
 let queued = false;
@@ -229,6 +231,53 @@ document.querySelectorAll<HTMLElement>('.pk-pat').forEach(el => el.addEventListe
   patPick = p === presets[n].pattern ? null : p;
   showPreset(n, true);
 }));
+
+// ---------- textures: a wall of live tiles, each a different texture. One hidden engine draws them in turn and
+// copies each frame into its tile, only for tiles on screen, and fewer per frame on a slow machine.
+const WALL: [Texture, PresetName, Pattern, string][] = [
+  ['halftone', 'sonar', 'flow', 'Magazine dots'], ['dither', 'pollen', 'flow', 'Old computer dots'], ['lines', 'stage', 'flow', 'Engraved, like a banknote'],
+  ['pixel', 'ice', 'swirl', 'Big blocks'], ['ascii', 'acid', 'flow', 'Typed out'], ['liquid', 'infrared', 'flow', 'Molten metal'],
+  ['grain', 'infrared', 'flow', 'Printed and rough'], ['ribbed', 'iron', 'flow', 'Behind fluted glass'], ['smoke', 'ash', 'flow', 'Billows and rises'], ['silk', 'pollen', 'flow', 'Folded cloth'],
+];
+(() => {
+  const wall = $('tx');
+  wall.innerHTML = WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('');
+  const tiles = [...wall.querySelectorAll('canvas')].map((c, i) => ({ c, g: c.getContext('2d')!, look: WALL[i], on: false, drawn: false }));
+  const BOX = 360, still = matchMedia('(prefers-reduced-motion: reduce)');
+  let eng: ReturnType<typeof thermalWave> | null = null, near = false, raf = 0, turn = 0, time = 20, last = 0, share = 1;
+  const start = () => {
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = `position:fixed;left:0;top:0;width:${BOX}px;height:270px;opacity:0;pointer-events:none;z-index:-2`;
+    document.body.append(cv);
+    eng = thermalWave(cv, { resolution: 1, paused: true, seed: 7 });
+  };
+  const paintTile = (x: typeof tiles[number]) => {
+    const cw = x.c.clientWidth, d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cw * d), h = Math.round(x.c.clientHeight * d);
+    if (!w || !h) return;
+    const [texture, p, pattern] = x.look;
+    eng!.set({ ...presets[p], pattern, texture, textureSize: BOX / cw });   // the engine's box is not the tile's, so match the dot size
+    const src = eng!.frameAt(time, 1, w, h);
+    if (x.c.width !== w || x.c.height !== h) { x.c.width = w; x.c.height = h; }
+    x.g.drawImage(src, 0, 0); x.drawn = true;
+  };
+  const tick = (now: number) => {
+    raf = near ? requestAnimationFrame(tick) : 0;
+    const dt = Math.min(100, now - last); last = now;
+    if (document.hidden) return;
+    time += dt / 1000;
+    share += ((dt > 30 ? 5 : dt > 20 ? 3 : 2) - share) * 0.05;
+    const list = tiles.filter(x => x.on && !(still.matches && x.drawn));
+    for (let i = Math.ceil(list.length / Math.round(share)); i > 0; i--) paintTile(list[turn++ % list.length]);
+  };
+  const seen = new IntersectionObserver(es => es.forEach(e => { tiles.find(x => x.c === e.target)!.on = e.isIntersecting; }));
+  tiles.forEach(x => seen.observe(x.c));
+  new IntersectionObserver(es => {
+    near = es[es.length - 1].isIntersecting;
+    if (near) { if (!eng) start(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  }, { rootMargin: '200px' }).observe(wall);
+  addEventListener('resize', () => tiles.forEach(x => (x.drawn = false)));
+})();
 
 // ---------- use cases: dark cards, each with a title, a line, a small tag and a little scene of product UI
 // fragments (panels, chips, rows) around a heatable surface. Layout after the Figma reference: 3 + 1 + a wide card.

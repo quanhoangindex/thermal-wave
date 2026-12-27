@@ -1,7 +1,7 @@
 {
   "name": "thermal-wave",
   "version": "1.0.0",
-  "description": "Thermal type and heat fields for the web. A tiny WebGL effect for titles, logos and backgrounds: 8 patterns, 7 palettes, React and web component wrappers.",
+  "description": "Thermal type and heat fields for the web. A tiny WebGL effect for titles, logos and backgrounds: 8 patterns, 10 textures, 8 palettes, React and web component wrappers.",
   "keywords": [
     "webgl",
     "shader",

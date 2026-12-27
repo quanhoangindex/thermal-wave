@@ -204,7 +204,8 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   const sharp = () => { const i = TEXTURES.indexOf(opts.texture); return i > 0 && i < 8; };
   let lastAspect = 0, cssWidth = 0;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5), r = sharp() ? Math.max(1, opts.resolution) : opts.resolution;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5), cap = Math.sqrt(3.7e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight * dpr * dpr));
+    const r = sharp() ? Math.max(opts.resolution, Math.min(1, cap)) : opts.resolution;   // full size, up to about 2560 x 1440
     cssWidth = canvas.clientWidth;
     const w = Math.max(2, Math.round(canvas.clientWidth * dpr * r)), h = Math.max(2, Math.round(canvas.clientHeight * dpr * r));
     if (w === canvas.width && h === canvas.height) return;

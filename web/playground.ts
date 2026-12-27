@@ -1,5 +1,5 @@
 import '@fontsource/climate-crisis/latin-400.css';
-import { thermalWave, presets, paletteCss, PATTERNS, type PresetName, type Variant, type Pattern } from '../src';
+import { thermalWave, presets, paletteCss, PATTERNS, TEXTURES, type PresetName, type Variant, type Pattern, type Texture } from '../src';
 import { SITE } from './config';
 import { canExportVideo, exportVideo, videoSize, type VideoSettings } from './video';
 import { heatButtons, arrowTiles, toast, copyText, setLabel } from './motion';
@@ -23,21 +23,24 @@ const FONTS: Font[] = [
 ];
 
 // ---------- state: everything a look is made of. Share links carry it; undo walks it.
-type Num = 'softness' | 'melt' | 'textHeat' | 'halo' | 'warp' | 'scale' | 'speed' | 'backgroundHeat' | 'grain' | 'cursorHeat';
+type Num = 'softness' | 'melt' | 'textHeat' | 'halo' | 'warp' | 'scale' | 'speed' | 'backgroundHeat' | 'grain' | 'cursorHeat' | 'textureSize';
 interface State extends Record<Num, number> {
-  text: string; font: number; variant: Variant; preset: PresetName; palette: string[]; pattern: Pattern;
+  text: string; font: number; variant: Variant; preset: PresetName; palette: string[]; pattern: Pattern; texture: Texture;
   format: 'full' | '16:9' | '9:16' | '1:1'; source: 'text' | 'logo'; seed: number;
 }
-const BASE = { softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5 };
+const BASE = { softness: 0.6, melt: 0.9, warp: 1.3, scale: 1.5, speed: 0.35, grain: 0.045, cursorHeat: 0.5, textureSize: 1 };
+// smooth textures have no dots or lines to size
+const SIZED: Texture[] = ['grain', 'dither', 'halftone', 'pixel', 'lines', 'ascii', 'ribbed'];
 const fromPreset = (p: PresetName) => {
   const v = presets[p];
   return { preset: p, palette: v.palette.slice(), variant: v.variant, textHeat: v.textHeat, halo: v.halo, backgroundHeat: v.backgroundHeat, pattern: v.pattern };
 };
-let S: State = { text: 'HEAT', font: 0, format: 'full', source: 'text', seed: Math.random() * 100, ...BASE, ...fromPreset('stage') };
+let S: State = { text: 'HEAT', font: 0, format: 'full', source: 'text', seed: Math.random() * 100, texture: 'clean', ...BASE, ...fromPreset('stage') };
 const defaultOf = (k: Num): number => (k in BASE ? BASE[k as keyof typeof BASE] : presets[S.preset][k as 'textHeat' | 'halo' | 'backgroundHeat']);
 
 const SLIDERS: Record<string, [Num, string, number, number, number][]> = {
   slType: [['softness', 'Softness', 0.1, 1.6, 0.01], ['melt', 'Melt', 0, 2, 0.01], ['textHeat', 'Text heat', 0, 1, 0.01], ['halo', 'Cold halo', 0, 1.5, 0.01]],
+  slTexture: [['textureSize', 'Texture size', 0.5, 3, 0.05]],
   slField: [['warp', 'Warp', 0, 3, 0.01], ['scale', 'Scale', 0.4, 4, 0.01], ['speed', 'Speed', 0, 1.5, 0.01], ['backgroundHeat', 'Background heat', 0, 1, 0.01], ['grain', 'Grain', 0, 0.3, 0.005], ['cursorHeat', 'Cursor heat', 0, 1, 0.01]],
 };
 
@@ -52,6 +55,8 @@ const decode = (h: string): Partial<State> | null => {
   if (p && presets[p]) S = { ...S, ...fromPreset(p) };
   const pt = h.get('pattern') as Pattern | null;
   if (pt && PATTERNS.includes(pt)) S.pattern = pt;
+  const tx = h.get('texture') as Texture | null;
+  if (tx && TEXTURES.includes(tx)) S.texture = tx;
   if (s) { const d = decode(s); if (d) S = { ...S, ...d, font: Math.min(FONTS.length - 1, Math.max(0, d.font ?? 0)) }; }
 }
 
@@ -68,7 +73,7 @@ const effectOptions = () => {
   const f = font();
   return {
     text: S.text, fontFamily: f.family, fontWeight: f.weight, uppercase: f.upper, letterSpacing: f.track,
-    image: S.source === 'logo' ? logo : null, palette: S.palette, variant: S.variant, pattern: S.pattern, seed: S.seed, fit: fit(),
+    image: S.source === 'logo' ? logo : null, palette: S.palette, variant: S.variant, pattern: S.pattern, texture: S.texture, textureSize: S.textureSize, seed: S.seed, fit: fit(),
     softness: S.softness, melt: S.melt, textHeat: S.textHeat, halo: S.halo, warp: S.warp, scale: S.scale,
     speed: S.speed, backgroundHeat: S.backgroundHeat, grain: S.grain, cursorHeat: S.cursorHeat,
   };
@@ -117,6 +122,8 @@ const sync = () => {
   press('#variant button', b => b.dataset.v === S.variant);
   press('#format button', b => b.dataset.v === S.format);
   press('#pattern button', b => b.dataset.v === S.pattern);
+  press('#texture button', b => b.dataset.v === S.texture);
+  $('slTexture').hidden = !SIZED.includes(S.texture);
   press('#source button', b => b.dataset.v === S.source);
   $('textBox').hidden = S.source !== 'text'; $('logoBox').hidden = S.source !== 'logo';
   for (const id in SLIDERS) for (const [k] of SLIDERS[id]) {
@@ -154,6 +161,7 @@ const layoutStage = () => {
 type Lang = 'Plain JS' | 'React' | 'Web component';
 let lang: Lang = 'Plain JS';
 const numbers = (sep: string, kebab = false) => (Object.keys(BASE).concat('textHeat', 'halo', 'backgroundHeat') as Num[])
+  .filter(k => k !== 'textureSize' || SIZED.includes(S.texture))
   .filter(k => Math.abs(S[k] - defaultOf(k)) > 0.004 || ['textHeat', 'halo', 'backgroundHeat'].includes(k))
   .map(k => kebab ? `${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${fmt(S[k])}"` : `${k}${sep}${fmt(S[k])}`);
 const writeCode = () => {
@@ -167,7 +175,7 @@ thermalWave(canvas, {
 ${logoNote}  text: ${JSON.stringify(S.text)},
   fontFamily: '${fam}', fontWeight: ${f.weight},${f.upper ? '' : ' uppercase: false,'}
   ${isPreset ? `preset: '${S.preset}'` : `palette: [${pal}]`},
-  variant: '${S.variant}',${S.pattern !== 'flow' ? `\n  pattern: '${S.pattern}',` : ''}
+  variant: '${S.variant}',${S.pattern !== 'flow' ? `\n  pattern: '${S.pattern}',` : ''}${S.texture !== 'clean' ? `\n  texture: '${S.texture}',` : ''}
   ${numbers(': ').join(',\n  ')},
 });`;
   } else if (lang === 'React') {
@@ -177,7 +185,7 @@ ${logoNote}  text: ${JSON.stringify(S.text)},
 ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text=${JSON.stringify(S.text)}
   fontFamily="${fam}" fontWeight={${f.weight}}${f.upper ? '' : ' uppercase={false}'}
   ${isPreset ? `preset="${S.preset}"` : `palette={[${pal}]}`}
-  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}
+  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}${S.texture !== 'clean' ? `\n  texture="${S.texture}"` : ''}
   ${numbers('={').map(s => s + '}').join('\n  ')}
   style={{ height: '100vh' }}
 />`;
@@ -188,7 +196,7 @@ ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text=${JSON.stringif
 ${S.source === 'logo' ? `  image="/your-logo.svg"\n` : ''}  text="${S.text.replace(/\n/g, '\\n').replace(/"/g, '&quot;')}"
   font-family="${fam}" font-weight="${f.weight}"
   palette="${isPreset ? S.preset : S.palette.join(',')}"
-  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}
+  variant="${S.variant}"${S.pattern !== 'flow' ? `\n  pattern="${S.pattern}"` : ''}${S.texture !== 'clean' ? `\n  texture="${S.texture}"` : ''}
   ${numbers('', true).join('\n  ')}
   style="height: 100vh"></thermal-wave>`;
   }
@@ -215,6 +223,8 @@ $('fonts').addEventListener('click', e => { const b = (e.target as HTMLElement).
 $('variant').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ variant: b.dataset.v as Variant }, { now: true }); });
 $('pattern').innerHTML = PATTERNS.map(p => `<button type="button" data-v="${p}">${cap(p)}</button>`).join('');
 $('pattern').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ pattern: b.dataset.v as Pattern }, { now: true }); });
+$('texture').innerHTML = TEXTURES.map(t => `<button type="button" data-v="${t}">${cap(t)}</button>`).join('');
+$('texture').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) change({ texture: b.dataset.v as Texture }, { now: true }); });
 $('format').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { change({ format: b.dataset.v as State['format'] }, { now: true }); layoutStage(); fx.set({ fit: fit() }); } });
 $('source').addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
@@ -245,7 +255,7 @@ const shuffle = () => {
   const p = pick(PRESETS), base = fromPreset(p);
   change({
     ...base, font: Math.floor(Math.random() * 5), variant: Math.random() < 0.5 ? 'outline' : 'filled',
-    pattern: Math.random() < 0.5 ? base.pattern : pick(PATTERNS),
+    pattern: Math.random() < 0.5 ? base.pattern : pick(PATTERNS), texture: Math.random() < 0.4 ? 'clean' : pick(TEXTURES), textureSize: 1,
     softness: rnd(0.35, 0.95), melt: rnd(0.4, 1.4), warp: rnd(0.8, 2.2), scale: rnd(1, 2.6), speed: rnd(0.2, 0.6),
     backgroundHeat: Math.min(0.85, Math.max(0.2, base.backgroundHeat + rnd(-0.08, 0.08))), halo: rnd(0.3, 1.1), seed: Math.random() * 100,
   }, { replay: true, now: true });
@@ -320,7 +330,7 @@ $('vGo').addEventListener('click', async () => {
   $('vProg').hidden = false; $('vBar').style.width = '0%';
   const label = `${size.width} × ${size.height}`;
   try {
-    const blob = await exportVideo({ ...effectOptions(), fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.6 } }, { ...size, seconds: V.seconds, fps: V.fps, mode: V.mode },
+    const blob = await exportVideo({ ...effectOptions(), textureSize: S.textureSize * (size.width / 4) / Math.max(1, canvas.clientWidth), fit: { x: 0.5, y: 0.5, width: 0.84, height: 0.6 } }, { ...size, seconds: V.seconds, fps: V.fps, mode: V.mode },
       p => { $('vBar').style.width = `${(p * 100).toFixed(1)}%`; $('vStat').textContent = `Rendering ${Math.round(p * 100)}% · ${label}`; }, ac.signal);
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), { href: url, download: `thermal-wave-${(S.text || 'logo').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 24)}-${V.k === 2 ? '4k' : '1080p'}.mp4` });

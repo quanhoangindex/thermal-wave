@@ -6,7 +6,7 @@ Thermal type and heat fields for the web. Type a title or drop in a logo, and it
 
 **[Website and playground](https://quanhoangindex.github.io/thermal-wave/)**
 
-- **Tiny:** about 6 KB gzipped, with no dependencies. Plain WebGL, no three.js.
+- **Tiny:** about 7 KB gzipped, with no dependencies. Plain WebGL, no three.js.
 - **Works anywhere:** plain JS, React (server rendering included) and a `<thermal-wave>` web component for everything else.
 - **Cheap to run:** it renders the field at about 60% resolution (it is soft by design, so you can't tell), and pauses when off screen or in a hidden tab.
 - **Polite:** respects reduced motion with a still frame, and shows a palette gradient as a poster before WebGL starts or where it can't.
@@ -68,7 +68,16 @@ Prop changes update the running effect; they never recreate the WebGL context. I
 <thermal-wave text="HEAT" preset="infrared" font-family="Unbounded" style="height:60vh"></thermal-wave>
 ```
 
-Attributes use kebab-case (`text-heat`, `background-heat`, `cursor-heat`). `palette` takes a preset name or comma-separated colors. For anything else, set `el.options = { ... }`.
+Attributes use kebab-case (`text-heat`, `background-heat`, `texture-size`). `palette` takes a preset name or comma-separated colors. For anything else, set `el.options = { ... }`.
+
+## Backgrounds and textures
+
+Leave out `text` and you have a moving background. Pick a `texture` to change what it is made of:
+
+```html
+<thermal-wave preset="sonar" texture="halftone" style="height:60vh"></thermal-wave>
+<thermal-wave preset="infrared" texture="liquid" style="height:60vh"></thermal-wave>
+```
 
 ## Fonts
 
@@ -91,6 +100,8 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `textHeat` | preset's | Where the title sits on the palette: 0 cold, 1 hot. |
 | `halo` | preset's | The cold shadow around (outline: inside) the letters. |
 | `pattern` | preset's | The shape of the heat. `'flow'` drifting haze, `'ripple'` arcs fanning out from a source, `'rings'` full circles, `'bands'` layers rolling up, `'swirl'` a spiral, `'interference'` two sources crossing, `'contour'` the flow as topographic bands, `'flames'` fire rising from the bottom edge with sparks. Waves still wobble with the flow. |
+| `texture` | `'clean'` | What the heat is drawn with. `'clean'` is the smooth gradient. Printed: `'grain'`, `'dither'`, `'halftone'`, `'pixel'`, `'lines'`, `'ascii'`. Materials: `'ribbed'` glass, `'smoke'`, `'silk'`, `'liquid'` metal. Works with every pattern and palette. |
+| `textureSize` | `1` | Size of the dots, blocks, characters, lines or ribs, 0.5 to 3. No effect on clean, smoke, silk and liquid. |
 | `origin` | per pattern | Where waves start, `{ x, y }` as fractions of the canvas from the top left; past 0..1 is off canvas. `null` uses the pattern's own. |
 | `warp` | `1.3` | 0 soft clouds, 3 tight marbling. |
 | `scale` | `1.5` | Size of the heat blobs; higher is smaller. |
@@ -99,7 +110,7 @@ Use any font. Load it the usual way (for example from Google Fonts) and pass its
 | `grain` | `0.045` | Film grain. |
 | `cursorHeat` | `0.5` | How much the pointer warms the field. |
 | `fit` | `{ x: .5, y: .5, width: .84, height: .62 }` | Where the title sits: centre x and y, max width and height, as fractions of the canvas. |
-| `resolution` | `0.62` | Render scale of the field. |
+| `resolution` | `0.62` | Render scale of the field. Printed textures and ribbed glass have hard edges, so they draw at full scale, up to about 2560 × 1440 pixels. |
 | `seed` | random | Changes the shape of the field. |
 | `reveal` | `true` | Play the melt-in when the title changes. |
 | `respectReducedMotion` | `true` | A still frame for people who turn motion off. |

@@ -161,7 +161,7 @@ void main(){
     col+=.13*smoothstep(-.36,-.5,l)*(1.-col*.5);
   }else if(X<8.5)col=pal(v+((a-.47)*.85+(b-.47)*.32)*free+film)*mix(1.,mix(.62,1.16,smoothstep(.2,.68,a*.6+b*.4)),free);
   else if(X<9.5){
-    col=pal(v+a*.10*free+film)*(1.-.26*free*smoothstep(.1,-1.,a));
+    col=pal(v+(a*.15+b*.03)*free+film)*(1.-.15*free*smoothstep(.1,-1.,a));
     col+=free*(.20*pow(max(a,0.),7.)+.04*pow(max(b,0.),6.));
   }else{
     a=sin(p.x*3.4+p.y*2.4+v*3.4)*.5+.5;
