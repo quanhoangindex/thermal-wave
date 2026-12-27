@@ -117,7 +117,7 @@ const posterOf = (c: string[]) => `radial-gradient(55% 60% at 32% 40%,${c[4]},tr
 const art = (live: ThermalWaveOptions, g = 14, extra = '', cls = '') => {
   const c = presets[(live.preset ?? 'stage') as PresetName].palette;
   const ghost = (live.text ?? '').replace(/\n/g, '<br>');
-  return `<div class="art ${cls}" style="--g:${g}" data-live='${JSON.stringify(live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${c[5]};font-family:${String(live.fontFamily).replace(/"/g, "&quot;")};font-weight:${live.fontWeight};transform:translateY(${(((live.fit?.y ?? 0.5) - 0.5) * 100).toFixed(1)}%)">${ghost}</span>${extra}</div>`;
+  return `<div class="art ${cls}" style="--g:${g}" data-live='${JSON.stringify(live).replace(/'/g, '&#39;')}'><div class="poster" style="background:${posterOf(c)}"></div><span class="ghost" style="color:${(live.textHeat ?? 1) < 0.3 ? c[0] : c[5]};font-family:${String(live.fontFamily).replace(/"/g, "&quot;")};font-weight:${live.fontWeight};transform:translateY(${(((live.fit?.y ?? 0.5) - 0.5) * 100).toFixed(1)}%)">${ghost}</span>${extra}</div>`;
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -293,11 +293,11 @@ const av = (id: string) => img(id, 96, 96, 'av');
 
 // the reels: one look each, so the loop doubles as a tour of what the effect can do
 const REELS: { live: ThermalWaveOptions; who: string; av: string; cap: string; likes: string; com: string; audio: string }[] = [
-  { live: { text: 'RAVE\n03.07', preset: 'infrared', pattern: 'flow', fontFamily: 'Anton', fontWeight: 400 }, who: 'warehouse.nine', av: PH.djDuo, cap: 'Doors at 23:00. Bring your loudest friend.', likes: '18.2K', com: '412', audio: 'warehouse.nine · Original audio' },
-  { live: { text: 'SONAR', preset: 'sonar', pattern: 'ripple', fontFamily: 'Unbounded', fontWeight: 900 }, who: 'low.orbit', av: PH.curls, cap: 'New single, out Friday. Listen with headphones.', likes: '9,804', com: '231', audio: 'Low Orbit · Sonar' },
+  { live: { text: 'RAVE\n03.07', preset: 'infrared', pattern: 'flow', texture: 'liquid', halo: 1.1, fontFamily: 'Anton', fontWeight: 400 }, who: 'warehouse.nine', av: PH.djDuo, cap: 'Doors at 23:00. Bring your loudest friend.', likes: '18.2K', com: '412', audio: 'warehouse.nine · Original audio' },
+  { live: { text: 'SONAR', preset: 'sonar', pattern: 'ripple', texture: 'lines', textureSize: 0.7, halo: 1.1, fontFamily: 'Unbounded', fontWeight: 900 }, who: 'low.orbit', av: PH.curls, cap: 'New single, out Friday. Listen with headphones.', likes: '9,804', com: '231', audio: 'Low Orbit · Sonar' },
   { live: { text: 'HEAT\nWAVE', preset: 'stage', pattern: 'flames', fontFamily: 'Anton', fontWeight: 400 }, who: 'kiln.fest', av: PH.pink, cap: 'Three days, two stages, one very hot weekend.', likes: '42.7K', com: '1,108', audio: 'kiln.fest · Lineup drop' },
-  { live: { text: 'drift', preset: 'ice', pattern: 'swirl', fontFamily: 'Syne', fontWeight: 800 }, who: 'studio.mira', av: PH.girl, cap: 'Winter campaign, shot in one take.', likes: '6,311', com: '98', audio: 'studio.mira · Original audio' },
-  { live: { text: 'LOUD', preset: 'acid', pattern: 'rings', fontFamily: '"Rubik Mono One"', fontWeight: 400 }, who: 'club.acid', av: PH.djDuo, cap: 'Fridays are loud again.', likes: '21.5K', com: '640', audio: 'club.acid · Loud (edit)' },
+  { live: { text: 'drift', preset: 'ice', pattern: 'swirl', texture: 'smoke', halo: 0.9, fontFamily: 'Syne', fontWeight: 800 }, who: 'studio.mira', av: PH.girl, cap: 'Winter campaign, shot in one take.', likes: '6,311', com: '98', audio: 'studio.mira · Original audio' },
+  { live: { text: 'LOUD', preset: 'acid', pattern: 'rings', texture: 'dither', textureSize: 0.6, variant: 'filled', halo: 0.8, fontFamily: '"Rubik Mono One"', fontWeight: 400 }, who: 'club.acid', av: PH.djDuo, cap: 'Fridays are loud again.', likes: '21.5K', com: '640', audio: 'club.acid · Loud (edit)' },
   { live: { text: 'after\nhours', preset: 'iron', pattern: 'contour', fontFamily: 'Syne', fontWeight: 800 }, who: 'northwind', av: PH.curls, cap: 'The after-hours capsule lands at midnight.', likes: '12.9K', com: '305', audio: 'northwind · Night Bus' },
   { live: { text: 'NOISE', preset: 'ash', pattern: 'interference', fontFamily: 'Unbounded', fontWeight: 900 }, who: 'grain.zine', av: PH.pink, cap: 'Issue 12 is about noise. Read it in print.', likes: '3,472', com: '57', audio: 'grain.zine · Static' },
   { live: { text: 'SUMMER\n26', preset: 'infrared', pattern: 'bands', fontFamily: 'Anton', fontWeight: 400 }, who: 'kiln.fest', av: PH.girl, cap: 'Early tickets are gone. Second wave opens soon.', likes: '30.1K', com: '922', audio: 'kiln.fest · Summer 26' },
@@ -324,15 +324,15 @@ const reel = (r: typeof REELS[number]) => `<figure class="reel">
       <span class="rl-home"></span>
     </div>
   </div></div>
-  <figcaption>${String(r.live.preset).toUpperCase()} · ${String(r.live.pattern).toUpperCase()}</figcaption>
+  <figcaption>${String(r.live.preset).toUpperCase()} · ${String(r.live.texture ?? r.live.pattern).toUpperCase()}</figcaption>
 </figure>`;
 
 // the stage: a full-bleed venue photo with the effect on the screen above the crowd
 const STAGE = `<article class="arc-item stage-slide" data-name="Stages">
   <div class="venue">${img(PH.crowdGold, 1400, 800, 'cover', 'Festival crowd in front of a stage')}
-    <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
+    <div class="stagescreen">${art({ text: 'LIVE', preset: 'stage', texture: 'halftone', textureSize: 0.8, variant: 'filled', textHeat: 0.04, halo: -1.1, backgroundHeat: 0.82, fontFamily: '"Rubik Mono One"', fontWeight: 400, fit: { y: 0.46, width: 0.56, height: 0.42 } }, 12, '', 'fill')}</div>
     ${img(PH.crowdGold, 1400, 800, 'cover crowd-front')}</div>
-  <header class="ss-head"><span class="uc-tag"><i class="rec"></i>STAGE · LIVE</span><h3>Stages</h3><p>Screens behind the DJ. Any word, any palette, played live from a laptop.</p></header>
+  <header class="ss-head"><span class="uc-tag"><i class="rec"></i>STAGE · LIVE</span><h3>Stages</h3><p>Screens behind the DJ. Any word, any texture, played live from a laptop.</p></header>
 </article>`;
 // five on the curve: two reels, the stage in the middle, two reels
 const PICK = [3, 1, -1, 4, 0];
@@ -420,7 +420,7 @@ const arcCenter: { el: HTMLElement | null } = { el: null };
       const key = el.dataset.live!;
       if (!shots.has(key)) {
         const o = JSON.parse(key) as ThermalWaveOptions, look = presets[(o.preset ?? 'stage') as PresetName];
-        eng.set({ text: '', image: null, speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, reveal: false, paused: true, seed: shots.size * 7.3 });
+        eng.set({ text: '', image: null, texture: 'clean', speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, reveal: false, paused: true, seed: shots.size * 7.3, textureSize: (o.textureSize ?? 1) * 324 / Math.max(1, el.clientWidth) });   // dots the size they are in the live version
         // the title texture uploads after a font check, so give it a moment before drawing the frame
         await new Promise(r => setTimeout(r, 60));
         await new Promise(r => requestAnimationFrame(r));
@@ -448,7 +448,7 @@ const attach = (host: HTMLElement) => {
   const o = JSON.parse(host.dataset.live!) as ThermalWaveOptions;
   // every move resets the whole look, so nothing leaks from the previous card
   const pre = (o.preset ?? 'stage') as PresetName, look = presets[pre];
-  const full: ThermalWaveOptions = { text: '', image: null, speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, preset: pre, paused: false };
+  const full: ThermalWaveOptions = { text: '', image: null, texture: 'clean', textureSize: 1, speed: 0.35, warp: 1.3, ...look, palette: look.palette, ...o, preset: pre, paused: false };
   if (!live) live = thermalWave(liveCanvas, { resolution: 0.7, cursorHeat: 0.8, ...full });
   else { live.set({ ...full, seed: Math.random() * 100 }); live.replay(); }
   requestAnimationFrame(() => host.classList.add('live'));

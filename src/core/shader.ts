@@ -12,7 +12,7 @@ varying vec2 vUv;
 uniform sampler2D uText,uPal;
 uniform vec2 uRes,uMouse,uOrigin;
 uniform float uTime,uWarp,uScale,uMelt,uTextHeat,uHalo,uGrain,uReveal,uBg,uSeed,uOutline,uMouseAmt,uPattern,uTexture,uCell,uStops;
-float gMask;                                 // where the title is, left behind by temp()
+float gMask,gCold;                                 // where the title is, left behind by temp()
 
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -84,7 +84,7 @@ float temp(vec2 uv){
 
   vec2 m=(uv-uMouse)*asp;
   v+=exp(-dot(m,m)*14.)*.3*uMouseAmt;          // a warm hand passing the camera
-  gMask=mask;
+  gMask=mask;gCold=uHalo*cold;
   return v;
 }
 
@@ -165,7 +165,7 @@ void main(){
     col+=free*(.20*pow(max(a,0.),7.)+.04*pow(max(b,0.),6.));
   }else{
     a=sin(p.x*3.4+p.y*2.4+v*3.4)*.5+.5;
-    col=pal(mix(pow(a,2.1)*1.12-.06,uTextHeat,gMask)+film)+pow(1.-abs(2.*a-1.),5.)*.16*(1.-gMask);
+    col=pal(mix(pow(a,2.1)*1.12-.06-gCold,uTextHeat,gMask)+film)+pow(1.-abs(2.*a-1.),5.)*.16*(1.-gMask);
   }
   col+=(h(fc+t)-.5)/255.;                      // no banding in the soft gradients
   gl_FragColor=vec4(col,1.);
