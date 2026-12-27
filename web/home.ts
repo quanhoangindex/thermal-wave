@@ -243,6 +243,7 @@ const WALL: [Texture, PresetName, Pattern, string][] = [
   const wall = $('tx');
   wall.innerHTML = WALL.map(([t, p, pat, line]) => `<a class="tx-tile" href="./playground.html#preset=${p}&pattern=${pat}&texture=${t}" style="background:${paletteCss(presets[p].palette, 120)}"><canvas aria-hidden="true"></canvas><span class="tx-name"><b>${t}</b><span>${line}</span></span></a>`).join('');
   const tiles = [...wall.querySelectorAll('canvas')].map((c, i) => ({ c, g: c.getContext('2d')!, look: WALL[i], on: false, drawn: false }));
+  tiles.sort((a, b) => b.c.clientWidth - a.c.clientWidth);   // same-size tiles in a row, so the engine's canvas rarely changes size
   const BOX = 360, still = matchMedia('(prefers-reduced-motion: reduce)');
   let eng: ReturnType<typeof thermalWave> | null = null, near = false, raf = 0, turn = 0, time = 20, last = 0, share = 1;
   const start = () => {

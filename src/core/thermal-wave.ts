@@ -202,12 +202,16 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
   // ---- size follows the canvas's own box
   // printed textures have hard edges, so they are drawn at full sharpness
   const sharp = () => { const i = TEXTURES.indexOf(opts.texture); return i > 0 && i < 8; };
-  let lastAspect = 0, cssWidth = 0;
+  let lastAspect = 0, cssWidth = 0, scale = 0;
+  const scaleNow = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const cap = Math.sqrt(3.7e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight * dpr * dpr));
+    return dpr * (sharp() ? Math.max(opts.resolution, Math.min(1, cap)) : opts.resolution);   // full size, up to about 2560 x 1440
+  };
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5), cap = Math.sqrt(3.7e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight * dpr * dpr));
-    const r = sharp() ? Math.max(opts.resolution, Math.min(1, cap)) : opts.resolution;   // full size, up to about 2560 x 1440
+    scale = scaleNow();
     cssWidth = canvas.clientWidth;
-    const w = Math.max(2, Math.round(canvas.clientWidth * dpr * r)), h = Math.max(2, Math.round(canvas.clientHeight * dpr * r));
+    const w = Math.max(2, Math.round(canvas.clientWidth * scale)), h = Math.max(2, Math.round(canvas.clientHeight * scale));
     if (w === canvas.width && h === canvas.height) return;
     canvas.width = w; canvas.height = h;
     gl.viewport(0, 0, w, h);
@@ -225,7 +229,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
     lastMove = performance.now();
   };
   window.addEventListener('pointermove', onMove, { passive: true });
-  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; });
+  const io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; });   // entries can arrive in batches: the last is now
   io.observe(canvas);
 
   const onLost = (e: Event) => { e.preventDefault(); };
@@ -274,7 +278,7 @@ export function thermalWave(canvas: HTMLCanvasElement, options: ThermalWaveOptio
       const prev = opts;
       opts = resolve(prev, o);
       if (prev.palette.join() !== opts.palette.join()) uploadPalette();
-      if (prev.resolution !== opts.resolution || prev.texture !== opts.texture) resize();
+      if (scaleNow() !== scale) resize();   // not on every texture change: resizing a canvas is the slow part
       const textChanged = prev.text !== opts.text;
       if (TITLE_KEYS.some(k => prev[k] !== opts[k]) || prev.image !== opts.image || JSON.stringify(prev.fit) !== JSON.stringify(opts.fit)) uploadTitle(textChanged || prev.image !== opts.image);
     },
