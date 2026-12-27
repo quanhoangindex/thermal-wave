@@ -202,7 +202,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .tx-pin { position: sticky; top: 0; height: 100svh; overflow-x: clip }
 /* cards melt away towards the top and bottom instead of being cut by an edge */
 .tx { position: absolute; inset: 0; perspective: 1500px; --fade: linear-gradient(transparent 40px, #000 24%, #000 82%, transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade) }
-.tx-title { position: absolute; left: var(--gutter); top: 50%; translate: 0 -54%; z-index: 1; margin: 0; pointer-events: none; font: 800 clamp(76px, 19.5vw, 400px)/.9 var(--sans); letter-spacing: -.06em; color: #fff; text-shadow: 0 0 .28em rgba(11, 6, 16, .4), 0 .02em .08em rgba(11, 6, 16, .28) }
+.tx-title { position: absolute; left: var(--gutter); top: 50%; translate: 0 -54%; z-index: 1; margin: 0; pointer-events: none; font: 800 clamp(38px, 9.75vw, 200px)/.9 var(--sans); letter-spacing: -.06em; color: #fff; text-shadow: 0 0 .28em rgba(11, 6, 16, .4), 0 .02em .08em rgba(11, 6, 16, .28) }
 .tx-copy { position: absolute; left: var(--gutter); bottom: 34px; z-index: 1; margin: 0; max-width: 21em; pointer-events: none; text-shadow: 0 1px 14px rgba(0, 0, 0, .6) }
 .tx-spin { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d }
 .tx-tile { position: absolute; width: var(--cw); height: var(--ch); left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); display: block; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; will-change: transform }
@@ -214,7 +214,7 @@ main > section.flow[data-theme=heat] { clip-path: inset(0) }
 .tx-name b { font-weight: 700; text-transform: capitalize } .tx-name span { color: rgba(236, 235, 230, .72); transition: color .2s }
 .tx-tile.front:hover .tx-name, .tx-tile:focus-visible .tx-name { background: var(--hot); color: var(--ink) }
 .tx-tile.front:hover .tx-name span, .tx-tile:focus-visible .tx-name span { color: var(--ink) }
-@media (max-width: 900px) { .tx-title { font-size: 22.8vw } .tx-copy { top: 84px; bottom: auto; right: var(--gutter) } }
+@media (max-width: 900px) { .tx-title { font-size: 11.4vw } .tx-copy { top: 84px; bottom: auto; right: var(--gutter) } }
 /* less motion: a plain grid instead of the spiral */
 #textures.flat { height: auto; scroll-margin-top: 0; padding: 90px var(--gutter) }
 .flat .tx-pin { position: static; height: auto; display: flex; flex-direction: column; gap: 16px }
